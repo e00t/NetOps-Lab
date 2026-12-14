@@ -84,3 +84,72 @@ def test_containerlab_read_only_inventory(monkeypatch):
     assert [call[0] for call in calls] == ["/login", "/api/v1/labs"]
     assert calls[1][1] == "GET"
     assert calls[1][3] == "temporary-test-token"
+
+
+def test_mission_catalog_and_detail():
+    catalog = client.get("/api/v1/missions")
+    assert catalog.status_code == 200
+    assert catalog.json()[0]["id"] == "soc-ssh-triage-001"
+    detail = client.get("/api/v1/missions/soc-ssh-triage-001")
+    assert detail.status_code == 200
+    assert len(detail.json()["evidence"]) == 5
+
+
+def test_mission_attempt_requires_correct_answers_and_is_one_shot():
+    started = client.post("/api/v1/missions/soc-ssh-triage-001/attempts")
+    assert started.status_code == 201
+    attempt_id = started.json()["attempt_id"]
+
+    wrong = client.post(f"/api/v1/attempts/{attempt_id}/submit", json={
+        "root_cause": "dns_failure",
+        "affected_asset": "srv-app-01",
+        "containment": "preserve_then_block",
+    })
+    assert wrong.status_code == 200
+    assert wrong.json()["status"] == "failed"
+    assert wrong.json()["score"] == 67
+    assert wrong.json()["xp_awarded"] == 0
+
+    duplicate = client.post(f"/api/v1/attempts/{attempt_id}/submit", json={
+        "root_cause": "ssh_bruteforce",
+        "affected_asset": "srv-app-01",
+        "containment": "preserve_then_block",
+    })
+    assert duplicate.status_code == 409
+
+
+def test_mission_success_awards_xp_once_per_mission():
+    first = client.post("/api/v1/missions/soc-ssh-triage-001/attempts").json()
+    answer = {
+        "root_cause": "ssh_bruteforce",
+        "affected_asset": "srv-app-01",
+        "containment": "preserve_then_block",
+    }
+    result = client.post(f"/api/v1/attempts/{first['attempt_id']}/submit", json=answer)
+    assert result.status_code == 200
+    assert result.json()["status"] == "passed"
+    assert result.json()["score"] == 100
+    assert result.json()["xp_awarded"] == 120
+
+    second = client.post("/api/v1/missions/soc-ssh-triage-001/attempts").json()
+    repeated = client.post(f"/api/v1/attempts/{second['attempt_id']}/submit", json=answer)
+    assert repeated.status_code == 200
+    assert repeated.json()["status"] == "passed"
+    assert repeated.json()["xp_awarded"] == 0
+
+
+def test_mission_submission_rejects_unknown_fields():
+    started = client.post("/api/v1/missions/soc-ssh-triage-001/attempts").json()
+    result = client.post(f"/api/v1/attempts/{started['attempt_id']}/submit", json={
+        "root_cause": "ssh_bruteforce",
+        "affected_asset": "srv-app-01",
+        "containment": "preserve_then_block",
+        "command": "anything",
+    })
+    assert result.status_code == 422
+
+
+def test_unknown_mission_and_attempt_return_404():
+    assert client.get("/api/v1/missions/unknown").status_code == 404
+    assert client.post("/api/v1/missions/unknown/attempts").status_code == 404
+    assert client.get("/api/v1/attempts/unknown").status_code == 404
