@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .containerlab import ContainerlabClient
 from .integrations import INTEGRATIONS
 from .models import FaultRequest
+from .missions import MissionEngine, MissionSubmission
 from .simulator import LabSimulator
 
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
@@ -17,6 +18,7 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=Fals
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 lab = LabSimulator()
+missions = MissionEngine()
 
 
 @app.get("/health")
@@ -85,3 +87,44 @@ def resolve_fault(fault_id: str):
 def reset_lab():
     lab.reset()
     return {"status": "reset", "message": "Lab restored to baseline topology."}
+
+
+
+@app.get("/api/v1/missions")
+def mission_catalog():
+    """List available deterministic training assessments."""
+    return missions.catalog()
+
+
+@app.get("/api/v1/missions/{mission_id}")
+def mission_detail(mission_id: str):
+    mission = missions.get_mission(mission_id)
+    if mission is None:
+        raise HTTPException(status_code=404, detail="Mission not found.")
+    return mission
+
+
+@app.post("/api/v1/missions/{mission_id}/attempts", status_code=201)
+def start_mission_attempt(mission_id: str):
+    attempt = missions.start(mission_id)
+    if attempt is None:
+        raise HTTPException(status_code=404, detail="Mission not found.")
+    return attempt
+
+
+@app.get("/api/v1/attempts/{attempt_id}")
+def get_mission_attempt(attempt_id: str):
+    attempt = missions.get_attempt(attempt_id)
+    if attempt is None:
+        raise HTTPException(status_code=404, detail="Attempt not found.")
+    return attempt
+
+
+@app.post("/api/v1/attempts/{attempt_id}/submit")
+def submit_mission_attempt(attempt_id: str, submission: MissionSubmission):
+    result = missions.submit(attempt_id, submission)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Attempt not found.")
+    if result.get("error") == "attempt_already_submitted":
+        raise HTTPException(status_code=409, detail="Attempt has already been submitted.")
+    return result
