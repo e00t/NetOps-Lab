@@ -154,7 +154,11 @@ class LabSimulator:
         """Append a bounded informational event from an optional in-process add-on."""
         if category not in {"traffic", "security", "training"}:
             raise ValueError("Unsupported add-on event category.")
-        self._event(EventSeverity.INFO, category, message, device_id)
+        message_ar = {
+            "Synthetic internal traffic generation started.": "بدأ توليد حركة مرور اصطناعية داخل المختبر.",
+            "Synthetic internal traffic generation stopped.": "تم إيقاف توليد حركة المرور الاصطناعية داخل المختبر.",
+        }.get(message)
+        self._event(EventSeverity.INFO, category, message, device_id, message_ar)
 
     def list_events(self) -> list[LabEvent]:
         return self.events
