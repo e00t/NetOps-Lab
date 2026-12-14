@@ -56,15 +56,15 @@ class DetectionEngine:
 
     def analyze(self, flows: list[dict]) -> dict:
         with self._lock:
-            batch: list[tuple[str, str, str]] = []
+            batch: list[tuple[str, str, str, str]] = []
             for flow in flows[:100]:
                 flow_id = str(flow.get("id", ""))
                 if not flow_id or not flow.get("simulation_only", False):
                     continue
                 if flow.get("protocol") == "TCP" and flow.get("destination_port") == 22:
-                    batch.append(("NET-001", flow_id, "TCP traffic targets SSH (22)."))
+                    batch.append(("NET-001", flow_id, "TCP traffic targets SSH (22).", "حركة TCP افتراضية تستهدف خدمة SSH على المنفذ 22."))
                 if flow.get("latency_ms", 0) > 80 or flow.get("packet_loss_percent", 0) > 2:
-                    batch.append(("NET-002", flow_id, "Latency or packet loss crossed the configured detection threshold."))
+                    batch.append(("NET-002", flow_id, "Latency or packet loss crossed the configured detection threshold.", "تجاوز زمن الاستجابة أو فقد الحزم عتبة الكشف المحددة."))
 
             destinations: dict[str, set[str]] = defaultdict(set)
             flow_by_source: dict[str, list[str]] = defaultdict(list)
@@ -76,11 +76,11 @@ class DetectionEngine:
             for source, targets in destinations.items():
                 if source and len(targets) >= 3:
                     for flow_id in flow_by_source[source]:
-                        batch.append(("NET-003", flow_id, f"Source {source} reached {len(targets)} distinct lab assets in this batch."))
+                        batch.append(("NET-003", flow_id, f"Source {source} reached {len(targets)} distinct lab assets in this batch.", f"وصل المصدر {source} إلى {len(targets)} أصول مختلفة في دفعة التحليل هذه."))
 
             created = []
             rules = {rule["id"]: rule for rule in RULES}
-            for rule_id, flow_id, evidence in batch:
+            for rule_id, flow_id, evidence, evidence_ar in batch:
                 key = (rule_id, flow_id)
                 if key in self._seen:
                     continue
@@ -95,6 +95,7 @@ class DetectionEngine:
                     "status": "new",
                     "flow_id": flow_id,
                     "evidence": evidence,
+                    "evidence_ar": evidence_ar,
                     "simulation_only": True,
                 }
                 self._alerts.insert(0, alert)
