@@ -3,8 +3,14 @@ services:
     build: ./backend
     ports:
       - "127.0.0.1:8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       NETOPS_CORS_ORIGINS: http://127.0.0.1:5173,http://localhost:5173
+      NETOPS_CLAB_API_URL: ${NETOPS_CLAB_API_URL:-}
+      NETOPS_CLAB_USERNAME: ${NETOPS_CLAB_USERNAME:-}
+      NETOPS_CLAB_PASSWORD: ${NETOPS_CLAB_PASSWORD:-}
+      NETOPS_CLAB_CA_FILE: ${NETOPS_CLAB_CA_FILE:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
