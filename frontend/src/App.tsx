@@ -88,14 +88,8 @@ export default function App(){
         <div className="integration-note"><Shield size={16}/><span><b>Safe by default.</b> Containerlab checks are opt-in and read-only. GNS3 and EVE-NG are documentation links only; no credentials or lab commands are stored or executed.</span></div>
       </section>
       <div className="primary-grid">
-        <section className="panel"><PanelHead title="Infrastructure topology" subtitle="Logical connections · HQ site" tag="5 NODES / 4 LINKS"/>
-          <div className="topology">
-            <div className="node-stack">{devices.filter(d=>["rtr-core","fw-edge"].includes(d.id)).map(d=><DeviceNode key={d.id} d={d} selected={selected===d.id} onClick={()=>setSelected(d.id)}/>)}</div>
-            <div className="link-stack">{links.slice(0,2).map(l=><LinkLine key={l.id} link={l}/>)}</div>
-            <div className="node-stack">{devices.filter(d=>d.id==="sw-dist").map(d=><DeviceNode key={d.id} d={d} selected={selected===d.id} onClick={()=>setSelected(d.id)}/>)}</div>
-            <div className="link-stack">{links.slice(2).map(l=><LinkLine key={l.id} link={l}/>)}</div>
-            <div className="node-stack">{devices.filter(d=>d.type==="server").map(d=><DeviceNode key={d.id} d={d} selected={selected===d.id} onClick={()=>setSelected(d.id)}/>)}</div>
-          </div>
+        <section className="panel"><PanelHead title="Infrastructure topology" subtitle="Interactive simulated network · Select a node to inspect it" tag={`${devices.length} NODES / ${links.length} LINKS`}/>
+          <NetworkMap devices={devices} links={links} selected={selected} onSelect={setSelected}/>
           <div className="legend"><span><i className="dot online"/>Online</span><span><i className="dot degraded"/>Degraded</span><span><i className="dot offline"/>Offline</span><span><i className="legend-line"/>Link</span></div>
         </section>
         <section className="panel"><PanelHead title="Device details" subtitle="Selected asset information"/>
