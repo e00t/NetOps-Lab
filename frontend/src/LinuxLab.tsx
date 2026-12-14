@@ -16,7 +16,7 @@ const copy = {
     safety: "No shell, pipes, redirects, arbitrary paths, or host access. Only exact commands in the allowlist are executed.",
     result: "COMMAND OUTPUT", exit: "Exit code", success: "Completed", failed: "Command returned an error.",
     unavailable: "The isolated runner is not reachable. Start the project with Docker Compose and try again.",
-    unknown: "The command was rejected. Choose one of the approved commands.",
+    unknown: "The command was rejected. Choose one of the approved commands.", timeout: "The command exceeded its execution time limit.",
     intro: "Start by reading the SSH authentication log, then inspect the SSH configuration. Apply the hardening action and validate it.",
     reset: "Reset lab", verify: "Verify hardening", verifying: "Verifying…", verified: "Challenge passed — configuration is hardened and valid.", notVerified: "Not passed yet. Apply the hardening command and validate the configuration.", xp: "XP awarded", rootLogin: "Root login", passwordAuth: "Password authentication", disabled: "Disabled", enabled: "Enabled", config: "Configuration", valid: "Valid", invalid: "Invalid",
   },
@@ -29,7 +29,7 @@ const copy = {
     safety: "لا توجد shell أو pipes أو redirects أو مسارات عشوائية أو صلاحية للوصول إلى الجهاز المضيف. تُنفّذ الأوامر المحددة والمعتمدة فقط.",
     result: "مخرجات الأمر", exit: "رمز الخروج", success: "اكتمل التنفيذ", failed: "أعاد الأمر نتيجة خطأ.",
     unavailable: "تعذر الوصول إلى المختبر المعزول. شغّل المشروع باستخدام Docker Compose ثم أعد المحاولة.",
-    unknown: "تم رفض الأمر. اختر أمرًا من القائمة المعتمدة.",
+    unknown: "تم رفض الأمر. اختر أمرًا من القائمة المعتمدة.", timeout: "تجاوز الأمر الحد الزمني المسموح للتنفيذ.",
     intro: "ابدأ بقراءة سجل مصادقة SSH، ثم افحص الإعدادات. طبّق التحصين وتحقق من صحة الإعدادات.",
     reset: "إعادة ضبط المختبر", verify: "تحقق من التحصين", verifying: "جارٍ التحقق…", verified: "اجتزت التحدي — الإعدادات محصنة وصحيحة.", notVerified: "لم تجتز التحدي بعد. طبّق أمر التحصين ثم تحقق من الإعدادات.", xp: "نقاط الخبرة المكتسبة", rootLogin: "دخول root", passwordAuth: "المصادقة بكلمة المرور", disabled: "معطل", enabled: "مفعل", config: "الإعدادات", valid: "صحيحة", invalid: "غير صحيحة",
   },
@@ -76,7 +76,7 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
         body: JSON.stringify({ command: value.trim() }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || t.unknown);
+      if (!response.ok) throw new Error(response.status === 422 ? t.unknown : response.status === 504 ? t.timeout : t.unavailable);
       setResult(data as CommandResult);
       if (value.trim() === "reset-lab") setVerification(null);
       setAvailable(true);
@@ -94,7 +94,7 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
     try {
       const response = await fetch(API + "/verify", { method: "POST" });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || t.unavailable);
+      if (!response.ok) throw new Error(t.unavailable);
       setVerification(data as VerificationResult);
     } catch (e) {
       setError(e instanceof Error ? e.message : t.unavailable);
