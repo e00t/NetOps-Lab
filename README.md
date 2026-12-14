@@ -34,6 +34,10 @@ Containerlab supports an optional read-only lab inventory connection through its
 - Resettable baseline lab.
 - REST API and browser-based dashboard.
 
+## Skill progression
+
+The dashboard includes a bilingual (English/Arabic) skill tree covering Network Operations, Red Team, Blue Team/SOC, and Recovery & Resilience. It provides prerequisite-based unlocks, XP, and a local study-progress tracker. Study progress is stored in the browser and is self-reported; it is **not** a verified competency score or certification. Practical skill validation will be connected to machine-checked lab missions as real execution modules are delivered.
+
 ## Cyber range direction
 
 The project is being prepared for a future isolated cyber range covering Red Team, Blue Team/SOC, incident response, and system recovery. The architecture and security boundaries are documented, but **live cyber-range execution is not implemented yet**. No real operating systems, attack tools, SIEM agents, or recovery workflows are launched by the current application.
