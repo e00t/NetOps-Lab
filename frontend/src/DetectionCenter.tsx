@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, Eye, RefreshCw, ShieldCheck } from "lucide-r
 
 type Alert = {
   id: string; rule_id: string; rule_name: string; rule_name_ar: string;
-  severity: string; status: string; flow_id: string; evidence: string;
+  severity: string; status: string; flow_id: string; evidence: string; evidence_ar?: string;
   simulation_only: boolean;
 };
 type Metrics = {
@@ -124,7 +124,7 @@ export default function DetectionCenter({ lang }: Props) {
           <code>{alert.rule_id}</code>
         </div>
         <h3>{ar ? alert.rule_name_ar : alert.rule_name}</h3>
-        <p>{alert.evidence}</p>
+        <p>{ar?(alert.evidence_ar||alert.evidence):alert.evidence}</p>
         <small>{labels.source}: <code>{alert.flow_id.slice(0, 12)}</code></small>
         {alert.status !== "resolved" && <div className="detection-alert-actions">
           {alert.status === "new" && <button disabled={busy} onClick={() => void run(() => request(`${API}/detection/alerts/${alert.id}/status`, { method: "POST", body: JSON.stringify({ status: "acknowledged" }) }))}>{labels.acknowledge}</button>}
