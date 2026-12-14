@@ -4,7 +4,7 @@ import SkillTree from "./SkillTree";
 import MissionCenter from "./MissionCenter";
 import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap, Cable, ExternalLink, Languages } from "lucide-react";
 
-type Device = { id:string; name:string; type:string; role:string; site:string; site_ar?:string; name_ar?:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;status:string}[] };
+type Device = { id:string; name:string; type:string; role:string; role_ar?:string; site:string; site_ar?:string; name_ar?:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;status:string}[] };
 type Link = { id:string; source:string; target:string; status:string; latency_ms:number; packet_loss_percent:number };
 type Event = { id:string; timestamp:string; severity:string; category:string; message:string };
 type Incident = { id:string; title:string; severity:string; status:string; device_id:string|null };
@@ -107,7 +107,7 @@ export default function App(){
           <div className="legend"><span><i className="dot online"/>Online</span><span><i className="dot degraded"/>Degraded</span><span><i className="dot offline"/>Offline</span><span><i className="legend-line"/>Link</span></div>
         </section>
         <section className="panel"><PanelHead title={t.details} subtitle={t.detailsSub}/>
-          {selectedDevice?<><div className="identity"><div className="device-icon"><Icon type={selectedDevice.type}/></div><div className="identity-text"><b>{selectedDevice.name}</b><small>{selectedDevice.id} · {selectedDevice.site}</small></div><Status status={selectedDevice.status} lang={lang}/></div><p className="role">{rtl?(selectedDevice.role_ar||selectedDevice.role):selectedDevice.role}</p>
+          {selectedDevice?<><div className="identity"><div className="device-icon"><Icon type={selectedDevice.type}/></div><div className="identity-text"><b>{selectedDevice.name}</b><small>{selectedDevice.id} · {rtl?(selectedDevice.site_ar||selectedDevice.site):selectedDevice.site}</small></div><Status status={selectedDevice.status} lang={lang}/></div><p className="role">{rtl?(selectedDevice.role_ar||selectedDevice.role):selectedDevice.role}</p>
             <div className="meters"><Meter label="CPU utilization" value={selectedDevice.cpu_percent}/><Meter label="Memory utilization" value={selectedDevice.memory_percent}/></div>
             <div className="interfaces-title">INTERFACES <span>{selectedDevice.interfaces.length} PORTS</span></div>
             {selectedDevice.interfaces.map(i=><div className="interface" key={i.id}><i className={i.status}/><div><b>{i.name}</b><small>{i.id}</small></div><span className={i.status}>{i.status}</span></div>)}
