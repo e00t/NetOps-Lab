@@ -1,6 +1,27 @@
 # NetOps Lab
 
-A safe, resettable network operations simulator for learning network monitoring, troubleshooting, fault injection, and incident management.
+> **Learn by investigating. Practice by doing.**
+>
+> **تعلّم بالتحقيق، واكتسب المهارة بالممارسة.**
+
+NetOps Lab is an open learning workspace for network operations and cybersecurity fundamentals. Explore a virtual network, investigate evidence-led missions, understand incident response, and build a structured skills pathway — in English or Arabic.
+
+The goal is simple: make technical learning approachable, practical, and measurable without making language a barrier.
+
+![NetOps Lab cyber operations training workspace](frontend/public/netops-lab-hero.svg)
+
+## Explore the learning paths
+
+![Cyber range, red team and blue team training illustration](frontend/public/cyber-range.svg)
+
+![Incident response and recovery workflow](frontend/public/incident-recovery.svg)
+
+- **Network Operations** — inspect topology, device health, links, and controlled faults.
+- **Red Team** — learn assessment methodology and authorized lab practices.
+- **Blue Team / SOC** — read evidence, triage alerts, investigate incidents, and plan containment.
+- **Recovery & Resilience** — understand backup integrity, restoration, and verification.
+
+**One workspace. Two languages. A clear path from concepts to practice.**
 
 ![NetOps Lab virtual network illustration](docs/assets/netops-lab-hero.svg)
 
