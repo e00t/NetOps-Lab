@@ -121,9 +121,22 @@ export default function App(){
     </main>
   </div>;
 }
+
+function NetworkMap({devices,links,selected,onSelect}:{devices:Device[];links:Link[];selected:string;onSelect:(id:string)=>void}){
+  const positions:Record<string,{x:number;y:number}>={"rtr-core":{x:16,y:50},"fw-edge":{x:50,y:18},"sw-dist":{x:50,y:78},"srv-app":{x:84,y:34},"srv-dns":{x:84,y:68}};
+  const point=(id:string)=>positions[id]||{x:50,y:50};
+  return <div className="network-map" role="group" aria-label="Interactive network topology">
+    <svg className="network-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {links.map(link=>{const from=point(link.source),to=point(link.target);return <g key={link.id}><line x1={from.x} y1={from.y} x2={to.x} y2={to.y} className={`network-edge ${link.status}`}/><circle cx={(from.x+to.x)/2} cy={(from.y+to.y)/2} r="1.05" className={`edge-pulse ${link.status}`}/></g>;})}
+    </svg>
+    {devices.map(device=>{const p=point(device.id);return <button key={device.id} className={`map-node ${device.status} ${selected===device.id?"selected":""}`} style={{left:`${p.x}%`,top:`${p.y}%`}} onClick={()=>onSelect(device.id)} aria-pressed={selected===device.id} aria-label={`Select ${device.name}, status ${device.status}`}>
+      <span className="map-node-icon"><Icon type={device.type}/></span><span className="map-node-copy"><b>{device.name}</b><small>{device.id}</small></span><i className="map-node-state"/>
+    </button>;})}
+    <div className="map-hint"><span><i className="dot online"/>Operational</span><span><i className="dot degraded"/>Degraded</span><span><i className="dot offline"/>Offline</span></div>
+  </div>;
+}
+
 function PanelHead({title,subtitle,tag}:{title:string;subtitle:string;tag?:string}){return <div className="panel-head"><div><h2>{title}</h2><p>{subtitle}</p></div>{tag&&<span className="tag">{tag}</span>}</div>}
 function Metric({label,value,detail,icon,tone=""}:{label:string;value:number;detail:string;icon:ReactNode;tone?:string}){return <div className="metric"><div className={`metric-symbol ${tone}`}>{icon}</div><div><small>{label}</small><strong>{value}</strong><span>{detail}</span></div></div>}
 function Status({status}:{status:string}){return <span className={`status ${status}`}>{status}</span>}
-function DeviceNode({d,selected,onClick}:{d:Device;selected:boolean;onClick:()=>void}){return <button className={`device-node ${selected?"selected":""}`} onClick={onClick}><div className="node-icon"><Icon type={d.type}/></div><div><b>{d.name}</b><small>{d.id}</small></div><i className={`dot ${d.status}`}/></button>}
-function LinkLine({link}:{link:Link}){return <div className={`link-line ${link.status}`}><i/>{link.latency_ms.toFixed(1)} ms</div>}
 function Meter({label,value}:{label:string;value:number}){return <div className="meter"><div><span>{label}</span><b>{value}%</b></div><div className="track"><i style={{width:`${value}%`}}/></div></div>}
