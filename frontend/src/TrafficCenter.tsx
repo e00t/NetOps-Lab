@@ -88,7 +88,7 @@ export default function TrafficCenter({ lang }: Props) {
       <span className={`traffic-state ${enabled ? "is-active" : ""}`}><i />{enabled ? labels.active : labels.inactive}</span>
     </div>
     <div className="traffic-visual">
-      <img src="/traffic-analytics.svg" alt={ar ? "رسم توضيحي لتحليل تدفقات الشبكة" : "Network traffic analytics illustration"} />
+      <img src="/cyber-range.svg" alt={ar ? "رسم توضيحي لمختبر شبكات وأمن سيبراني معزول" : "Isolated network and cybersecurity lab illustration"} />
       <div className="traffic-visual-copy"><b>{ar ? "من البيانات إلى الرؤية" : "From flows to insight"}</b><span>{labels.note}</span></div>
       <div className="traffic-controls">
         {!enabled
