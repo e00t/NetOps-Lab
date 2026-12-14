@@ -78,10 +78,10 @@ class TrafficEngine:
             "config": self._config.model_dump(),
         }
 
-    def list_flows(self, asset_ids: list[str]) -> list[dict]:
+    def generate_flows(self, asset_ids: list[str]) -> list[dict]:
         with self._lock:
             if not self._active or len(asset_ids) < 2:
-                return [flow.model_dump(mode="json") for flow in self._flows[:100]]
+                return []
             for _ in range(self._config.flows_per_read):
                 source, destination = self._rng.sample(asset_ids, 2)
                 protocol, destination_port = self._rng.choice(self._services)
@@ -109,4 +109,8 @@ class TrafficEngine:
                     packet_loss_percent=round(loss, 3),
                 ))
             self._flows = self._flows[:500]
+            return [flow.model_dump(mode="json") for flow in self._flows[:self._config.flows_per_read]]
+
+    def list_flows(self) -> list[dict]:
+        with self._lock:
             return [flow.model_dump(mode="json") for flow in self._flows[:100]]
