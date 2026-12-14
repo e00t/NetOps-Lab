@@ -210,3 +210,35 @@ html{scroll-behavior:smooth}
 .traffic-empty{display:flex;align-items:center;gap:10px;padding:24px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px}
 @media(max-width:900px){.traffic-visual{flex-wrap:wrap}.traffic-controls{margin-inline-start:0;width:100%}}
 @media(max-width:600px){.traffic-visual img{width:100px;height:85px}.traffic-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.traffic-controls button{flex:1;justify-content:center}.traffic-visual-copy{max-width:calc(100% - 120px)}}
+
+/* Additive Blue Team Mini SIEM workspace */
+.detection-center{margin-top:24px;overflow:hidden}
+.detection-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:#8de2c4;background:#163c35;border:1px solid #28634f}
+.detection-banner{display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px;border:1px solid #285344;border-radius:13px;background:linear-gradient(100deg,rgba(18,57,48,.7),rgba(15,31,43,.8))}
+.detection-banner-icon{width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px;color:#8be4bd;background:#1d493c}
+.detection-banner>div:nth-child(2){display:flex;flex-direction:column;gap:5px;min-width:0}
+.detection-banner b{font-size:13px}.detection-banner span{font-size:11px;line-height:1.6;color:var(--muted)}
+.detection-actions{display:flex;gap:8px;margin-inline-start:auto;flex:0 0 auto}
+.detection-actions button,.detection-alert-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 11px;border:1px solid #287f68;border-radius:8px;background:#14513f;color:#dcfff1;font-size:11px;font-weight:700;cursor:pointer}
+.detection-actions button.secondary,.detection-alert-actions button.secondary{border-color:var(--line);background:#18283a;color:var(--text)}
+.detection-actions button:disabled,.detection-alert-actions button:disabled{opacity:.45;cursor:not-allowed}
+.detection-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:13px}
+.detection-metrics>div{padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.018)}
+.detection-metrics small{display:block;color:var(--muted);font-size:11px}
+.detection-metrics strong{display:block;margin-top:7px;font-size:23px;font-variant-numeric:tabular-nums}
+.detection-list-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;font-size:13px}
+.detection-list-head select{background:#111e2e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11px}
+.detection-alerts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.detection-alert{min-width:0;padding:14px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.018)}
+.detection-alert-top{display:flex;align-items:center;gap:7px}
+.detection-alert-top code{margin-inline-start:auto;color:var(--muted);font-size:10px}
+.severity,.alert-status{padding:4px 7px;border-radius:6px;font-size:10px;font-weight:750}
+.severity-high{background:#51282c;color:#ffb2b6}.severity-medium{background:#514125;color:#f4d08b}.severity-low{background:#1d3d4e;color:#9bdcf8}
+.alert-status{background:#243449;color:#b8cbe0}.status-resolved{background:#173e32;color:#91e1bb}
+.detection-alert h3{margin:12px 0 7px;font-size:13px}
+.detection-alert p{min-height:34px;margin:0 0 9px;color:var(--muted);font-size:11px;line-height:1.6}
+.detection-alert>small{color:var(--muted);font-size:10px}
+.detection-alert-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.detection-alert-actions button.resolve{border-color:#28634f;background:#173d32;color:#a4edc7}
+.detection-rule-foot{display:flex;justify-content:space-between;gap:10px;margin-top:14px;color:var(--muted);font-size:10px}
+@media(max-width:700px){.detection-banner{flex-wrap:wrap}.detection-actions{width:100%;margin-inline-start:0}.detection-actions button:first-child{flex:1}.detection-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.detection-alerts{grid-template-columns:1fr}}
