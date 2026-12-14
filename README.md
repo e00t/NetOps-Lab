@@ -78,6 +78,30 @@ docker compose up --build
 - API: http://127.0.0.1:8000
 - API docs: http://127.0.0.1:8000/docs
 
+
+## First hands-on Linux challenge
+
+1. Start the stack with `docker compose up --build`.
+2. Open the dashboard at `http://127.0.0.1:5173` and choose Arabic or English.
+3. In **Linux practice terminal**, inspect the evidence:
+   `cat /tmp/netops-lab/auth.log`
+4. Inspect the SSH configuration:
+   `cat /tmp/netops-lab/sshd_config`
+5. Apply the approved hardening action:
+   `harden-ssh`
+6. Select **Verify hardening**. The API independently reads the configuration and runs `sshd -t`; the challenge awards 180 XP only when the required settings are present and valid.
+7. Use `reset-lab` to restore the initial vulnerable training configuration.
+
+## أول تحدٍ عملي
+
+1. شغّل المشروع بالأمر `docker compose up --build`.
+2. افتح `http://127.0.0.1:5173` واختر العربية أو الإنجليزية.
+3. من **طرفية Linux التدريبية** اقرأ سجل الأدلة بالأمر `cat /tmp/netops-lab/auth.log`.
+4. افحص إعدادات SSH بالأمر `cat /tmp/netops-lab/sshd_config`.
+5. طبّق الإعدادات الآمنة بالأمر `harden-ssh`.
+6. اضغط **تحقق من التحصين**. سيفحص النظام الإعدادات بصورة مستقلة، ولن يمنح نقاط الخبرة إلا بعد نجاح التحقق.
+7. استخدم `reset-lab` لإعادة المختبر إلى حالته التدريبية الأولية.
+
 ## Local development
 
 ### Backend
