@@ -62,3 +62,44 @@ jobs:
           docker exec netops-lab-runner-ci python -c 'import json,urllib.request; base="http://127.0.0.1:8081"; call=lambda c: json.loads(urllib.request.urlopen(urllib.request.Request(base+"/command",data=json.dumps({"command":c}).encode(),headers={"Content-Type":"application/json"})).read()); assert call("whoami")["stdout"].strip()=="labrunner"; assert call("harden-ssh")["exit_code"]==0; assert call("reset-lab")["exit_code"]==0'
           docker rm -f netops-lab-runner-ci
           docker network rm netops-lab-runner-ci
+
+      - name: End-to-end Docker Compose smoke test
+        run: |
+          trap 'docker compose down --volumes --remove-orphans' EXIT
+          docker compose config --quiet
+          docker compose up -d --build
+          python - <<'PY'
+          import json
+          import time
+          from urllib.request import Request, urlopen
+
+          api = "http://127.0.0.1:8000"
+          ready = False
+          for _ in range(60):
+              try:
+                  with urlopen(api + "/api/v1/lab/commands", timeout=2) as response:
+                      commands = json.loads(response.read())
+                  ready = True
+                  break
+              except Exception:
+                  time.sleep(1)
+          if not ready:
+              raise RuntimeError("API or isolated Linux runner did not become ready.")
+
+          assert any(item["command"] == "harden-ssh" for item in commands)
+
+          def run(command):
+              request = Request(
+                  api + "/api/v1/lab/command",
+                  data=json.dumps({"command": command}).encode(),
+                  headers={"Content-Type": "application/json"},
+              )
+              with urlopen(request, timeout=8) as response:
+                  return json.loads(response.read())
+
+          assert run("whoami")["stdout"].strip() == "labrunner"
+          assert run("harden-ssh")["exit_code"] == 0
+          assert run("reset-lab")["exit_code"] == 0
+          with urlopen("http://127.0.0.1:5173", timeout=5) as response:
+              assert response.status == 200
+          PY
