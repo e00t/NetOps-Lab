@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import SkillTree from "./SkillTree";
 import MissionCenter from "./MissionCenter";
-import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap, Cable, ExternalLink } from "lucide-react";
+import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap, Cable, ExternalLink, Languages } from "lucide-react";
 
 type Device = { id:string; name:string; type:string; role:string; site:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;status:string}[] };
 type Link = { id:string; source:string; target:string; status:string; latency_ms:number; packet_loss_percent:number };
@@ -26,7 +26,13 @@ function Icon({type}:{type:string}){
   if(type==="firewall")return <Shield {...props}/>;
   return <Server {...props}/>;
 }
+const translations = {
+en:{workspace:"WORKSPACE",overview:"Overview",topology:"Topology",incidents:"Incidents",faultSim:"Fault simulator",simMode:"SIMULATION MODE",simNote:"All devices and faults are virtual. No real network traffic is generated.",eyebrow:"OPERATIONS CENTER / OVERVIEW",title:"Network overview",intro:"Monitor your virtual infrastructure and investigate simulated incidents.",live:"LIVE LAB",total:"TOTAL DEVICES",online:"ONLINE",degraded:"DEGRADED",offline:"OFFLINE",totalDetail:"In current topology",onlineDetail:"Healthy endpoints",degradedDetail:"Partial service impact",offlineDetail:"Unavailable devices",rangeEyebrow:"YOUR CYBER TRAINING WORKSPACE",rangeTitle:"Learn by investigating. Practice by doing.",rangeText:"Build real skills through structured missions, network operations, security analysis, and recovery exercises.",featureRed:"Authorized security assessment",featureBlue:"Detection and incident response",featureRecovery:"Recovery and service verification",integrationsEyebrow:"EXTEND YOUR WORKSPACE",integrations:"Lab integrations",integrationsText:"Connect professional network emulators when you are ready. Integrations stay disconnected until you configure them.",connectors:"03 CONNECTORS",safe:"Safe by default.",safeText:"Containerlab checks are opt-in and read-only. GNS3 and EVE-NG are documentation links only; no credentials or lab commands are stored or executed.",topoTitle:"Infrastructure topology",topoSub:"Interactive simulated network · Select a node to inspect it",details:"Device details",detailsSub:"Selected asset information",selectDevice:"Select a device from the topology.",faultTitle:"Fault injection",faultSub:"Introduce a controlled fault into the virtual lab.",sandbox:"SANDBOX",target:"Target device",faultType:"Fault type",unavailable:"Device unavailable",interfaceDown:"Interface down",packetLoss:"Packet loss",latency:"High latency",interface:"Interface",loss:"Loss (%)",latencyMs:"Latency (ms)",inject:"Inject simulated fault",activeFaults:"ACTIVE FAULTS",restore:"Restore lab",noFaults:"No active faults. Lab is at baseline.",timeline:"Event timeline",timelineSub:"Latest simulator activity",latest:"LATEST",queue:"Incident queue",queueSub:"Issues created by simulated faults",incident:"INCIDENT",asset:"ASSET",severity:"SEVERITY",status:"STATUS",clear:"No active incidents. Your virtual network is clear.",reset:"Reset entire lab",footer:"Built for safe, hands-on network operations learning.",refresh:"Refresh",docs:"Official documentation",notConnected:"NOT CONNECTED",connected:"CONNECTED",check:"Check connection"},
+ar:{workspace:"مساحة العمل",overview:"نظرة عامة",topology:"طوبولوجيا الشبكة",incidents:"الحوادث",faultSim:"محاكي الأعطال",simMode:"وضع المحاكاة",simNote:"جميع الأجهزة والأعطال افتراضية. لا يتم إنشاء حركة مرور على شبكات حقيقية.",eyebrow:"مركز العمليات / نظرة عامة",title:"نظرة عامة على الشبكة",intro:"راقب البنية الافتراضية وتحقق من الحوادث المحاكية.",live:"المختبر يعمل",total:"إجمالي الأجهزة",online:"متصل",degraded:"متأثر جزئيًا",offline:"متوقف",totalDetail:"في الطوبولوجيا الحالية",onlineDetail:"أجهزة تعمل بصورة سليمة",degradedDetail:"تأثر جزئي بالخدمة",offlineDetail:"أجهزة غير متاحة",rangeEyebrow:"مساحة التدريب السيبراني",rangeTitle:"تعلّم بالتحقيق، واكتسب المهارة بالممارسة.",rangeText:"ابنِ مهارات حقيقية عبر مهام منظمة وتشغيل الشبكات والتحليل الأمني وتمارين الاستعادة.",featureRed:"تقييم أمني ضمن نطاق مصرح",featureBlue:"الكشف والاستجابة للحوادث",featureRecovery:"استعادة الخدمات والتحقق منها",integrationsEyebrow:"وسّع مساحة عملك",integrations:"تكاملات المختبرات",integrationsText:"اربط محاكيات الشبكات الاحترافية عند الحاجة. تبقى التكاملات غير متصلة حتى تضبطها بنفسك.",connectors:"٣ موصلات",safe:"آمن افتراضيًا.",safeText:"فحص Containerlab اختياري وللقراءة فقط. أما GNS3 وEVE-NG فهما روابط توثيق فقط؛ لا تُخزّن بيانات اعتماد ولا تُنفّذ أوامر مختبر.",topoTitle:"طوبولوجيا البنية التحتية",topoSub:"شبكة افتراضية تفاعلية · اختر جهازًا لفحصه",details:"تفاصيل الجهاز",detailsSub:"معلومات الأصل المحدد",selectDevice:"اختر جهازًا من الطوبولوجيا.",faultTitle:"حقن الأعطال",faultSub:"أدخل عطلًا متحكمًا به في المختبر الافتراضي.",sandbox:"بيئة معزولة",target:"الجهاز المستهدف",faultType:"نوع العطل",unavailable:"توقف الجهاز",interfaceDown:"تعطل الواجهة",packetLoss:"فقد الحزم",latency:"زمن استجابة مرتفع",interface:"الواجهة",loss:"نسبة الفقد (%)",latencyMs:"زمن الاستجابة (مللي ثانية)",inject:"حقن عطل محاكى",activeFaults:"الأعطال النشطة",restore:"استعادة المختبر",noFaults:"لا توجد أعطال نشطة. المختبر في حالته الأساسية.",timeline:"سجل الأحداث",timelineSub:"أحدث أنشطة المحاكي",latest:"الأحدث",queue:"قائمة الحوادث",queueSub:"المشكلات الناتجة عن الأعطال المحاكية",incident:"الحادثة",asset:"الأصل",severity:"الخطورة",status:"الحالة",clear:"لا توجد حوادث نشطة. الشبكة الافتراضية سليمة.",reset:"إعادة ضبط المختبر بالكامل",footer:"صُمم للتعلم العملي الآمن في تشغيل الشبكات.",refresh:"تحديث",docs:"التوثيق الرسمي",notConnected:"غير متصل",connected:"متصل",check:"فحص الاتصال"}
+};
 export default function App(){
+  const [lang,setLang]=useState<"en"|"ar">("en");
+  const t=translations[lang]; const rtl=lang==="ar";
   const [devices,setDevices]=useState<Device[]>([]);
   const [links,setLinks]=useState<Link[]>([]);
   const [events,setEvents]=useState<Event[]>([]);
@@ -61,16 +67,20 @@ export default function App(){
     if(faultType==="packet_loss"||faultType==="high_latency")body.value=Number(faultValue);
     await run(()=>request(`${API}/faults`,{method:"POST",body:JSON.stringify(body)}));
   }
-  return <div className="shell">
+  return <div className="shell" dir={rtl?"rtl":"ltr"} lang={lang}>
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon"><Activity size={21}/></div><div><b>NETOPS LAB</b><small>NETWORK OPERATIONS</small></div></div>
-      <div className="nav-label">WORKSPACE</div><div className="nav active"><Activity size={17}/>Overview</div><div className="nav"><Network size={17}/>Topology</div><div className="nav"><AlertTriangle size={17}/>Incidents <b className="nav-count">{activeIncidents.length}</b></div><div className="nav"><Zap size={17}/>Fault simulator</div>
-      <div className="sidebar-foot"><span className="safe"><i/>SIMULATION MODE</span><p>All devices and faults are virtual. No real network traffic is generated.</p><small>NETOPS LAB · v0.1.0</small></div>
+      <div className="nav-label">{t.workspace}</div><div className="nav active"><Activity size={17}/>{t.overview}</div><div className="nav"><Network size={17}/>{t.topology}</div><div className="nav"><AlertTriangle size={17}/>{t.incidents} <b className="nav-count">{activeIncidents.length}</b></div><div className="nav"><Zap size={17}/>{t.faultSim}</div>
+      <div className="sidebar-foot"><span className="safe"><i/>{t.simMode}</span><p>{t.simNote}</p><small>NETOPS LAB · v0.1.0</small></div>
     </aside>
     <main className="main">
-      <header className="topbar"><div><div className="eyebrow">OPERATIONS CENTER / OVERVIEW</div><h1>Network overview</h1><p>Monitor your virtual infrastructure and investigate simulated incidents.</p></div><div className="top-actions"><span className="live">● &nbsp; LIVE LAB</span><button className="icon-button" onClick={()=>void refresh()} aria-label="Refresh"><RefreshCw size={17}/></button></div></header>
+      <header className="topbar"><div><div className="eyebrow">{t.eyebrow}</div><h1>{t.title}</h1><p>{t.intro}</p></div><div className="top-actions"><button className="language-switch" onClick={()=>setLang(rtl?"en":"ar")} aria-label="Switch language"><Languages size={15}/>{rtl?"English":"العربية"}</button><span className="live">● &nbsp; {t.live}</span><button className="icon-button" onClick={()=>void refresh()} aria-label={t.refresh}><RefreshCw size={17}/></button></div></header>
       {error&&<div className="error"><AlertTriangle size={16}/>{error}</div>}
-      <section className="visual-banner" aria-label="NetOps Lab simulated infrastructure"><img src="/netops-lab-hero.svg" alt="Illustration of a virtual network with routers, switches, firewall and servers" /></section>
+      <section className="visual-banner" aria-label="NetOps Lab simulated infrastructure"><img src="/netops-lab-hero.svg" alt={rtl?"رسم توضيحي لبنية شبكة افتراضية":"Illustration of a virtual network with routers, switches, firewall and servers"} /><div className="banner-copy"><span>{t.rangeEyebrow}</span><h2>{t.rangeTitle}</h2><p>{t.rangeText}</p></div></section>
+      <section className="feature-visuals" aria-label="Training paths">
+        <article><img src="/cyber-range.svg" alt={rtl?"مختبر سيبراني معزول للتدريب":"Isolated cyber range training illustration"}/><div><b>{rtl?"الفريق الأحمر والفريق الأزرق":"Red Team & Blue Team"}</b><span>{t.featureRed} · {t.featureBlue}</span></div></article>
+        <article><img src="/incident-recovery.svg" alt={rtl?"مراحل الاستجابة للحوادث واستعادة الخدمات":"Incident response and service recovery workflow"}/><div><b>{rtl?"الاستجابة والتعافي":"Incident Response & Recovery"}</b><span>{t.featureRecovery}</span></div></article>
+      </section>
       <section className="metrics">
         <Metric label="TOTAL DEVICES" value={devices.length} detail="In current topology" icon={<Cpu/>}/>
         <Metric label="ONLINE" value={counts.online} detail="Healthy endpoints" icon={<CheckCircle2/>} tone="green"/>
@@ -80,48 +90,48 @@ export default function App(){
       <SkillTree />
       <MissionCenter />
       <section className="integrations-section">
-        <div className="section-heading"><div><span className="eyebrow">EXTEND YOUR WORKSPACE</span><h2>Lab integrations</h2><p>Connect professional network emulators when you are ready. Integrations stay disconnected until you configure them.</p></div><span className="integration-count">03 CONNECTORS</span></div>
+        <div className="section-heading"><div><span className="eyebrow">{t.integrationsEyebrow}</span><h2>{t.integrations}</h2><p>{t.integrationsText}</p></div><span className="integration-count">{t.connectors}</span></div>
         <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
           <div className={`integration-mark ${item.id}`}><Cable size={22}/></div>
-          <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">{item.id==="containerlab"&&containerlabStatus?.connected?"CONNECTED":"NOT CONNECTED"}</span></div><p>{item.summary}</p>
+          <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">{item.id==="containerlab"&&containerlabStatus?.connected?t.connected:t.notConnected}</span></div><p>{item.summary}</p>
           <div className="capabilities">{item.capabilities.map(cap=><span key={cap}>{cap}</span>)}</div>
-          <a href={item.docs_url} target="_blank" rel="noreferrer">Official documentation <ExternalLink size={12}/></a>
-          {item.id==="containerlab"&&<><button className="connector-button" disabled={busy} onClick={()=>void run(async()=>{const result=await request<ContainerlabStatus>(API+"/integrations/containerlab/status");setContainerlabStatus(result);})}><RefreshCw size={12}/> Check connection</button>
+          <a href={item.docs_url} target="_blank" rel="noreferrer">{t.docs} <ExternalLink size={12}/></a>
+          {item.id==="containerlab"&&<><button className="connector-button" disabled={busy} onClick={()=>void run(async()=>{const result=await request<ContainerlabStatus>(API+"/integrations/containerlab/status");setContainerlabStatus(result);})}><RefreshCw size={12}/> {t.check}</button>
           {containerlabStatus&&<div className={"connector-result "+(containerlabStatus.connected?"connected":"disconnected")}><b>{containerlabStatus.connected?"Connected":containerlabStatus.configured?"Connection failed":"Not configured"}</b><span>{containerlabStatus.message}</span>{containerlabStatus.labs.length>0&&<ul>{containerlabStatus.labs.map(lab=><li key={lab.name}>{lab.name}<small>{lab.status}</small></li>)}</ul>}</div>}</>}</div>
         </article>)}</div>
-        <div className="integration-note"><Shield size={16}/><span><b>Safe by default.</b> Containerlab checks are opt-in and read-only. GNS3 and EVE-NG are documentation links only; no credentials or lab commands are stored or executed.</span></div>
+        <div className="integration-note"><Shield size={16}/><span><b>{t.safe}</b> {t.safeText}</span></div>
       </section>
       <div className="primary-grid">
-        <section className="panel"><PanelHead title="Infrastructure topology" subtitle="Interactive simulated network · Select a node to inspect it" tag={`${devices.length} NODES / ${links.length} LINKS`}/>
+        <section className="panel"><PanelHead title={t.topoTitle} subtitle={t.topoSub} tag={`${devices.length} NODES / ${links.length} LINKS`}/>
           <NetworkMap devices={devices} links={links} selected={selected} onSelect={setSelected}/>
           <div className="legend"><span><i className="dot online"/>Online</span><span><i className="dot degraded"/>Degraded</span><span><i className="dot offline"/>Offline</span><span><i className="legend-line"/>Link</span></div>
         </section>
-        <section className="panel"><PanelHead title="Device details" subtitle="Selected asset information"/>
+        <section className="panel"><PanelHead title={t.details} subtitle={t.detailsSub}/>
           {selectedDevice?<><div className="identity"><div className="device-icon"><Icon type={selectedDevice.type}/></div><div className="identity-text"><b>{selectedDevice.name}</b><small>{selectedDevice.id} · {selectedDevice.site}</small></div><Status status={selectedDevice.status}/></div><p className="role">{selectedDevice.role}</p>
             <div className="meters"><Meter label="CPU utilization" value={selectedDevice.cpu_percent}/><Meter label="Memory utilization" value={selectedDevice.memory_percent}/></div>
             <div className="interfaces-title">INTERFACES <span>{selectedDevice.interfaces.length} PORTS</span></div>
             {selectedDevice.interfaces.map(i=><div className="interface" key={i.id}><i className={i.status}/><div><b>{i.name}</b><small>{i.id}</small></div><span className={i.status}>{i.status}</span></div>)}
-          </>:<p className="empty">Select a device from the topology.</p>}
+          </>:<p className="empty">{t.selectDevice}</p>}
         </section>
       </div>
       <div className="secondary-grid">
-        <section className="panel"><PanelHead title="Fault injection" subtitle="Introduce a controlled fault into the virtual lab." tag="SANDBOX"/>
-          <div className="form-grid"><label>Target device<select value={selected} onChange={e=>setSelected(e.target.value)}>{devices.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
-            <label>Fault type<select value={faultType} onChange={e=>setFaultType(e.target.value)}><option value="device_down">Device unavailable</option><option value="interface_down">Interface down</option><option value="packet_loss">Packet loss</option><option value="high_latency">High latency</option></select></label>
-            {faultType==="interface_down"&&<label>Interface<select value={interfaceId} onChange={e=>setInterfaceId(e.target.value)}>{(selectedDevice?.interfaces||[]).map(i=><option key={i.id} value={i.id}>{i.name} ({i.id})</option>)}</select></label>}
+        <section className="panel"><PanelHead title={t.faultTitle} subtitle={t.faultSub} tag={t.sandbox}/>
+          <div className="form-grid"><label>{t.target}<select value={selected} onChange={e=>setSelected(e.target.value)}>{devices.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+            <label>{t.faultType}<select value={faultType} onChange={e=>setFaultType(e.target.value)}><option value="device_down">{t.unavailable}</option><option value="interface_down">{t.interfaceDown}</option><option value="packet_loss">{t.packetLoss}</option><option value="high_latency">{t.latency}</option></select></label>
+            {faultType==="interface_down"&&<label>{t.interface}<select value={interfaceId} onChange={e=>setInterfaceId(e.target.value)}>{(selectedDevice?.interfaces||[]).map(i=><option key={i.id} value={i.id}>{i.name} ({i.id})</option>)}</select></label>}
             {(faultType==="packet_loss"||faultType==="high_latency")&&<label>{faultType==="packet_loss"?"Loss (%)":"Latency (ms)"}<input type="number" min="0" max={faultType==="packet_loss"?"100":"60000"} value={faultValue} onChange={e=>setFaultValue(e.target.value)}/></label>}
-            <button className="primary-button" disabled={busy||!selectedDevice} onClick={()=>void inject()}><Zap size={15}/>Inject simulated fault</button>
+            <button className="primary-button" disabled={busy||!selectedDevice} onClick={()=>void inject()}><Zap size={15}/>{t.inject}</button>
           </div>
-          <div className="faults"><b>ACTIVE FAULTS <span>{faults.length}</span></b>{faults.length?faults.map(f=><div className="fault-row" key={f.id}><span>{f.fault_type.split("_").join(" ")}</span><small>{f.target_id}</small><button disabled={busy} onClick={()=>void run(()=>request(`${API}/faults/${f.id}/resolve`,{method:"POST"}))}>Restore lab</button></div>):<p>No active faults. Lab is at baseline.</p>}</div>
+          <div className="faults"><b>{t.activeFaults} <span>{faults.length}</span></b>{faults.length?faults.map(f=><div className="fault-row" key={f.id}><span>{f.fault_type.split("_").join(" ")}</span><small>{f.target_id}</small><button disabled={busy} onClick={()=>void run(()=>request(`${API}/faults/${f.id}/resolve`,{method:"POST"}))}>{t.restore}</button></div>):<p>{t.noFaults}</p>}</div>
         </section>
-        <section className="panel"><PanelHead title="Event timeline" subtitle="Latest simulator activity" tag={`LATEST ${events.length}`}/>
+        <section className="panel"><PanelHead title={t.timeline} subtitle={t.timelineSub} tag={`${t.latest} ${events.length}`}/>
           <div className="events">{events.slice(0,7).map(ev=><div className="event" key={ev.id}><i className={ev.severity}/><div><p>{ev.message}</p><small>{new Date(ev.timestamp).toLocaleString()} · {ev.category}</small></div></div>)}{!events.length&&<p className="empty">No events recorded.</p>}</div>
         </section>
       </div>
-      <section className="panel incident-panel"><PanelHead title="Incident queue" subtitle="Issues created by simulated faults" tag={`${activeIncidents.length} ACTIVE`}/>
-        {activeIncidents.length?<div className="incident-table"><div className="incident-head"><span>INCIDENT</span><span>ASSET</span><span>SEVERITY</span><span>STATUS</span></div>{activeIncidents.map(i=><div className="incident-row" key={i.id}><b>{i.title}</b><span>{i.device_id}</span><Status status={i.severity}/><span>{i.status}</span></div>)}</div>:<div className="clear"><CheckCircle2 size={19}/>No active incidents. Your virtual network is clear.</div>}
+      <section className="panel incident-panel"><PanelHead title={t.queue} subtitle={t.queueSub} tag={`${activeIncidents.length} ACTIVE`}/>
+        {activeIncidents.length?<div className="incident-table"><div className="incident-head"><span>{t.incident}</span><span>{t.asset}</span><span>{t.severity}</span><span>{t.status}</span></div>{activeIncidents.map(i=><div className="incident-row" key={i.id}><b>{i.title}</b><span>{i.device_id}</span><Status status={i.severity}/><span>{i.status}</span></div>)}</div>:<div className="clear"><CheckCircle2 size={19}/>{t.clear}</div>}
       </section>
-      <footer>NETOPS LAB <span>Built for safe, hands-on network operations learning.</span><button disabled={busy} onClick={()=>void run(()=>request(`${API}/lab/reset`,{method:"POST"}))}>Reset entire lab</button></footer>
+      <footer>NETOPS LAB <span>{t.footer}</span><button disabled={busy} onClick={()=>void run(()=>request(`${API}/lab/reset`,{method:"POST"}))}>{t.reset}</button></footer>
     </main>
   </div>;
 }
