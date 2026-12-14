@@ -1,0 +1,78 @@
+import { useEffect, useMemo, useState } from "react";
+import { BookOpen, Check, ChevronRight, LockKeyhole, Shield, Swords, Network, RotateCcw, Star, Target } from "lucide-react";
+
+type Lang = "en" | "ar";
+type Skill = { id:string; branch:string; level:number; en:string; ar:string; descEn:string; descAr:string; xp:number; prereq:string[]; };
+const skills:Skill[] = [
+ {id:"net-basics",branch:"network",level:1,en:"Network Foundations",ar:"أساسيات الشبكات",descEn:"Understand addressing, subnetting, routing, switching, and common network services.",descAr:"فهم العنونة وتقسيم الشبكات والتوجيه والتحويل وخدمات الشبكة الأساسية.",xp:100,prereq:[]},
+ {id:"net-ops",branch:"network",level:2,en:"Network Operations",ar:"تشغيل الشبكات",descEn:"Inspect topology, interfaces, link state, latency, packet loss, and service availability.",descAr:"فحص الطوبولوجيا والواجهات وحالة الروابط وزمن الاستجابة وفقد الحزم وتوافر الخدمات.",xp:150,prereq:["net-basics"]},
+ {id:"net-packet",branch:"network",level:3,en:"Traffic Analysis",ar:"تحليل حركة الشبكة",descEn:"Read packet captures and correlate network symptoms with protocol behavior.",descAr:"قراءة التقاطات الحزم وربط أعراض الشبكة بسلوك البروتوكولات.",xp:200,prereq:["net-ops"]},
+ {id:"net-defense",branch:"network",level:4,en:"Network Hardening",ar:"تحصين الشبكات",descEn:"Apply segmentation, firewall policy, secure management, and least privilege.",descAr:"تطبيق التقسيم الشبكي وسياسات الجدار الناري والإدارة الآمنة وأقل الصلاحيات.",xp:250,prereq:["net-packet"]},
+ {id:"red-method",branch:"red",level:1,en:"Assessment Methodology",ar:"منهجية التقييم الأمني",descEn:"Define written scope, authorization, rules of engagement, and evidence handling.",descAr:"تحديد النطاق والتفويض وقواعد الاشتباك وآلية التعامل مع الأدلة.",xp:100,prereq:[]},
+ {id:"red-discovery",branch:"red",level:2,en:"Lab Reconnaissance",ar:"الاستكشاف داخل المختبر",descEn:"Discover only provisioned lab hosts and enumerate their exposed services.",descAr:"اكتشاف الأجهزة المخصصة للمختبر وحصر الخدمات التي تتيحها.",xp:150,prereq:["red-method"]},
+ {id:"red-validation",branch:"red",level:3,en:"Vulnerability Validation",ar:"التحقق من الثغرات",descEn:"Validate a documented weakness against an assigned target without persistence or data theft.",descAr:"التحقق من ضعف موثق على هدف مخصص دون إنشاء استمرارية أو سرقة بيانات.",xp:200,prereq:["red-discovery"]},
+ {id:"red-report",branch:"red",level:4,en:"Technical Reporting",ar:"التقرير الفني",descEn:"Document reproducible evidence, impact, severity, and actionable remediation.",descAr:"توثيق أدلة قابلة لإعادة التحقق والأثر والخطورة والمعالجة المقترحة.",xp:250,prereq:["red-validation"]},
+ {id:"blue-logs",branch:"blue",level:1,en:"Log Fundamentals",ar:"أساسيات السجلات",descEn:"Understand Linux, Windows, authentication, and service logs with timestamps.",descAr:"فهم سجلات Linux وWindows والمصادقة والخدمات والطوابع الزمنية.",xp:100,prereq:[]},
+ {id:"blue-detect",branch:"blue",level:2,en:"Detection & Triage",ar:"الكشف وفرز التنبيهات",descEn:"Triage alerts, establish context, distinguish false positives, and prioritize risk.",descAr:"فرز التنبيهات وبناء سياقها وتمييز الإنذارات الكاذبة وترتيب المخاطر.",xp:150,prereq:["blue-logs"]},
+ {id:"blue-investigate",branch:"blue",level:3,en:"Incident Investigation",ar:"التحقيق في الحوادث",descEn:"Build a timeline, identify affected assets, preserve evidence, and scope impact.",descAr:"بناء خط زمني وتحديد الأصول المتأثرة وحفظ الأدلة وتحديد نطاق الأثر.",xp:200,prereq:["blue-detect"]},
+ {id:"blue-contain",branch:"blue",level:4,en:"Containment & Eradication",ar:"الاحتواء والمعالجة",descEn:"Apply proportionate containment, remove the root cause, and verify defensive controls.",descAr:"تنفيذ احتواء متناسب وإزالة السبب الجذري والتحقق من الضوابط الدفاعية.",xp:250,prereq:["blue-investigate"]},
+ {id:"rec-backup",branch:"recovery",level:1,en:"Backup Principles",ar:"مبادئ النسخ الاحتياطي",descEn:"Understand backup types, retention, recovery points, and restore testing.",descAr:"فهم أنواع النسخ الاحتياطية والاحتفاظ ونقاط الاستعادة واختبار الاسترجاع.",xp:100,prereq:[]},
+ {id:"rec-integrity",branch:"recovery",level:2,en:"Integrity Verification",ar:"التحقق من سلامة البيانات",descEn:"Validate backup integrity and compare restored data with trusted baselines.",descAr:"التحقق من سلامة النسخ ومقارنة البيانات المستعادة بخط أساس موثوق.",xp:150,prereq:["rec-backup"]},
+ {id:"rec-restore",branch:"recovery",level:3,en:"Service Restoration",ar:"استعادة الخدمات",descEn:"Restore a service in the lab and verify dependencies, access, and health checks.",descAr:"استعادة خدمة داخل المختبر والتحقق من الاعتماديات والوصول وفحوصات الصحة.",xp:200,prereq:["rec-integrity"]},
+ {id:"rec-drill",branch:"recovery",level:4,en:"Disaster Recovery Drill",ar:"تمرين التعافي من الكوارث",descEn:"Execute a documented recovery plan and report recovery time and data loss objectives.",descAr:"تنفيذ خطة تعافٍ موثقة وتسجيل أهداف زمن الاستعادة وفقد البيانات.",xp:250,prereq:["rec-restore"]}
+];
+const branchInfo = {
+ network:{en:"Network Operations",ar:"تشغيل الشبكات",icon:Network,color:"cyan",descEn:"Build the infrastructure foundation.",descAr:"ابنِ أساسًا قويًا للبنية التحتية."},
+ red:{en:"Red Team",ar:"الفريق الهجومي",icon:Swords,color:"red",descEn:"Assess security within authorized lab scope.",descAr:"اختبر الأمن ضمن نطاق المختبر المصرح به."},
+ blue:{en:"Blue Team / SOC",ar:"الفريق الدفاعي ومركز العمليات",icon:Shield,color:"blue",descEn:"Detect, investigate, and contain incidents.",descAr:"اكتشف الحوادث وحقق فيها واحتوِها."},
+ recovery:{en:"Recovery & Resilience",ar:"الاستعادة والمرونة",icon:RotateCcw,color:"green",descEn:"Restore trusted services and validate resilience.",descAr:"استعد الخدمات الموثوقة وتحقق من المرونة."}
+};
+const copy = {
+ en:{title:"Skill progression",sub:"A structured learning path inspired by professional cyber operations roles.",xp:"TOTAL XP",studied:"STUDIED",available:"AVAILABLE",locked:"LOCKED",study:"Mark as studied",undo:"Undo",completed:"Studied",select:"Select a skill to inspect its objectives.",disclaimer:"Progress is a personal study tracker, not a verified competency or certification. Practical assessments will be connected to real lab execution as those modules are implemented.",reset:"Reset progress",path:"LEARNING PATH",level:"LEVEL"},
+ ar:{title:"شجرة المهارات",sub:"مسارات تعلم منظمة مستوحاة من أدوار العمليات السيبرانية المهنية.",xp:"نقاط الخبرة",studied:"تمت دراستها",available:"متاحة",locked:"مقفلة",study:"تحديد كمكتملة الدراسة",undo:"تراجع",completed:"تمت الدراسة",select:"اختر مهارة لعرض أهدافها.",disclaimer:"التقدم هنا سجل شخصي للدراسة، وليس إثباتًا للكفاءة أو شهادة. ستُربط التقييمات العملية بتنفيذ المختبر الحقيقي عند اكتمال وحداته.",reset:"إعادة ضبط التقدم",path:"مسار التعلم",level:"المستوى"}
+};
+export default function SkillTree(){
+ const [lang,setLang]=useState<Lang>("en");
+ const [studied,setStudied]=useState<string[]>([]);
+ const [selected,setSelected]=useState("net-basics");
+ const t=copy[lang]; const rtl=lang==="ar";
+ useEffect(()=>{try{const raw=localStorage.getItem("netops-skill-progress-v1");if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setStudied(parsed.filter((id):id is string=>typeof id==="string"&&skills.some(s=>s.id===id)));}}catch{/* Ignore invalid local progress. */}},[]);
+ useEffect(()=>{try{localStorage.setItem("netops-skill-progress-v1",JSON.stringify(studied));}catch{/* Progress remains available in memory. */}},[studied]);
+ const selectedSkill=skills.find(s=>s.id===selected)??skills[0];
+ const unlocked=(s:Skill)=>s.prereq.every(id=>studied.includes(id));
+ const xp=skills.filter(s=>studied.includes(s.id)).reduce((n,s)=>n+s.xp,0);
+ const toggle=(id:string)=>setStudied(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
+ const branchKeys=["network","red","blue","recovery"] as const;
+ const pct=Math.round(studied.length/skills.length*100);
+ return <section className="skill-section" dir={rtl?"rtl":"ltr"}>
+  <div className="skill-heading"><div><span className="eyebrow">{t.path}</span><h2>{t.title}</h2><p>{t.sub}</p></div><div className="skill-language"><button className={lang==="en"?"chosen":""} onClick={()=>setLang("en")}>EN</button><button className={lang==="ar"?"chosen":""} onClick={()=>setLang("ar")}>عربي</button></div></div>
+  <div className="skill-summary">
+   <div className="skill-xp"><Star size={17}/><div><small>{t.xp}</small><b>{xp.toLocaleString(lang==="ar"?"ar":"en")} XP</b></div></div>
+   <div className="skill-stat"><small>{t.studied}</small><b>{studied.length}/{skills.length}</b></div>
+   <div className="skill-stat"><small>{t.available}</small><b>{skills.filter(unlocked).length-studied.length}</b></div>
+   <div className="skill-stat"><small>{t.locked}</small><b>{skills.filter(s=>!unlocked(s)).length}</b></div>
+   <div className="skill-progress"><div><span>{pct}%</span><span>{t.level} 01</span></div><i><b style={{width:pct+"%"}}/></i></div>
+  </div>
+  <div className="skill-layout">
+   <div className="skill-branches">{branchKeys.map(key=>{const info=branchInfo[key];const BranchIcon=info.icon;const list=skills.filter(s=>s.branch===key);return <article className={"skill-branch "+info.color} key={key}>
+    <header><span className="branch-icon"><BranchIcon size={18}/></span><div><h3>{rtl?info.ar:info.en}</h3><p>{rtl?info.descAr:info.descEn}</p></div><small>{list.filter(s=>studied.includes(s.id)).length}/{list.length}</small></header>
+    <div className="skill-nodes">{list.map((s,i)=>{const open=unlocked(s);const done=studied.includes(s.id);return <div className="skill-node-wrap" key={s.id}>
+      {i>0&&<div className={"skill-connector "+(done||open?"active":"")}/>}
+      <button className={"skill-node "+(done?"done":open?"open":"locked")+(selected===s.id?" selected":"")} onClick={()=>setSelected(s.id)} aria-pressed={selected===s.id} aria-label={rtl?s.ar:s.en}>
+       <span className="node-level">{s.level}</span><span className="node-title">{rtl?s.ar:s.en}</span><span className="node-state">{done?<Check size={14}/>:open?<ChevronRight size={14}/>:<LockKeyhole size={13}/>}</span>
+      </button>
+     </div>})}</div>
+   </article>})}</div>
+   <aside className="skill-detail">
+    <div className="detail-kicker"><Target size={15}/>{t.level} {selectedSkill.level}</div>
+    <h3>{rtl?selectedSkill.ar:selectedSkill.en}</h3>
+    <p>{rtl?selectedSkill.descAr:selectedSkill.descEn}</p>
+    <div className="detail-xp"><Star size={15}/>{selectedSkill.xp} XP</div>
+    <div className="detail-prereq"><b>{rtl?"المتطلبات السابقة":"Prerequisites"}</b>{selectedSkill.prereq.length?selectedSkill.prereq.map(id=>{const p=skills.find(s=>s.id===id)!;return <span key={id} className={studied.includes(id)?"met":""}>{studied.includes(id)?"✓ ":""}{rtl?p.ar:p.en}</span>}):<span>{rtl?"لا توجد متطلبات سابقة":"No prerequisites"}</span>}</div>
+    {unlocked(selectedSkill)?<button className={"skill-action "+(studied.includes(selectedSkill.id)?"secondary":"")} onClick={()=>toggle(selectedSkill.id)}>{studied.includes(selectedSkill.id)?t.undo:t.study}</button>:<div className="skill-locked-note"><LockKeyhole size={14}/>{rtl?"أكمل المتطلبات السابقة لفتح هذه المهارة.":"Complete the prerequisites to unlock this skill."}</div>}
+    <small className="skill-note"><BookOpen size={13}/>{t.disclaimer}</small>
+   </aside>
+  </div>
+  <div className="skill-footer"><span>{t.disclaimer}</span><button onClick={()=>{if(window.confirm(rtl?"هل تريد حذف تقدم الدراسة؟":"Reset all study progress?"))setStudied([])}}>{t.reset}</button></div>
+ </section>;
+}
