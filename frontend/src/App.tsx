@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import SkillTree from "./SkillTree";
+import MissionCenter from "./MissionCenter";
 import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap, Cable, ExternalLink } from "lucide-react";
 
 type Device = { id:string; name:string; type:string; role:string; site:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;status:string}[] };
@@ -77,6 +78,7 @@ export default function App(){
         <Metric label="OFFLINE" value={counts.offline} detail="Unavailable devices" icon={<AlertTriangle/>} tone="red"/>
       </section>
       <SkillTree />
+      <MissionCenter />
       <section className="integrations-section">
         <div className="section-heading"><div><span className="eyebrow">EXTEND YOUR WORKSPACE</span><h2>Lab integrations</h2><p>Connect professional network emulators when you are ready. Integrations stay disconnected until you configure them.</p></div><span className="integration-count">03 CONNECTORS</span></div>
         <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
