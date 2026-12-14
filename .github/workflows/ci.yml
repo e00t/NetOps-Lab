@@ -37,3 +37,15 @@ jobs:
           node-version: "22"
       - run: npm install
       - run: npm run build
+
+
+  isolated-runner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest -r labs/cyber-range/runner/requirements.txt
+      - run: pytest labs/cyber-range/runner/tests
+      - run: docker build -t netops-lab-runner ./labs/cyber-range/runner
