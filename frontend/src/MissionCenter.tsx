@@ -8,12 +8,12 @@ type Mission = {
   id: string; title: string; title_ar: string; track: string; difficulty: string;
   xp: number; estimated_minutes: number; summary: string; summary_ar: string;
   objectives: string[]; objectives_ar: string[];
-  evidence: { timestamp: string; source: string; asset: string; message: string }[];
+  evidence: { timestamp: string; source: string; asset: string; message: string; message_ar?: string }[];
   questions: Record<"root_cause" | "affected_asset" | "containment", Question>;
 };
 type AttemptResult = {
   attempt_id: string; mission_id: string; status: string; score: number;
-  xp_awarded: number; feedback: Record<string, string> | null;
+  xp_awarded: number; feedback: Record<string, string> | null; feedback_ar?: Record<string, string> | null;
 };
 type StartResponse = { attempt_id: string; mission: Mission; status: string };
 
@@ -90,18 +90,18 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
     {!mission ? <article className="mission-card">
       <div className="mission-card-icon"><ShieldAlert size={22}/></div>
       <div className="mission-card-body">
-        <div className="mission-meta"><span>BLUE TEAM / SOC</span><span>BEGINNER</span><span>15 MIN</span><span>120 XP</span></div>
+        <div className="mission-meta"><span>{rtl?"الفريق الدفاعي / مركز العمليات":"BLUE TEAM / SOC"}</span><span>{rtl?"مبتدئ":"BEGINNER"}</span><span>{rtl?"١٥ دقيقة":"15 MIN"}</span><span>120 XP</span></div>
         <h3>{rtl ? "فرز حادثة محاولات مصادقة SSH" : "SSH authentication incident triage"}</h3>
         <p>{rtl ? "حلل سجلات المصادقة لاكتشاف نمط تخمين كلمات المرور، وحدد الخادم المتأثر، واختر إجراء الاحتواء المناسب." : "Analyze authentication logs to detect password guessing, identify the affected server, and select a proportionate containment action."}</p>
         <button className="mission-primary" disabled={busy} onClick={() => void startMission()}><Play size={14}/>{busy ? t.starting : t.start}</button>
       </div>
     </article> : <div className="mission-workspace">
-      <div className="mission-workspace-head"><div><span className="eyebrow">SOC / INCIDENT TRIAGE</span><h3>{rtl ? mission.title_ar : mission.title}</h3></div><span className="mission-xp">{mission.xp} XP</span></div>
+      <div className="mission-workspace-head"><div><span className="eyebrow">{rtl?"مركز العمليات / فرز الحوادث":"SOC / INCIDENT TRIAGE"}</span><h3>{rtl ? mission.title_ar : mission.title}</h3></div><span className="mission-xp">{mission.xp} XP</span></div>
       <div className="mission-objectives"><b><ClipboardList size={14}/>{rtl ? "أهداف المهمة" : "Mission objectives"}</b>
         {(rtl ? mission.objectives_ar : mission.objectives).map((item, i) => <span key={i}>{i + 1}. {item}</span>)}
       </div>
       <div className="evidence-block"><b><BookOpen size={14}/>{t.evidence}</b>
-        {mission.evidence.map((item, i) => <div className="evidence-row" key={i}><span>{item.timestamp}</span><code>{item.source}</code><strong>{item.asset}</strong><p>{item.message}</p></div>)}
+        {mission.evidence.map((item, i) => <div className="evidence-row" key={i}><span>{item.timestamp}</span><code>{item.source}</code><strong>{item.asset}</strong><p>{rtl?(item.message_ar||item.message):item.message}</p></div>)}
       </div>
       {!result ? <div className="mission-questions">
         {questionKeys.map(key => <fieldset key={key}><legend>{rtl ? mission.questions[key].prompt_ar : mission.questions[key].prompt}</legend>
@@ -114,7 +114,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
       </div> : <div className={`mission-result ${result.status}`}>
         <h4>{result.status === "passed" ? t.passed : t.failed}</h4>
         <div className="mission-result-stats"><span>{t.score}<b>{result.score}%</b></span><span>{t.awarded}<b>{result.xp_awarded} XP</b></span></div>
-        {result.feedback && Object.entries(result.feedback).map(([key, value]) => <p key={key}><b>{key.replace("_", " ")}:</b> {value}</p>)}
+        {(rtl?result.feedback_ar:result.feedback) && Object.entries((rtl?result.feedback_ar:result.feedback) || {}).map(([key, value]) => <p key={key}><b>{rtl?({root_cause:"السبب الجذري",affected_asset:"الأصل المتأثر",containment:"الاحتواء"}[key]||key):key.replace("_", " ")}:</b> {value}</p>)}
         <button className="mission-primary" onClick={() => {setMission(null);setAttemptId("");setResult(null);setAnswers({});}}>{t.retry}</button>
       </div>}
     </div>}
