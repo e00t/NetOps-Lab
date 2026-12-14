@@ -37,7 +37,7 @@ export default function App(){
   const [lang,setLang]=useState<"en"|"ar"|null>(()=>{try{const saved=window.localStorage.getItem("netops-language-choice-v2");return saved==="ar"||saved==="en"?saved:null;}catch{return null;}});
   const activeLang=lang??"en";
   const t=translations[activeLang]; const rtl=activeLang==="ar";
-  useEffect(()=>{try{if(lang)window.localStorage.setItem("netops-language-choice-v2",lang);}catch{/* Keep the current session language. */}document.documentElement.lang=activeLang;document.documentElement.dir=rtl?"rtl":"ltr";document.title=lang===null?"Choose language | NetOps Lab":rtl?"نت أوبس لاب | تشغيل الشبكات":"NetOps Lab | Network Operations";},[lang,activeLang,rtl]);
+  useEffect(()=>{try{if(lang)window.localStorage.setItem("netops-language-choice-v2",lang);}catch{/* Keep the current session language. */}document.documentElement.lang=activeLang;document.documentElement.dir=rtl?"rtl":"ltr";document.title=lang===null?"Choose language | NetOps Lab":rtl?"نت أوبس لاب | تشغيل الشبكات":"NetOps Lab | Network Operations";const description=document.querySelector<HTMLMetaElement>('meta[name="description"]');if(description)description.content=lang===null?"Choose Arabic or English to explore the complete NetOps Lab workspace.":rtl?"مساحة تدريب عملية لتشغيل الشبكات والتحليل الأمني والاستجابة للحوادث، باللغة العربية.":"A hands-on workspace for network operations, security analysis, and incident response.";},[lang,activeLang,rtl]);
   const [devices,setDevices]=useState<Device[]>([]);
   const [links,setLinks]=useState<Link[]>([]);
   const [events,setEvents]=useState<Event[]>([]);
@@ -142,7 +142,7 @@ export default function App(){
           <div className="faults"><b>{t.activeFaults} <span>{faults.length}</span></b>{faults.length?faults.map(f=><div className="fault-row" key={f.id}><span>{rtl?({device_down:"توقف الجهاز",interface_down:"تعطل الواجهة",packet_loss:"فقد الحزم",high_latency:"زمن استجابة مرتفع"}[f.fault_type]||f.fault_type):f.fault_type.split("_").join(" ")}</span><small>{f.target_id}</small><button disabled={busy} onClick={()=>void run(()=>request(`${API}/faults/${f.id}/resolve`,{method:"POST"}))}>{t.restore}</button></div>):<p>{t.noFaults}</p>}</div>
         </section>
         <section className="panel"><PanelHead title={t.timeline} subtitle={t.timelineSub} tag={`${t.latest} ${events.length}`}/>
-          <div className="events">{events.slice(0,7).map(ev=><div className="event" key={ev.id}><i className={ev.severity}/><div><p>{rtl?(ev.message_ar||ev.message):ev.message}</p><small>{new Date(ev.timestamp).toLocaleString(activeLang==="ar"?"ar-SA":"en-US")} · {rtl?({system:"النظام",fault:"عطل",incident:"حادثة"}[ev.category]||ev.category):ev.category}</small></div></div>)}{!events.length&&<p className="empty">{rtl?"لا توجد أحداث مسجلة.":"No events recorded."}</p>}</div>
+          <div className="events">{events.slice(0,7).map(ev=><div className="event" key={ev.id}><i className={ev.severity}/><div><p>{rtl?(ev.message_ar||ev.message):ev.message}</p><small>{new Date(ev.timestamp).toLocaleString(activeLang==="ar"?"ar-SA":"en-US")} · {rtl?({system:"النظام",fault:"عطل",incident:"حادثة",traffic:"حركة الشبكة",security:"الأمن",training:"التدريب"}[ev.category]||ev.category):ev.category}</small></div></div>)}{!events.length&&<p className="empty">{rtl?"لا توجد أحداث مسجلة.":"No events recorded."}</p>}</div>
         </section>
       </div>
       <section className="panel incident-panel" id="incidents"><PanelHead title={t.queue} subtitle={t.queueSub} tag={`${activeIncidents.length} ${t.active}`}/>
