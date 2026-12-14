@@ -4,6 +4,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from fastapi import FastAPI, HTTPException
+
+from .addons.realism.traffic import TrafficConfig, TrafficEngine
+from .addons.registry import AddonRegistry
 from fastapi.middleware.cors import CORSMiddleware
 
 from .containerlab import ContainerlabClient
@@ -22,6 +25,7 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=Fals
 
 lab = LabSimulator()
 missions = MissionEngine()
+traffic_engine = TrafficEngine()
 LAB_RUNNER_URL = os.getenv("NETOPS_LAB_RUNNER_URL", "").rstrip("/")
 
 
@@ -41,6 +45,43 @@ def containerlab_status():
     """Return Containerlab connection status and a sanitized lab inventory."""
     return ContainerlabClient().status()
 
+
+
+@app.get("/api/v1/addons")
+def addon_catalog():
+    """List optional modules; unavailable integrations remain independently disabled."""
+    return AddonRegistry(traffic_enabled=traffic_engine.status()["enabled"]).list()
+
+
+@app.get("/api/v1/traffic/status")
+def traffic_status():
+    return traffic_engine.status()
+
+
+@app.post("/api/v1/traffic/generator/start")
+def start_traffic_generator(config: TrafficConfig):
+    result = traffic_engine.start(config)
+    lab.record_addon_event("traffic", "Synthetic internal traffic generation started.")
+    return result
+
+
+@app.post("/api/v1/traffic/generator/stop")
+def stop_traffic_generator():
+    result = traffic_engine.stop()
+    lab.record_addon_event("traffic", "Synthetic internal traffic generation stopped.")
+    return result
+
+
+@app.post("/api/v1/traffic/flows/generate")
+def generate_traffic_flows():
+    """Generate synthetic flow records between known simulator assets only."""
+    flows = traffic_engine.generate_flows(list(lab.devices))
+    return {"generated": len(flows), "simulation_only": True, "flows": flows}
+
+
+@app.get("/api/v1/traffic/flows")
+def list_traffic_flows():
+    return {"simulation_only": True, "flows": traffic_engine.list_flows()}
 
 @app.get("/api/v1/topology")
 def topology():
