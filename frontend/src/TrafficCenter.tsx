@@ -32,7 +32,7 @@ export default function TrafficCenter({ lang }: Props) {
   const [flows, setFlows] = useState<Flow[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -44,9 +44,9 @@ export default function TrafficCenter({ lang }: Props) {
       setEnabled(status.enabled);
       setFlows(records.flows);
       setMetrics(summary);
-      setError("");
+      setError(false);
     } catch (err) {
-      setError(ar ? "تعذر تحميل بيانات حركة الشبكة." : err instanceof Error ? err.message : "Unable to load traffic data");
+      setError(true);
     }
   }, [ar]);
 
@@ -56,7 +56,7 @@ export default function TrafficCenter({ lang }: Props) {
     setBusy(true);
     setError("");
     try { await action(); await refresh(); }
-    catch (err) { setError(ar ? "تعذر تنفيذ العملية." : err instanceof Error ? err.message : "Action failed"); }
+    catch { setError(true); }
     finally { setBusy(false); }
   }
 
@@ -69,7 +69,7 @@ export default function TrafficCenter({ lang }: Props) {
     source: "المصدر", destination: "الوجهة", traffic: "الحركة", details: "تفاصيل التدفق",
     empty: "لا توجد تدفقات بعد. شغّل المحرك ثم ولّد دفعة جديدة.",
     active: "المحرك يعمل", inactive: "المحرك متوقف",
-    note: "بيانات اصطناعية داخل الذاكرة فقط — لا توجد حزم حقيقية أو اتصالات خارجية.",
+    note: "بيانات اصطناعية داخل الذاكرة فقط — لا توجد حزم حقيقية أو اتصالات خارجية.", error: "تعذر تنفيذ عملية حركة الشبكة. تحقق من واجهة API وحاول مجددًا.",
   } : {
     eyebrow: "REALISM ENGINE / NETWORK TRAFFIC", title: "Synthetic traffic engine",
     description: "Generate analyzable virtual flows between lab assets without sending packets to any network.",
@@ -79,7 +79,7 @@ export default function TrafficCenter({ lang }: Props) {
     source: "Source", destination: "Destination", traffic: "Traffic", details: "Flow details",
     empty: "No flows yet. Start the engine, then generate a new batch.",
     active: "Engine running", inactive: "Engine stopped",
-    note: "Synthetic in-memory data only — no real packets or external connections.",
+    note: "Synthetic in-memory data only — no real packets or external connections.", error: "Unable to complete the traffic operation. Check the API and try again.",
   };
 
   return <section className="panel traffic-center" id="traffic" dir={ar ? "rtl" : "ltr"}>
@@ -98,7 +98,7 @@ export default function TrafficCenter({ lang }: Props) {
         <button className="icon-button" disabled={busy} onClick={() => void refresh()} aria-label={labels.refresh}><RefreshCw size={16}/></button>
       </div>
     </div>
-    {error && <div className="traffic-error">{error}</div>}
+    {error && <div className="traffic-error">{labels.error}</div>}
     <div className="traffic-metrics">
       <div><small>{labels.count}</small><strong>{metrics?.flow_count ?? 0}</strong></div>
       <div><small>{labels.latency}</small><strong>{metrics?.average_latency_ms ?? 0}<em> ms</em></strong></div>
