@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Play, RefreshCw, RotateCcw, ShieldCheck, TerminalSquare } from "lucide-react";
+import { CheckCircle2, Play, RefreshCw, RotateCcw, ShieldCheck, TerminalSquare } from "lucide-react";
 
 type Language = "en" | "ar";
 type LabCommand = { command: string; description: string; description_ar: string };
 type CommandResult = { command: string; stdout: string; stderr: string; exit_code: number };
+type VerificationResult = { passed: boolean; xp_awarded: number; state: { permit_root_login: string; password_authentication: string; public_key_authentication: string; config_valid: boolean; hardened: boolean } };
 const API = "/api/v1/lab";
 const copy = {
   en: {
@@ -17,7 +18,7 @@ const copy = {
     unavailable: "The isolated runner is not reachable. Start the project with Docker Compose and try again.",
     unknown: "The command was rejected. Choose one of the approved commands.",
     intro: "Start by reading the SSH authentication log, then inspect the SSH configuration. Apply the hardening action and validate it.",
-    reset: "Reset lab",
+    reset: "Reset lab", verify: "Verify hardening", verifying: "Verifying…", verified: "Challenge passed — configuration is hardened and valid.", notVerified: "Not passed yet. Apply the hardening command and validate the configuration.", xp: "XP awarded", rootLogin: "Root login", passwordAuth: "Password authentication", disabled: "Disabled", enabled: "Enabled", config: "Configuration", valid: "Valid", invalid: "Invalid",
   },
   ar: {
     eyebrow: "بيئة Linux معزولة", title: "طرفية تدريب Linux",
@@ -30,7 +31,7 @@ const copy = {
     unavailable: "تعذر الوصول إلى المختبر المعزول. شغّل المشروع باستخدام Docker Compose ثم أعد المحاولة.",
     unknown: "تم رفض الأمر. اختر أمرًا من القائمة المعتمدة.",
     intro: "ابدأ بقراءة سجل مصادقة SSH، ثم افحص الإعدادات. طبّق التحصين وتحقق من صحة الإعدادات.",
-    reset: "إعادة ضبط المختبر",
+    reset: "إعادة ضبط المختبر", verify: "تحقق من التحصين", verifying: "جارٍ التحقق…", verified: "اجتزت التحدي — الإعدادات محصنة وصحيحة.", notVerified: "لم تجتز التحدي بعد. طبّق أمر التحصين ثم تحقق من الإعدادات.", xp: "نقاط الخبرة المكتسبة", rootLogin: "دخول root", passwordAuth: "المصادقة بكلمة المرور", disabled: "معطل", enabled: "مفعل", config: "الإعدادات", valid: "صحيحة", invalid: "غير صحيحة",
   },
 };
 
@@ -40,6 +41,7 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
   const [commands, setCommands] = useState<LabCommand[]>([]);
   const [command, setCommand] = useState("cat /tmp/netops-lab/auth.log");
   const [result, setResult] = useState<CommandResult | null>(null);
+  const [verification, setVerification] = useState<VerificationResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [available, setAvailable] = useState(false);
   const [error, setError] = useState("");
@@ -76,7 +78,24 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || t.unknown);
       setResult(data as CommandResult);
+      if (value.trim() === "reset-lab") setVerification(null);
       setAvailable(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t.unavailable);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+
+  async function verifyHardening() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(API + "/verify", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || t.unavailable);
+      setVerification(data as VerificationResult);
     } catch (e) {
       setError(e instanceof Error ? e.message : t.unavailable);
     } finally {
@@ -103,8 +122,13 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
         <div className="linux-output-command"><span>$</span> {result.command}</div>
         <pre>{[result.stdout,result.stderr].filter(Boolean).join("\n") || (result.exit_code===0?"[no output]":"[command failed]")}</pre>
       </div>}
+
+      {verification&&<div className={"linux-verification "+(verification.passed?"passed":"pending")}>
+        <div><b>{verification.passed?t.verified:t.notVerified}</b><span>{t.rootLogin}: {verification.state.permit_root_login==="no"?t.disabled:t.enabled} · {t.passwordAuth}: {verification.state.password_authentication==="no"?t.disabled:t.enabled} · {t.config}: {verification.state.config_valid?t.valid:t.invalid}</span></div>
+        <strong>{t.xp}: +{verification.xp_awarded} XP</strong>
+      </div>}
       {error&&<div className="linux-error">{error}</div>}
     </div>
-    <div className="linux-lab-foot"><span><ShieldCheck size={14}/>{t.safety}</span><button onClick={()=>{setCommand("reset-lab");void runCommand("reset-lab");}} disabled={!available||busy}><RotateCcw size={13}/>{t.reset}</button></div>
+    <div className="linux-lab-foot"><span><ShieldCheck size={14}/>{t.safety}</span><div className="linux-lab-actions"><button className="verify-button" onClick={()=>void verifyHardening()} disabled={!available||busy}><CheckCircle2 size={13}/>{busy?t.verifying:t.verify}</button><button onClick={()=>{setCommand("reset-lab");void runCommand("reset-lab");}} disabled={!available||busy}><RotateCcw size={13}/>{t.reset}</button></div></div>
   </section>;
 }
