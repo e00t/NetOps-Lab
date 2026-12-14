@@ -1,4 +1,7 @@
+import json
 import os
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .containerlab import ContainerlabClient
 from .integrations import INTEGRATIONS
 from .missions import MissionEngine, MissionSubmission
-from .models import FaultRequest
+from .models import FaultRequest, LabCommandRequest
 from .simulator import LabSimulator
 
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
@@ -19,6 +22,7 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=Fals
 
 lab = LabSimulator()
 missions = MissionEngine()
+LAB_RUNNER_URL = os.getenv("NETOPS_LAB_RUNNER_URL", "").rstrip("/")
 
 
 @app.get("/health")
@@ -128,3 +132,39 @@ def submit_mission_attempt(attempt_id: str, submission: MissionSubmission):
     if result.get("error") == "attempt_already_submitted":
         raise HTTPException(status_code=409, detail="Attempt has already been submitted.")
     return result
+
+
+def _lab_runner_request(path: str, payload: dict | None = None):
+    if not LAB_RUNNER_URL:
+        raise HTTPException(status_code=503, detail="The isolated Linux lab is not configured.")
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    request = Request(
+        f"{LAB_RUNNER_URL}{path}",
+        data=data,
+        headers={"Content-Type": "application/json"} if data is not None else {},
+        method="POST" if data is not None else "GET",
+    )
+    try:
+        with urlopen(request, timeout=5) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        try:
+            body = json.loads(exc.read().decode("utf-8"))
+            detail = body.get("detail", "The lab runner rejected the request.")
+        except (ValueError, UnicodeDecodeError):
+            detail = "The lab runner rejected the request."
+        raise HTTPException(status_code=exc.code, detail=detail) from exc
+    except (URLError, TimeoutError, ValueError):
+        raise HTTPException(status_code=503, detail="The isolated Linux lab is temporarily unavailable.") from None
+
+
+@app.get("/api/v1/lab/commands")
+def isolated_lab_commands():
+    """List the fixed command allowlist exposed by the isolated Linux runner."""
+    return _lab_runner_request("/commands")
+
+
+@app.post("/api/v1/lab/command")
+def execute_isolated_lab_command(request: LabCommandRequest):
+    """Execute one exact allowlisted command inside the disposable Linux container."""
+    return _lab_runner_request("/command", request.model_dump())
