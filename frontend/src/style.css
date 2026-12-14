@@ -275,3 +275,10 @@ html{scroll-behavior:smooth}
 .shell[dir=rtl] footer button{margin-left:0;margin-right:auto}
 @media(max-width:1100px){.shell[dir=rtl] .main{margin-left:0;margin-right:195px}}
 @media(max-width:700px){.language-choice{align-items:stretch;flex-direction:column;gap:12px;padding:14px}.language-choice .language-picker{width:100%}.language-choice .language-picker button{flex:1;min-width:0}.shell[dir=rtl] .main{margin:0}.shell[dir=rtl] .sidebar{border-left:0;border-bottom:1px solid #1b2a3d}}
+
+/* First-visit language gate: select a language before entering the workspace. */
+.language-choice{position:relative;z-index:1;min-height:108px}
+.language-choice .language-picker button{min-width:112px;min-height:42px;font-size:12px}
+.language-gate{display:flex;flex-direction:column;gap:9px;margin:0 0 22px;padding:22px;border:1px dashed #3c6874;border-radius:11px;background:linear-gradient(120deg,#102536,#102a2b);color:#dcecf2;text-align:center}
+.language-gate b{font-size:13px;line-height:1.8}.language-gate span{font-size:10px;line-height:1.9;color:#9bb7c4}
+@media(max-width:700px){.language-choice{align-items:stretch;flex-direction:column;gap:13px;padding:15px}.language-choice .language-picker{width:100%;display:grid;grid-template-columns:1fr 1fr}.language-choice .language-picker>svg{display:none}.language-choice .language-picker button{min-width:0;width:100%;min-height:44px;font-size:12px}.language-choice-copy h2{font-size:14px}.language-gate{padding:16px}}
