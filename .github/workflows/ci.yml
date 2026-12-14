@@ -99,6 +99,15 @@ jobs:
 
           assert run("whoami")["stdout"].strip() == "labrunner"
           assert run("harden-ssh")["exit_code"] == 0
+          verify_request = Request(api + "/api/v1/lab/verify", data=b"{}", headers={"Content-Type": "application/json"})
+          with urlopen(verify_request, timeout=8) as response:
+              verification = json.loads(response.read())
+          assert verification["passed"] is True
+          assert verification["xp_awarded"] == 180
+          with urlopen(verify_request, timeout=8) as response:
+              repeated_verification = json.loads(response.read())
+          assert repeated_verification["passed"] is True
+          assert repeated_verification["xp_awarded"] == 0
           assert run("reset-lab")["exit_code"] == 0
           with urlopen("http://127.0.0.1:5173", timeout=5) as response:
               assert response.status == 200
