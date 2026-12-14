@@ -61,7 +61,7 @@ export default function TrafficCenter({ lang }: Props) {
   }
 
   const labels = ar ? {
-    eyebrow: "REALISM ENGINE / NETWORK TRAFFIC", title: "محرك حركة الشبكة",
+    eyebrow: "محرك محاكاة / حركة الشبكة", title: "محرك حركة الشبكة",
     description: "أنشئ تدفقات افتراضية قابلة للتحليل بين أصول المختبر دون إرسال أي حزم إلى الشبكة.",
     start: "تشغيل المحرك", stop: "إيقاف المحرك", generate: "توليد دفعة تدفقات",
     refresh: "تحديث", flows: "التدفقات المسجلة", count: "عدد التدفقات",
@@ -111,8 +111,8 @@ export default function TrafficCenter({ lang }: Props) {
         <div className="traffic-table-head"><span>{labels.source}</span><span>{labels.destination}</span><span>{labels.traffic}</span><span>{labels.details}</span></div>
         {flows.slice(0, 8).map(flow => <div className="traffic-row" key={flow.id}>
           <b>{flow.source_asset}</b><b>{flow.destination_asset}</b>
-          <span>{flow.protocol}:{flow.destination_port} · {flow.packets} pkts</span>
-          <span>{flow.latency_ms} ms · {flow.packet_loss_percent}% loss</span>
+          <span>{flow.protocol}:{flow.destination_port} · {flow.packets} {ar?"حزمة":"packets"}</span>
+          <span>{flow.latency_ms} ms · {flow.packet_loss_percent}% {ar?"فقد":"loss"}</span>
         </div>)}
       </div> : <div className="traffic-empty"><Activity size={18}/>{labels.empty}</div>}
     </div>
