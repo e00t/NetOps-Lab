@@ -1,0 +1,81 @@
+# NetOps Lab
+
+A safe, resettable network operations simulator for learning network monitoring, troubleshooting, fault injection, and incident management.
+
+> **Safety boundary:** NetOps Lab simulates devices and links in application memory. It does not scan, connect to, or modify real networks.
+
+## Security and privacy
+
+- No API keys, access tokens, passwords, private IP addresses, or personal data are required or included.
+- The simulator uses synthetic device IDs and metrics; no real network endpoints are configured.
+- Docker ports are bound to `127.0.0.1` by default so the demo is local to the host.
+- Do not add secrets to source files or commit them. Use environment variables for any future integrations.
+- This project currently has no real-device integrations.
+
+## Features
+
+- Sample topology of routers, switches, firewalls, and servers.
+- Device health, interface, and link status.
+- Controlled simulated faults and incident/event history.
+- Resettable baseline lab.
+- REST API and browser-based dashboard.
+
+## Quick start (Docker)
+
+```bash
+docker compose up --build
+```
+
+- Dashboard: http://127.0.0.1:5173
+- API: http://127.0.0.1:8000
+- API docs: http://127.0.0.1:8000/docs
+
+## Local development
+
+### Backend
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
+pip install -e ".[dev]"
+uvicorn netops_lab.main:app --reload
+pytest
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The Vite development server proxies API requests to `http://localhost:8000`.
+
+## Simulated fault types
+
+- Device unavailable
+- Interface down
+- Packet loss
+- High latency
+
+Faults only change simulator state in memory. They do not generate packets or traffic.
+
+## API
+
+- `GET /health`
+- `GET /api/v1/topology`
+- `GET /api/v1/devices`
+- `GET /api/v1/devices/{device_id}`
+- `GET /api/v1/events`
+- `GET /api/v1/incidents`
+- `POST /api/v1/faults`
+- `POST /api/v1/faults/{fault_id}/resolve`
+- `POST /api/v1/lab/reset`
+
+Interactive OpenAPI documentation: `/docs`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
