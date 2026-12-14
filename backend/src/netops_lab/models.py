@@ -31,6 +31,7 @@ class EventSeverity(str, Enum):
 class Interface(BaseModel):
     id: str
     name: str
+    name_ar: str | None = None
     status: Literal["up", "down"] = "up"
     speed_mbps: int = 1000
 
