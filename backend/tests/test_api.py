@@ -11,6 +11,7 @@ client = TestClient(app)
 def setup_function():
     lab.reset()
     main_module.traffic_engine.reset()
+    main_module.detection_engine.reset()
 
 
 def test_health():
@@ -299,3 +300,56 @@ def test_traffic_metrics_are_read_only_and_report_simulated_records():
     assert metrics.json()["simulation_only"] is True
     assert metrics.json()["flow_count"] == 3
     assert sum(metrics.json()["protocol_counts"].values()) == 3
+
+
+
+def test_detection_rules_are_documented_and_simulation_only():
+    response = client.get("/api/v1/detection/rules")
+    assert response.status_code == 200
+    rules = response.json()["rules"]
+    assert {rule["id"] for rule in rules} == {"NET-001", "NET-002", "NET-003"}
+    assert all(rule["enabled"] for rule in rules)
+
+
+def test_detection_engine_flags_ssh_and_deduplicates_alerts():
+    client.post("/api/v1/traffic/generator/start", json={"seed": 2, "flows_per_read": 20})
+    client.post("/api/v1/traffic/flows/generate")
+    flows = client.get("/api/v1/traffic/flows").json()["flows"]
+    assert flows
+    response = client.post("/api/v1/detection/analyze")
+    assert response.status_code == 200
+    assert response.json()["simulation_only"] is True
+    assert response.json()["analyzed_flows"] == len(flows)
+    first_ids = {alert["id"] for alert in response.json()["alerts"]}
+    again = client.post("/api/v1/detection/analyze")
+    assert again.status_code == 200
+    assert again.json()["new_alerts"] == 0
+    assert {alert["id"] for alert in client.get("/api/v1/detection/alerts").json()["alerts"]} == first_ids
+
+
+def test_detection_engine_ignores_non_synthetic_records():
+    result = main_module.detection_engine.analyze([{
+        "id": "external-1", "protocol": "TCP", "destination_port": 22,
+        "latency_ms": 500, "packet_loss_percent": 90,
+        "source_asset": "outside", "destination_asset": "outside-2",
+        "simulation_only": False,
+    }])
+    assert result["new_alerts"] == 0
+    assert client.get("/api/v1/detection/alerts").json()["alerts"] == []
+
+
+def test_detection_alert_lifecycle_and_invalid_status():
+    client.post("/api/v1/traffic/generator/start", json={"seed": 77, "flows_per_read": 20})
+    client.post("/api/v1/traffic/flows/generate")
+    client.post("/api/v1/detection/analyze")
+    alerts = client.get("/api/v1/detection/alerts").json()["alerts"]
+    assert alerts
+    alert_id = alerts[0]["id"]
+    updated = client.post(f"/api/v1/detection/alerts/{alert_id}/status", json={"status": "investigating"})
+    assert updated.status_code == 200
+    assert updated.json()["status"] == "investigating"
+    invalid = client.post(f"/api/v1/detection/alerts/{alert_id}/status", json={"status": "execute_shell"})
+    assert invalid.status_code == 422
+    metrics = client.get("/api/v1/detection/metrics").json()
+    assert metrics["simulation_only"] is True
+    assert metrics["status_counts"]["investigating"] == 1
