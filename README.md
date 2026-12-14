@@ -25,9 +25,6 @@ See the full [bilingual project overview](docs/PROJECT_OVERVIEW.md) for the lear
 
 **One workspace. Two languages. A clear path from concepts to practice.**
 
-![NetOps Lab virtual network illustration](docs/assets/netops-lab-hero.svg)
-
-A visual overview of the simulated infrastructure: [network topology illustration](docs/assets/network-topology.svg).
 
 > **Safety boundary:** The network topology remains simulated. The Linux practice terminal runs a fixed allowlist of real commands inside a separate disposable container. It does not scan, connect to, or modify real networks or the host system.
 
