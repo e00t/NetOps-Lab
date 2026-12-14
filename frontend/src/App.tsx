@@ -72,7 +72,7 @@ export default function App(){
     if(faultType==="packet_loss"||faultType==="high_latency")body.value=Number(faultValue);
     await run(()=>request(`${API}/faults`,{method:"POST",body:JSON.stringify(body)}));
   }
-  return <div className="shell" dir={rtl?"rtl":"ltr"} lang={lang}>
+  return <div className="shell" dir={rtl?"rtl":"ltr"} lang={activeLang}>
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon"><Activity size={21}/></div><div><b>NETOPS LAB</b><small>{rtl?"تشغيل الشبكات":"NETWORK OPERATIONS"}</small></div></div>
       <div className="nav-label">{t.workspace}</div><a className="nav active" href="#overview"><Activity size={17}/>{t.overview}</a><a className="nav" href="#topology"><Network size={17}/>{t.topology}</a><a className="nav" href="#incidents"><AlertTriangle size={17}/>{t.incidents} <b className="nav-count">{activeIncidents.length}</b></a><a className="nav" href="#fault-simulator"><Zap size={17}/>{t.faultSim}</a>
@@ -101,11 +101,11 @@ export default function App(){
         <Metric label={t.degraded} value={counts.degraded} detail={t.degradedDetail} icon={<Activity/>} tone="amber"/>
         <Metric label={t.offline} value={counts.offline} detail={t.offlineDetail} icon={<AlertTriangle/>} tone="red"/>
       </section>
-      <SkillTree lang={lang} />
-      <MissionCenter lang={lang} />
-      <LinuxLab lang={lang} />
-      <TrafficCenter lang={lang} />
-      <DetectionCenter lang={lang} />
+      <SkillTree lang={activeLang} />
+      <MissionCenter lang={activeLang} />
+      <LinuxLab lang={activeLang} />
+      <TrafficCenter lang={activeLang} />
+      <DetectionCenter lang={activeLang} />
       <section className="integrations-section">
         <div className="section-heading"><div><span className="eyebrow">{t.integrationsEyebrow}</span><h2>{t.integrations}</h2><p>{t.integrationsText}</p></div><span className="integration-count">{t.connectors}</span></div>
         <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
