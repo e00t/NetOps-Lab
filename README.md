@@ -2,6 +2,10 @@
 
 A safe, resettable network operations simulator for learning network monitoring, troubleshooting, fault injection, and incident management.
 
+![NetOps Lab virtual network illustration](docs/assets/netops-lab-hero.svg)
+
+A visual overview of the simulated infrastructure: [network topology illustration](docs/assets/network-topology.svg).
+
 > **Safety boundary:** NetOps Lab simulates devices and links in application memory. It does not scan, connect to, or modify real networks.
 
 ## Security and privacy
