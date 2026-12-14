@@ -5,6 +5,7 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends iproute2 procps grep openssh-server \
+    && rm -f /etc/ssh/ssh_host_* \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 labrunner \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin labrunner \
