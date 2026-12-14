@@ -78,9 +78,17 @@ export default function App(){
       <div className="sidebar-foot"><span className="safe"><i/>{t.simMode}</span><p>{t.simNote}</p><small>NETOPS LAB · v0.1.0</small></div>
     </aside>
     <main className="main" id="overview">
-      <header className="topbar"><div><div className="eyebrow">{t.eyebrow}</div><h1>{t.title}</h1><p>{t.intro}</p></div><div className="top-actions"><div className="language-picker" role="group" aria-label={t.language}><Languages size={15}/><button type="button" className={lang==="en"?"selected":""} onClick={()=>setLang("en")} aria-pressed={lang==="en"}>English</button><button type="button" className={lang==="ar"?"selected":""} onClick={()=>setLang("ar")} aria-pressed={lang==="ar"}>العربية</button></div><span className="live">● &nbsp; {t.live}</span><button className="icon-button" onClick={()=>void refresh()} aria-label={t.refresh}><RefreshCw size={17}/></button></div></header>
+      <header className="topbar"><div><div className="eyebrow">{t.eyebrow}</div><h1>{t.title}</h1><p>{t.intro}</p></div><div className="top-actions"><span className="live">● &nbsp; {t.live}</span><button className="icon-button" onClick={()=>void refresh()} aria-label={t.refresh}><RefreshCw size={17}/></button></div></header>
       {error&&<div className="error"><AlertTriangle size={16}/>{error}</div>}
       <section className="visual-banner" aria-label={rtl?"بنية نت أوبس لاب الافتراضية":"NetOps Lab simulated infrastructure"}><img src={rtl?"/netops-lab-hero-ar.svg":"/netops-lab-hero.svg"} alt={rtl?"رسم توضيحي لبنية شبكة افتراضية":"Illustration of a virtual network with routers, switches, firewall and servers"} /><div className="banner-copy"><span>{t.rangeEyebrow}</span><h2>{t.rangeTitle}</h2><p>{t.rangeText}</p></div></section>
+      <section className="language-choice" aria-label={t.language}>
+        <div className="language-choice-copy"><span className="eyebrow">{rtl?"إعدادات اللغة":"WORKSPACE LANGUAGE"}</span><h2>{rtl?"اختر لغة المشروع":"Choose your project language"}</h2><p>{rtl?"سيتم تطبيق اختيارك على جميع صفحات وأقسام المشروع.":"Your choice applies to every page and section across the project."}</p></div>
+        <div className="language-picker" role="group" aria-label={t.language}>
+          <Languages size={18}/>
+          <button type="button" className={lang==="en"?"selected":""} onClick={()=>setLang("en")} aria-pressed={lang==="en"}>English</button>
+          <button type="button" className={lang==="ar"?"selected":""} onClick={()=>setLang("ar")} aria-pressed={lang==="ar"}>العربية</button>
+        </div>
+      </section>
       <section className="feature-visuals" aria-label={rtl?"مسارات التدريب":"Training paths"}>
         <article><img src={rtl?"/cyber-range-ar.svg":"/cyber-range.svg"} alt={rtl?"مختبر سيبراني معزول للتدريب":"Isolated cyber range training illustration"}/><div><b>{rtl?"الفريق الأحمر والفريق الأزرق":"Red Team & Blue Team"}</b><span>{t.featureRed} · {t.featureBlue}</span></div></article>
         <article><img src={rtl?"/incident-recovery-ar.svg":"/incident-recovery.svg"} alt={rtl?"مراحل الاستجابة للحوادث واستعادة الخدمات":"Incident response and service recovery workflow"}/><div><b>{rtl?"الاستجابة والتعافي":"Incident Response & Recovery"}</b><span>{t.featureRecovery}</span></div></article>
@@ -159,5 +167,5 @@ function NetworkMap({devices,links,selected,onSelect,lang="en"}:{devices:Device[
 
 function PanelHead({title,subtitle,tag}:{title:string;subtitle:string;tag?:string}){return <div className="panel-head"><div><h2>{title}</h2><p>{subtitle}</p></div>{tag&&<span className="tag">{tag}</span>}</div>}
 function Metric({label,value,detail,icon,tone=""}:{label:string;value:number;detail:string;icon:ReactNode;tone?:string}){return <div className="metric"><div className={`metric-symbol ${tone}`}>{icon}</div><div><small>{label}</small><strong>{value}</strong><span>{detail}</span></div></div>}
-function Status({status,lang="en"}:{status:string;lang?:"en"|"ar"}){const labels:Record<string,string>=lang==="ar"?{online:"متصل",degraded:"متأثر",offline:"متوقف",info:"معلومات",warning:"تحذير",critical:"حرج",open:"مفتوح",acknowledged:"تم الإقرار",resolved:"تم الحل"}:{};return <span className={`status ${status}`}>{labels[status]||status}</span>}
+function Status({status,lang="en"}:{status:string;lang?:"en"|"ar"}){const labels:Record<string,string>=lang==="ar"?{online:"متصل",degraded:"متأثر",offline:"متوقف",info:"معلومات",warning:"تحذير",critical:"حرج",open:"مفتوح",acknowledged:"تم الإقرار",resolved:"تم الحل",up:"يعمل",down:"متوقف",new:"جديد",investigating:"قيد التحقيق",medium:"متوسط",high:"مرتفع",low:"منخفض"}:{};return <span className={`status ${status}`}>{labels[status]||status}</span>}
 function Meter({label,value}:{label:string;value:number}){return <div className="meter"><div><span>{label}</span><b>{value}%</b></div><div className="track"><i style={{width:`${value}%`}}/></div></div>}
