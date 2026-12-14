@@ -41,8 +41,9 @@ const labels = {
   },
 };
 
-export default function MissionCenter() {
-  const [lang, setLang] = useState<Language>("en");
+export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
+  const [localLang,setLocalLang] = useState<Language>("en");
+  const lang=appLang??localLang;
   const [mission, setMission] = useState<Mission | null>(null);
   const [attemptId, setAttemptId] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -84,7 +85,7 @@ export default function MissionCenter() {
   return <section className="mission-center" dir={rtl ? "rtl" : "ltr"}>
     <div className="mission-heading">
       <div><span className="eyebrow">{t.eyebrow}</span><h2>{t.title}</h2><p>{t.subtitle}</p></div>
-      <div className="mission-language"><button className={lang === "en" ? "chosen" : ""} onClick={() => setLang("en")}>EN</button><button className={lang === "ar" ? "chosen" : ""} onClick={() => setLang("ar")}>عربي</button></div>
+      {appLang===undefined&&<div className="mission-language"><button className={lang === "en" ? "chosen" : ""} onClick={() => setLocalLang("en")}>EN</button><button className={lang === "ar" ? "chosen" : ""} onClick={() => setLocalLang("ar")}>عربي</button></div>}
     </div>
     {!mission ? <article className="mission-card">
       <div className="mission-card-icon"><ShieldAlert size={22}/></div>
