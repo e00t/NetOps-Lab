@@ -163,3 +163,15 @@ html{scroll-behavior:smooth}
 /* RTL sidebar offsets at tablet and mobile widths */
 @media(max-width:1100px) and (min-width:701px){.shell[dir="rtl"] .main{margin-left:0;margin-right:195px}}
 @media(max-width:700px){.shell[dir="rtl"] .main{margin:0}.shell[dir="rtl"] .sidebar{right:auto;left:auto}}
+
+.linux-lab-actions{display:flex;gap:7px;flex-wrap:wrap}
+.linux-lab-actions>button{display:flex;align-items:center;gap:6px;flex:none;padding:7px 9px;border:1px solid #574b35;border-radius:5px;background:#2a261e;color:#dfc28d;font-size:8px;cursor:pointer}
+.linux-lab-actions>button.verify-button{border-color:#2f7668;background:#123b35;color:#a1e9d7}
+.linux-lab-actions>button:disabled{opacity:.4;cursor:not-allowed}
+.linux-verification{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px;padding:11px;border:1px solid #5a4c36;border-radius:6px;background:#29241d;color:#e2c38c}
+.linux-verification.passed{border-color:#2c6855;background:#102b25;color:#8fe0b5}
+.linux-verification>div{display:grid;gap:5px;min-width:0}
+.linux-verification b{font-size:9px;line-height:1.5}
+.linux-verification span{font-size:8px;color:#a4b4c4;line-height:1.5}
+.linux-verification strong{flex:none;font:10px ui-monospace,monospace}
+@media(max-width:700px){.linux-lab-actions{width:100%}.linux-verification{align-items:flex-start;flex-direction:column}}
