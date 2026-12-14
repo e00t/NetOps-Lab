@@ -36,11 +36,11 @@ Containerlab supports an optional read-only lab inventory connection through its
 
 ## Skill progression
 
-The dashboard includes a bilingual (English/Arabic) skill tree covering Network Operations, Red Team, Blue Team/SOC, and Recovery & Resilience. It provides prerequisite-based unlocks, XP, and a local study-progress tracker. Study progress is stored in the browser and is self-reported; it is **not** a verified competency score or certification. Practical skill validation will be connected to machine-checked lab missions as real execution modules are delivered.
+The dashboard includes a bilingual (English/Arabic) skill tree covering Network Operations, Red Team, Blue Team/SOC, and Recovery & Resilience. It provides prerequisite-based unlocks, XP, and a local study-progress tracker. Study progress is stored in the browser and is self-reported; it is **not** a verified competency score or certification. The Mission Center now includes a machine-graded SOC triage assessment with synthetic SSH authentication evidence, scored answers, feedback, and one-time XP award per mission in the running server process. This is an evidence-analysis assessment, not a live Linux host or SIEM integration.
 
 ## Cyber range direction
 
-The project is being prepared for a future isolated cyber range covering Red Team, Blue Team/SOC, incident response, and system recovery. The architecture and security boundaries are documented, but **live cyber-range execution is not implemented yet**. No real operating systems, attack tools, SIEM agents, or recovery workflows are launched by the current application.
+The project is being prepared for a future isolated cyber range covering Red Team, Blue Team/SOC, incident response, and system recovery. A first deterministic SOC assessment is implemented, but **isolated host execution and live cyber-range execution are not implemented yet**. No real operating systems, attack tools, SIEM agents, or recovery workflows are launched by the current application. Mission attempts and XP awards are held in server memory and reset on restart; user accounts, durable profiles, and cross-session progress are not implemented.
 
 - [Cyber range architecture and delivery plan](docs/CYBER_RANGE_ARCHITECTURE.md)
 - [Cyber range security model and release gates](docs/CYBER_RANGE_SECURITY.md)
@@ -93,6 +93,11 @@ Faults only change simulator state in memory. They do not generate packets or tr
 ## API
 
 - `GET /health`
+- `GET /api/v1/missions`
+- `GET /api/v1/missions/{mission_id}`
+- `POST /api/v1/missions/{mission_id}/attempts`
+- `GET /api/v1/attempts/{attempt_id}`
+- `POST /api/v1/attempts/{attempt_id}/submit`
 - `GET /api/v1/integrations`
 - `GET /api/v1/topology`
 - `GET /api/v1/devices`
