@@ -3,6 +3,7 @@ import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from .integrations import INTEGRATIONS
 from .models import FaultRequest
 from .simulator import LabSimulator
 
@@ -20,6 +21,12 @@ lab = LabSimulator()
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "netops-lab-api"}
+
+
+@app.get("/api/v1/integrations")
+def integrations():
+    """Return supported lab connector metadata; no external systems are contacted."""
+    return INTEGRATIONS
 
 
 @app.get("/api/v1/topology")
