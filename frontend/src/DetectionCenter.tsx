@@ -66,7 +66,7 @@ export default function DetectionCenter({ lang }: Props) {
       setMetrics(summary);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : labels.error);
+      setError(ar ? labels.error : err instanceof Error ? err.message : labels.error);
     }
   }, [labels.error]);
 
@@ -75,7 +75,7 @@ export default function DetectionCenter({ lang }: Props) {
   async function run(action: () => Promise<unknown>) {
     setBusy(true); setError("");
     try { await action(); await refresh(); }
-    catch (err) { setError(err instanceof Error ? err.message : labels.error); }
+    catch (err) { setError(ar ? labels.error : err instanceof Error ? err.message : labels.error); }
     finally { setBusy(false); }
   }
 
