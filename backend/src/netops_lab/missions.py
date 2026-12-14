@@ -39,7 +39,7 @@ MISSION = {
         {"timestamp": "2026-12-14T08:14:02Z", "source": "auth.log", "asset": "srv-app-01", "message": "Failed password for invalid user deploy from 198.51.100.24 port 51102 ssh2"},
         {"timestamp": "2026-12-14T08:14:08Z", "source": "auth.log", "asset": "srv-app-01", "message": "Failed password for invalid user deploy from 198.51.100.24 port 51108 ssh2"},
         {"timestamp": "2026-12-14T08:14:15Z", "source": "auth.log", "asset": "srv-app-01", "message": "Failed password for invalid user admin from 198.51.100.24 port 51116 ssh2"},
-        {"timestamp": "2026-12-14T08:15:01Z", "source": "auth.log", "asset": "srv-app-01", "message": "Accepted publickey for ops from 10.20.0.12 port 60221 ssh2"},
+        {"timestamp": "2026-12-14T08:15:01Z", "source": "auth.log", "asset": "srv-app-01", "message": "Accepted publickey for ops from 203.0.113.12 port 60221 ssh2"},
         {"timestamp": "2026-12-14T08:15:10Z", "source": "sshd", "asset": "srv-app-01", "message": "MaxAuthTries exceeded for invalid user deploy from 198.51.100.24"},
     ],
     "questions": {
