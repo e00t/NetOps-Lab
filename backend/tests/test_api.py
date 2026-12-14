@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
-from netops_lab.containerlab import ContainerlabClient
 from netops_lab import main as main_module
+from netops_lab.containerlab import ContainerlabClient
 from netops_lab.main import app, lab
 
 client = TestClient(app)
