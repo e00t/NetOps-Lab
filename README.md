@@ -38,6 +38,15 @@ A set of reusable SVG symbols is available in [assets/icons](assets/icons/): rou
 
 The social preview file is SVG source artwork. GitHub repository social-preview settings may require exporting it to PNG or JPG before upload.
 
+
+## Bilingual hands-on lab library
+
+The `labs/` directory contains guided exercises in Arabic and English. Labs 01–04 document verified simulator endpoints for topology inspection, simulated fault injection, event triage, and safe API automation. Labs 05–06 are explicitly marked as planned because executable Red Team playbooks and an integrated Purple Team scenario API are not implemented.
+
+- [Browse all labs](labs/README.md)
+- [Mobile project banner](assets/hero-mobile.svg)
+- Learning-path icons: [Network Operations](assets/icons/path-network-ops.svg) · [Red Team](assets/icons/path-red-team.svg) · [Blue Team](assets/icons/path-blue-team.svg) · [Recovery](assets/icons/path-recovery.svg)
+
 ## Explore the learning paths
 
 ![Cyber range, red team and blue team training illustration](frontend/public/cyber-range.svg)
