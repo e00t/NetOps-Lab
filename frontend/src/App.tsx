@@ -10,7 +10,7 @@ type Event = { id:string; timestamp:string; severity:string; category:string; me
 type Incident = { id:string; title:string; severity:string; status:string; device_id:string|null };
 type Fault = { id:string; target_id:string; fault_type:string; interface_id?:string; value?:number };
 type Topology = { devices:Device[]; links:Link[]; faults:Fault[] };
-type Integration = { id:string; name:string; summary:string; mode:string; status:string; docs_url:string; capabilities:string[] };
+type Integration = { id:string; name:string; summary:string; summary_ar?:string; mode:string; status:string; docs_url:string; capabilities:string[] };
 type ContainerlabStatus = { provider:string; configured:boolean; connected:boolean; message:string; labs:{name:string;status:string}[] };
 const API="/api/v1";
 
@@ -93,7 +93,7 @@ export default function App(){
         <div className="section-heading"><div><span className="eyebrow">{t.integrationsEyebrow}</span><h2>{t.integrations}</h2><p>{t.integrationsText}</p></div><span className="integration-count">{t.connectors}</span></div>
         <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
           <div className={`integration-mark ${item.id}`}><Cable size={22}/></div>
-          <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">{item.id==="containerlab"&&containerlabStatus?.connected?t.connected:t.notConnected}</span></div><p>{item.summary}</p>
+          <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">{item.id==="containerlab"&&containerlabStatus?.connected?t.connected:t.notConnected}</span></div><p>{rtl?(item.summary_ar||item.summary):item.summary}</p>
           <div className="capabilities">{item.capabilities.map(cap=><span key={cap}>{cap}</span>)}</div>
           <a href={item.docs_url} target="_blank" rel="noreferrer">{t.docs} <ExternalLink size={12}/></a>
           {item.id==="containerlab"&&<><button className="connector-button" disabled={busy} onClick={()=>void run(async()=>{const result=await request<ContainerlabStatus>(API+"/integrations/containerlab/status");setContainerlabStatus(result);})}><RefreshCw size={12}/> {t.check}</button>
