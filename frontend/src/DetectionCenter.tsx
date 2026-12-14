@@ -33,7 +33,7 @@ export default function DetectionCenter({ lang }: Props) {
   const [filter, setFilter] = useState("all");
 
   const labels = ar ? {
-    eyebrow: "BLUE TEAM / MINI SIEM", title: "مركز كشف التهديدات",
+    eyebrow: "الفريق الدفاعي / نظام إدارة معلومات وأحداث الأمن", title: "مركز كشف التهديدات",
     description: "حلّل التدفقات الافتراضية، راجع الأدلة، وتابع دورة حياة التنبيه.",
     analyze: "تحليل التدفقات", refresh: "تحديث", total: "إجمالي التنبيهات",
     new: "جديد", investigating: "قيد التحقيق", resolved: "تم الحل",
