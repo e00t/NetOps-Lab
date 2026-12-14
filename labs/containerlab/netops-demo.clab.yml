@@ -1,0 +1,24 @@
+name: netops-demo
+
+topology:
+  nodes:
+    client:
+      kind: linux
+      image: alpine:3.20
+      exec:
+        - ip link set eth1 up
+    router-sim:
+      kind: linux
+      image: alpine:3.20
+      exec:
+        - ip link set eth1 up
+        - ip link set eth2 up
+    service:
+      kind: linux
+      image: alpine:3.20
+      exec:
+        - ip link set eth1 up
+
+  links:
+    - endpoints: ["client:eth1", "router-sim:eth1"]
+    - endpoints: ["router-sim:eth2", "service:eth1"]
