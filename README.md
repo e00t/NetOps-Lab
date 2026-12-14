@@ -10,6 +10,8 @@ The goal is simple: make technical learning approachable, practical, and measura
 
 ![NetOps Lab cyber operations training workspace](frontend/public/netops-lab-hero.svg)
 
+See the full [bilingual project overview](docs/PROJECT_OVERVIEW.md) for the learning philosophy, language-accessibility goals, and current implementation boundaries.
+
 ## Explore the learning paths
 
 ![Cyber range, red team and blue team training illustration](frontend/public/cyber-range.svg)
