@@ -5,8 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .containerlab import ContainerlabClient
 from .integrations import INTEGRATIONS
-from .models import FaultRequest
 from .missions import MissionEngine, MissionSubmission
+from .models import FaultRequest
 from .simulator import LabSimulator
 
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
