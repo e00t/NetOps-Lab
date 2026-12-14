@@ -97,6 +97,7 @@ def test_mission_catalog_and_detail():
     detail = client.get("/api/v1/missions/soc-ssh-triage-001")
     assert detail.status_code == 200
     assert len(detail.json()["evidence"]) == 5
+    assert all(item.get("message_ar") for item in detail.json()["evidence"])
 
 
 def test_mission_attempt_requires_correct_answers_and_is_one_shot():
@@ -134,6 +135,7 @@ def test_mission_success_awards_xp_once_per_mission():
     assert result.json()["status"] == "passed"
     assert result.json()["score"] == 100
     assert result.json()["xp_awarded"] == 120
+    assert result.json()["feedback_ar"]["root_cause"].startswith("صحيح")
 
     second = client.post("/api/v1/missions/soc-ssh-triage-001/attempts").json()
     repeated = client.post(f"/api/v1/attempts/{second['attempt_id']}/submit", json=answer)
