@@ -43,7 +43,7 @@ class LabSimulator:
                 memory_percent=58, interfaces=[Interface(id="nic0", name="Production NIC", name_ar="بطاقة شبكة الإنتاج")]),
             "srv-dns": Device(id="srv-dns", name="DNS Server", name_ar="خادم DNS", type=DeviceType.SERVER,
                 role="Internal name resolution", role_ar="خدمة تحليل أسماء النطاقات الداخلية", site="HQ / Server room", site_ar="المقر الرئيسي / غرفة الخوادم", cpu_percent=17,
-                memory_percent=31, interfaces=[Interface(id="nic0", name="Production NIC")]),
+                memory_percent=31, interfaces=[Interface(id="nic0", name="Production NIC", name_ar="بطاقة شبكة الإنتاج")]),
         }
         self.links = {
             "lnk-core-dist": Link(id="lnk-core-dist", source="rtr-core", target="sw-dist",
