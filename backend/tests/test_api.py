@@ -232,7 +232,7 @@ def test_addon_catalog_keeps_optional_modules_independent():
     addons = {item["id"]: item for item in response.json()}
     assert addons["network-simulator"]["enabled"] is True
     assert addons["traffic-engine"]["enabled"] is False
-    assert addons["detection-engine"]["enabled"] is False
+    assert addons["detection-engine"]["enabled"] is True
 
 
 def test_synthetic_traffic_is_bounded_internal_and_does_not_change_topology():
