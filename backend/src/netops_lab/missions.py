@@ -87,6 +87,7 @@ class MissionEngine:
         self._lock = RLock()
         self._attempts: dict[str, dict] = {}
         self._first_completion_awarded: set[str] = set()
+        self._linux_hardening_awarded = False
 
     @staticmethod
     def catalog() -> list[dict]:
@@ -181,3 +182,12 @@ class MissionEngine:
         with self._lock:
             attempt = self._attempts.get(attempt_id)
             return self._public_attempt(attempt) if attempt else None
+
+
+    def award_linux_hardening(self) -> int:
+        """Award the local Linux hardening challenge once per server process."""
+        with self._lock:
+            if self._linux_hardening_awarded:
+                return 0
+            self._linux_hardening_awarded = True
+            return 180
