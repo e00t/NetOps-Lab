@@ -208,3 +208,16 @@ def test_linux_hardening_verification_requires_valid_runner_state_and_awards_onc
     assert repeated.status_code == 200
     assert repeated.json()["passed"] is True
     assert repeated.json()["xp_awarded"] == 0
+
+
+def test_simulated_events_and_incidents_include_arabic_descriptions():
+    response = client.post("/api/v1/faults", json={
+        "target_id": "srv-app", "fault_type": "device_down"
+    })
+    assert response.status_code == 201
+
+    events = client.get("/api/v1/events").json()
+    incidents = client.get("/api/v1/incidents").json()
+    assert any(event.get("message_ar") for event in events)
+    assert incidents[0].get("title_ar")
+    assert incidents[0].get("description_ar")
