@@ -153,3 +153,20 @@ def test_unknown_mission_and_attempt_return_404():
     assert client.get("/api/v1/missions/unknown").status_code == 404
     assert client.post("/api/v1/missions/unknown/attempts").status_code == 404
     assert client.get("/api/v1/attempts/unknown").status_code == 404
+
+
+def test_arabic_labels_are_available_for_devices_and_integrations():
+    topology = client.get("/api/v1/topology")
+    assert topology.status_code == 200
+    devices = topology.json()["devices"]
+    assert all(device.get("name_ar") and device.get("role_ar") and device.get("site_ar") for device in devices)
+    assert all(
+        interface.get("name_ar")
+        for device in devices
+        for interface in device["interfaces"]
+    )
+
+    integrations = client.get("/api/v1/integrations")
+    assert integrations.status_code == 200
+    assert all(item.get("summary_ar") for item in integrations.json())
+    assert all(item.get("capabilities_ar") for item in integrations.json())
