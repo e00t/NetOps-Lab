@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+from netops_lab.containerlab import ContainerlabClient
 from netops_lab.main import app, lab
 
 client = TestClient(app)
@@ -40,7 +41,6 @@ def test_integrations_catalog_is_informational_and_disconnected():
     assert all(item["status"] == "not_connected" for item in integrations)
     assert all(item["docs_url"].startswith("https://") for item in integrations)
 
-from netops_lab.containerlab import ContainerlabClient, ContainerlabError
 
 
 def test_containerlab_status_is_unconfigured_by_default(monkeypatch):
@@ -54,17 +54,14 @@ def test_containerlab_status_is_unconfigured_by_default(monkeypatch):
 
 
 def test_containerlab_rejects_remote_plain_http():
-    try:
-        ContainerlabClient({
-            "NETOPS_CLAB_API_URL": "http://192.0.2.10:8090",
-            "NETOPS_CLAB_USERNAME": "lab-user",
-            "NETOPS_CLAB_PASSWORD": "not-a-real-password",
-        }).status()
-    except ContainerlabError as exc:
-        assert "HTTPS" in str(exc)
-    else:
-        raise AssertionError("Remote plain HTTP must be rejected")
-
+    result = ContainerlabClient({
+        "NETOPS_CLAB_API_URL": "http://192.0.2.10:8090",
+        "NETOPS_CLAB_USERNAME": "lab-user",
+        "NETOPS_CLAB_PASSWORD": "not-a-real-password",
+    }).status()
+    assert result["configured"] is True
+    assert result["connected"] is False
+    assert "HTTPS" in result["message"]
 
 def test_containerlab_read_only_inventory(monkeypatch):
     client_instance = ContainerlabClient({
