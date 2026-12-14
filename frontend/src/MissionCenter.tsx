@@ -61,7 +61,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
       const data = await response.json() as StartResponse;
       setMission(data.mission); setAttemptId(data.attempt_id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t.error);
+      setError(rtl ? t.error : e instanceof Error ? e.message : t.error);
     } finally { setBusy(false); }
   }
 
@@ -77,7 +77,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
       if (!response.ok) throw new Error(t.error);
       setResult(data as AttemptResult);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t.error);
+      setError(rtl ? t.error : e instanceof Error ? e.message : t.error);
     } finally { setBusy(false); }
   }
 
