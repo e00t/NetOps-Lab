@@ -10,6 +10,7 @@ This folder contains the first real command-execution component for NetOps Lab.
 - The initial exercise provides synthetic SSH authentication logs and an SSH daemon configuration file.
 - `harden-ssh` applies a fixed remediation template and validates it with `sshd -t`. If validation fails, the original configuration is restored.
 - `reset-lab` restores the synthetic log and the vulnerable baseline configuration.
+- The API can independently query the sanitized SSH settings and re-run `sshd -t`; the challenge evaluator awards XP only when the settings are hardened and the configuration validates.
 
 ## Container boundary
 
