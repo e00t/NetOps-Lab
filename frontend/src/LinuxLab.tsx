@@ -5,6 +5,7 @@ type Language = "en" | "ar";
 type LabCommand = { command: string; description: string; description_ar: string };
 type CommandResult = { command: string; stdout: string; stderr: string; exit_code: number };
 type VerificationResult = { passed: boolean; xp_awarded: number; state: { permit_root_login: string; password_authentication: string; public_key_authentication: string; config_valid: boolean; hardened: boolean } };
+type LabError = "unavailable" | "unknown" | "timeout";
 const API = "/api/v1/lab";
 const copy = {
   en: {
@@ -14,7 +15,7 @@ const copy = {
     placeholder: "Choose a command below or type an exact approved command…",
     run: "Run command", running: "Running…", refresh: "Reconnect",
     safety: "No shell, pipes, redirects, arbitrary paths, or host access. Only exact commands in the allowlist are executed.",
-    result: "COMMAND OUTPUT", exit: "Exit code", success: "Completed", failed: "Command returned an error.",
+    result: "COMMAND OUTPUT", exit: "Exit code", success: "Completed", failed: "Command returned an error.", noOutput: "[no output]", commandFailed: "[command failed]",
     unavailable: "The isolated runner is not reachable. Start the project with Docker Compose and try again.",
     unknown: "The command was rejected. Choose one of the approved commands.", timeout: "The command exceeded its execution time limit.",
     intro: "Start by reading the SSH authentication log, then inspect the SSH configuration. Apply the hardening action and validate it.",
@@ -27,7 +28,7 @@ const copy = {
     placeholder: "اختر أمرًا من القائمة أو اكتب أمرًا معتمدًا بالكامل…",
     run: "تنفيذ الأمر", running: "جارٍ التنفيذ…", refresh: "إعادة الاتصال",
     safety: "لا توجد shell أو pipes أو redirects أو مسارات عشوائية أو صلاحية للوصول إلى الجهاز المضيف. تُنفّذ الأوامر المحددة والمعتمدة فقط.",
-    result: "مخرجات الأمر", exit: "رمز الخروج", success: "اكتمل التنفيذ", failed: "أعاد الأمر نتيجة خطأ.",
+    result: "مخرجات الأمر", exit: "رمز الخروج", success: "اكتمل التنفيذ", failed: "أعاد الأمر نتيجة خطأ.", noOutput: "[لا توجد مخرجات]", commandFailed: "[فشل الأمر]",
     unavailable: "تعذر الوصول إلى المختبر المعزول. شغّل المشروع باستخدام Docker Compose ثم أعد المحاولة.",
     unknown: "تم رفض الأمر. اختر أمرًا من القائمة المعتمدة.", timeout: "تجاوز الأمر الحد الزمني المسموح للتنفيذ.",
     intro: "ابدأ بقراءة سجل مصادقة SSH، ثم افحص الإعدادات. طبّق التحصين وتحقق من صحة الإعدادات.",
@@ -44,7 +45,7 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
   const [verification, setVerification] = useState<VerificationResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [available, setAvailable] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<LabError | "">("");
 
   async function loadCommands() {
     setBusy(true);
@@ -57,7 +58,7 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
       setAvailable(true);
     } catch {
       setAvailable(false);
-      setError(t.unavailable);
+      setError("unavailable");
     } finally {
       setBusy(false);
     }
@@ -76,12 +77,15 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
         body: JSON.stringify({ command: value.trim() }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(response.status === 422 ? t.unknown : response.status === 504 ? t.timeout : t.unavailable);
+      if (!response.ok) {
+        setError(response.status === 422 ? "unknown" : response.status === 504 ? "timeout" : "unavailable");
+        return;
+      }
       setResult(data as CommandResult);
       if (value.trim() === "reset-lab") setVerification(null);
       setAvailable(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t.unavailable);
+      setError("unavailable");
     } finally {
       setBusy(false);
     }
@@ -120,14 +124,14 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
       {result&&<div className="linux-output">
         <div className="linux-output-head"><b>{t.result}</b><span className={result.exit_code===0?"ok":"bad"}>{t.exit}: {result.exit_code} · {result.exit_code===0?t.success:t.failed}</span></div>
         <div className="linux-output-command"><span>$</span> {result.command}</div>
-        <pre>{[result.stdout,result.stderr].filter(Boolean).join("\n") || (result.exit_code===0?"[no output]":"[command failed]")}</pre>
+        <pre>{[result.stdout,result.stderr].filter(Boolean).join("\n") || (result.exit_code===0?t.noOutput:t.commandFailed)}</pre>
       </div>}
 
       {verification&&<div className={"linux-verification "+(verification.passed?"passed":"pending")}>
         <div><b>{verification.passed?t.verified:t.notVerified}</b><span>{t.rootLogin}: {verification.state.permit_root_login==="no"?t.disabled:t.enabled} · {t.passwordAuth}: {verification.state.password_authentication==="no"?t.disabled:t.enabled} · {t.config}: {verification.state.config_valid?t.valid:t.invalid}</span></div>
         <strong>{t.xp}: +{verification.xp_awarded} XP</strong>
       </div>}
-      {error&&<div className="linux-error">{error}</div>}
+      {error&&<div className="linux-error">{t[error]}</div>}
     </div>
     <div className="linux-lab-foot"><span><ShieldCheck size={14}/>{t.safety}</span><div className="linux-lab-actions"><button className="verify-button" onClick={()=>void verifyHardening()} disabled={!available||busy}><CheckCircle2 size={13}/>{busy?t.verifying:t.verify}</button><button onClick={()=>{setCommand("reset-lab");void runCommand("reset-lab");}} disabled={!available||busy}><RotateCcw size={13}/>{t.reset}</button></div></div>
   </section>;
