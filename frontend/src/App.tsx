@@ -73,13 +73,13 @@ export default function App(){
     await run(()=>request(`${API}/faults`,{method:"POST",body:JSON.stringify(body)}));
   }
   return <div className="shell" dir={rtl?"rtl":"ltr"} lang={activeLang}>
-    <aside className="sidebar">
+    {lang!==null&&<aside className="sidebar">
       <div className="brand"><div className="brand-icon"><Activity size={21}/></div><div><b>NETOPS LAB</b><small>{rtl?"تشغيل الشبكات":"NETWORK OPERATIONS"}</small></div></div>
       <div className="nav-label">{t.workspace}</div><a className="nav active" href="#overview"><Activity size={17}/>{t.overview}</a><a className="nav" href="#topology"><Network size={17}/>{t.topology}</a><a className="nav" href="#incidents"><AlertTriangle size={17}/>{t.incidents} <b className="nav-count">{activeIncidents.length}</b></a><a className="nav" href="#fault-simulator"><Zap size={17}/>{t.faultSim}</a>
       <div className="sidebar-foot"><span className="safe"><i/>{t.simMode}</span><p>{t.simNote}</p><small>NETOPS LAB · v0.1.0</small></div>
-    </aside>
+    </aside>}
     <main className="main" id="overview">
-      <header className="topbar"><div><div className="eyebrow">{lang===null?"LANGUAGE SELECTION / اختيار اللغة":t.eyebrow}</div><h1>{lang===null?"Welcome to NetOps Lab / مرحبًا بك في نت أوبس لاب":t.title}</h1><p>{lang===null?"Choose English or العربية below the image to enter the complete workspace. / اختر العربية أو الإنجليزية أسفل الصورة للدخول إلى مساحة العمل كاملة.":t.intro}</p></div><div className="top-actions">{lang!==null&&<span className="live">● &nbsp; {t.live}</span>}<button className="icon-button" onClick={()=>void refresh()} aria-label={t.refresh}><RefreshCw size={17}/></button></div></header>
+      <header className="topbar"><div><div className="eyebrow">{lang===null?"LANGUAGE SELECTION / اختيار اللغة":t.eyebrow}</div><h1>{lang===null?"Welcome to NetOps Lab / مرحبًا بك في نت أوبس لاب":t.title}</h1><p>{lang===null?"Choose English or العربية below the image to enter the complete workspace. / اختر العربية أو الإنجليزية أسفل الصورة للدخول إلى مساحة العمل كاملة.":t.intro}</p></div><div className="top-actions">{lang!==null&&<span className="live">● &nbsp; {t.live}</span>}{lang!==null&&<button className="icon-button" onClick={()=>void refresh()} aria-label={t.refresh}><RefreshCw size={17}/></button>}</div></header>
       {error&&<div className="error"><AlertTriangle size={16}/>{error}</div>}
       <section className="visual-banner" aria-label={lang===null?"NetOps Lab / نت أوبس لاب":rtl?"بنية نت أوبس لاب الافتراضية":"NetOps Lab simulated infrastructure"}><img src={lang===null?"/netops-lab-hero-neutral.svg":rtl?"/netops-lab-hero-ar.svg":"/netops-lab-hero.svg"} alt={rtl?"رسم توضيحي لبنية شبكة افتراضية": "Illustration of a virtual network with routers, switches, firewall and servers"} /><div className="banner-copy"><span>{lang===null?"NETWORK OPERATIONS LEARNING / التعلّم في تشغيل الشبكات":t.rangeEyebrow}</span><h2>{lang===null?"NETOPS LAB":t.rangeTitle}</h2><p>{lang===null?"Choose a language below to continue. / اختر اللغة أدناه للمتابعة.":t.rangeText}</p></div></section>
       <section className="language-choice" aria-label="Project language / لغة المشروع">
