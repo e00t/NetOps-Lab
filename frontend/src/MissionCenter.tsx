@@ -54,20 +54,20 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
   const rtl = lang === "ar";
 
   async function startMission() {
-    setBusy(true); setError(""); setResult(null); setAnswers({});
+    setBusy(true); setError(false); setResult(null); setAnswers({});
     try {
       const response = await fetch(`${API}/missions/soc-ssh-triage-001/attempts`, { method: "POST" });
       if (!response.ok) throw new Error(t.error);
       const data = await response.json() as StartResponse;
       setMission(data.mission); setAttemptId(data.attempt_id);
-    } catch (e) {
+    } catch {
       setError(true);
     } finally { setBusy(false); }
   }
 
   async function submit() {
     if (!attemptId || !mission) return;
-    setBusy(true); setError("");
+    setBusy(true); setError(false);
     try {
       const response = await fetch(`${API}/attempts/${attemptId}/submit`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -76,8 +76,8 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
       const data = await response.json();
       if (!response.ok) throw new Error(t.error);
       setResult(data as AttemptResult);
-    } catch (e) {
-      setError(rtl ? t.error : e instanceof Error ? e.message : t.error);
+    } catch {
+      setError(true);
     } finally { setBusy(false); }
   }
 
