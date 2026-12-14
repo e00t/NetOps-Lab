@@ -91,3 +91,21 @@ def test_reset_restores_initial_lab_files(isolated_lab):
     assert result["exit_code"] == 0
     assert "Failed password" in runner.AUTH_LOG.read_text(encoding="utf-8")
     assert "PermitRootLogin yes" in runner.SSH_CONFIG.read_text(encoding="utf-8")
+
+
+def test_state_endpoint_reports_hardening_only_after_validated_change(isolated_lab, monkeypatch):
+    monkeypatch.setattr(
+        runner,
+        "_execute",
+        lambda argv: subprocess.CompletedProcess(argv, 0, "", ""),
+    )
+    baseline = runner.lab_state()
+    assert baseline["config_valid"] is True
+    assert baseline["hardened"] is False
+
+    runner.run_command(runner.CommandRequest(command="harden-ssh"))
+    hardened = runner.lab_state()
+    assert hardened["config_valid"] is True
+    assert hardened["hardened"] is True
+    assert hardened["permit_root_login"] == "no"
+    assert hardened["password_authentication"] == "no"
