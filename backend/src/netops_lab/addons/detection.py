@@ -5,7 +5,6 @@ from collections import defaultdict
 from threading import Lock
 from uuid import uuid4
 
-
 RULES = (
     {
         "id": "NET-001",
