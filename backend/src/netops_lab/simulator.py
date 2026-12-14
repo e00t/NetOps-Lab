@@ -1,0 +1,135 @@
+from uuid import uuid4
+
+from .models import (
+    Device, DeviceStatus, DeviceType, EventSeverity, Fault, FaultRequest,
+    Incident, Interface, LabEvent, Link,
+)
+
+
+class LabSimulator:
+    """Deterministic in-memory lab. It never communicates with real devices."""
+
+    def __init__(self) -> None:
+        self.reset()
+
+    @staticmethod
+    def _id() -> str:
+        return str(uuid4())
+
+    def reset(self) -> None:
+        self.devices = {
+            "rtr-core": Device(id="rtr-core", name="Core Router", type=DeviceType.ROUTER,
+                role="WAN edge and core routing", site="HQ", cpu_percent=28, memory_percent=42,
+                interfaces=[Interface(id="eth0", name="WAN"), Interface(id="eth1", name="LAN"),
+                            Interface(id="eth2", name="DMZ")]),
+            "sw-dist": Device(id="sw-dist", name="Distribution Switch", type=DeviceType.SWITCH,
+                role="Campus distribution", site="HQ", cpu_percent=19, memory_percent=36,
+                interfaces=[Interface(id="gi1", name="Uplink to core"),
+                            Interface(id="gi2", name="Access uplink"),
+                            Interface(id="gi3", name="Server uplink")]),
+            "fw-edge": Device(id="fw-edge", name="Edge Firewall", type=DeviceType.FIREWALL,
+                role="Perimeter security gateway", site="HQ", cpu_percent=51, memory_percent=63,
+                interfaces=[Interface(id="wan0", name="Outside"), Interface(id="lan0", name="Inside")]),
+            "srv-app": Device(id="srv-app", name="Application Server", type=DeviceType.SERVER,
+                role="Internal application service", site="HQ / Server room", cpu_percent=34,
+                memory_percent=58, interfaces=[Interface(id="nic0", name="Production NIC")]),
+            "srv-dns": Device(id="srv-dns", name="DNS Server", type=DeviceType.SERVER,
+                role="Internal name resolution", site="HQ / Server room", cpu_percent=17,
+                memory_percent=31, interfaces=[Interface(id="nic0", name="Production NIC")]),
+        }
+        self.links = {
+            "lnk-core-dist": Link(id="lnk-core-dist", source="rtr-core", target="sw-dist",
+                source_interface="eth1", target_interface="gi1", latency_ms=1.4),
+            "lnk-core-fw": Link(id="lnk-core-fw", source="rtr-core", target="fw-edge",
+                source_interface="eth0", target_interface="wan0", latency_ms=2.1),
+            "lnk-dist-app": Link(id="lnk-dist-app", source="sw-dist", target="srv-app",
+                source_interface="gi3", target_interface="nic0", latency_ms=0.8),
+            "lnk-dist-dns": Link(id="lnk-dist-dns", source="sw-dist", target="srv-dns",
+                source_interface="gi2", target_interface="nic0", latency_ms=0.9),
+        }
+        self.faults: dict[str, Fault] = {}
+        self.events = [LabEvent(id=self._id(), severity=EventSeverity.INFO, category="system",
+                                message="Lab initialized with baseline topology.")]
+        self.incidents: dict[str, Incident] = {}
+
+    def snapshot(self) -> dict:
+        return {
+            "devices": [d.model_dump(mode="json") for d in self.devices.values()],
+            "links": [l.model_dump(mode="json") for l in self.links.values()],
+            "faults": [f.model_dump(mode="json") for f in self.faults.values() if f.active],
+        }
+
+    def inject(self, request: FaultRequest) -> Fault:
+        device = self.devices.get(request.target_id)
+        if device is None:
+            raise ValueError("Target device does not exist.")
+        if request.fault_type == "interface_down":
+            if not request.interface_id or not any(i.id == request.interface_id for i in device.interfaces):
+                raise ValueError("A valid interface_id is required.")
+        if request.fault_type == "packet_loss" and (request.value is None or request.value > 100):
+            raise ValueError("packet_loss value must be between 0 and 100.")
+        if request.fault_type == "high_latency" and (request.value is None or request.value > 60000):
+            raise ValueError("high_latency value must be between 0 and 60000 ms.")
+
+        fault = Fault(id=self._id(), target_id=request.target_id, fault_type=request.fault_type,
+                      interface_id=request.interface_id, value=request.value)
+        self.faults[fault.id] = fault
+        self._apply_fault(fault)
+        severity = EventSeverity.CRITICAL if request.fault_type == "device_down" else EventSeverity.WARNING
+        self._event(severity, "fault", f"Simulated {request.fault_type} on {request.target_id}.",
+                    request.target_id)
+        incident = Incident(id=self._id(), title=request.fault_type.replace("_", " ").title(),
+            description=f"Simulated fault affecting {request.target_id}.",
+            severity=severity, device_id=request.target_id)
+        self.incidents[incident.id] = incident
+        self._event(EventSeverity.WARNING, "incident", f"Incident opened: {incident.title}.",
+                    request.target_id)
+        return fault
+
+    def _apply_fault(self, fault: Fault) -> None:
+        device = self.devices[fault.target_id]
+        if fault.fault_type == "device_down":
+            device.status = DeviceStatus.OFFLINE
+            for interface in device.interfaces:
+                interface.status = "down"
+        elif fault.fault_type == "interface_down":
+            for interface in device.interfaces:
+                if interface.id == fault.interface_id:
+                    interface.status = "down"
+        elif fault.fault_type == "packet_loss":
+            for link in self.links.values():
+                if fault.target_id in {link.source, link.target}:
+                    link.packet_loss_percent = max(link.packet_loss_percent, fault.value or 0)
+        elif fault.fault_type == "high_latency":
+            for link in self.links.values():
+                if fault.target_id in {link.source, link.target}:
+                    link.latency_ms = max(link.latency_ms, fault.value or 0)
+        self._recalculate()
+
+    def _recalculate(self) -> None:
+        for device in self.devices.values():
+            if device.status != DeviceStatus.OFFLINE:
+                device.status = (DeviceStatus.DEGRADED if any(i.status == "down" for i in device.interfaces)
+                                 else DeviceStatus.ONLINE)
+        for link in self.links.values():
+            endpoints = (self.devices[link.source], self.devices[link.target])
+            link.status = "up" if all(d.status == DeviceStatus.ONLINE for d in endpoints) else "down"
+
+    def resolve(self, fault_id: str) -> Fault | None:
+        fault = self.faults.get(fault_id)
+        if not fault or not fault.active:
+            return None
+        self.reset()
+        return fault
+
+    def _event(self, severity: EventSeverity, category: str, message: str,
+               device_id: str | None = None) -> None:
+        self.events.insert(0, LabEvent(id=self._id(), severity=severity, category=category,
+                                       message=message, device_id=device_id))
+        self.events = self.events[:200]
+
+    def list_events(self) -> list[LabEvent]:
+        return self.events
+
+    def list_incidents(self) -> list[Incident]:
+        return list(self.incidents.values())
