@@ -1,8 +1,16 @@
 from uuid import uuid4
 
 from .models import (
-    Device, DeviceStatus, DeviceType, EventSeverity, Fault, FaultRequest,
-    Incident, Interface, LabEvent, Link,
+    Device,
+    DeviceStatus,
+    DeviceType,
+    EventSeverity,
+    Fault,
+    FaultRequest,
+    Incident,
+    Interface,
+    LabEvent,
+    Link,
 )
 
 
@@ -63,9 +71,11 @@ class LabSimulator:
         device = self.devices.get(request.target_id)
         if device is None:
             raise ValueError("Target device does not exist.")
-        if request.fault_type == "interface_down":
-            if not request.interface_id or not any(i.id == request.interface_id for i in device.interfaces):
-                raise ValueError("A valid interface_id is required.")
+        if request.fault_type == "interface_down" and (
+            not request.interface_id
+            or not any(i.id == request.interface_id for i in device.interfaces)
+        ):
+            raise ValueError("A valid interface_id is required.")
         if request.fault_type == "packet_loss" and (request.value is None or request.value > 100):
             raise ValueError("packet_loss value must be between 0 and 100.")
         if request.fault_type == "high_latency" and (request.value is None or request.value > 60000):
