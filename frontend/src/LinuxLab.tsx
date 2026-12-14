@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Play, RefreshCw, RotateCcw, ShieldCheck, TerminalSquare } from "lucide-react";
+import { Play, RefreshCw, RotateCcw, ShieldCheck, TerminalSquare } from "lucide-react";
 
 type Language = "en" | "ar";
 type LabCommand = { command: string; description: string; description_ar: string };
