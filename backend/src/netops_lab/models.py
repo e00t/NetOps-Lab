@@ -68,13 +68,16 @@ class LabEvent(BaseModel):
     severity: EventSeverity
     category: str
     message: str
+    message_ar: str | None = None
     device_id: str | None = None
 
 
 class Incident(BaseModel):
     id: str
     title: str
+    title_ar: str | None = None
     description: str
+    description_ar: str | None = None
     severity: EventSeverity
     status: Literal["open", "acknowledged", "resolved"] = "open"
     created_at: datetime = Field(default_factory=utc_now)
