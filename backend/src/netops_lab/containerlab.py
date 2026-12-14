@@ -23,7 +23,6 @@ class ContainerlabClient:
         self.username = env.get("NETOPS_CLAB_USERNAME", "")
         self.password = env.get("NETOPS_CLAB_PASSWORD", "")
         self.timeout = 5.0
-        self._validate_configuration()
 
     def _validate_configuration(self) -> None:
         if not self.base_url:
@@ -38,8 +37,6 @@ class ContainerlabClient:
             raise ContainerlabError("Containerlab URL must contain a host and no embedded credentials.")
         if parsed.query or parsed.fragment:
             raise ContainerlabError("Containerlab URL must not contain a query string or fragment.")
-        if not self.username or not self.password:
-            raise ContainerlabError("Containerlab API username and password are not configured.")
 
     @property
     def configured(self) -> bool:
@@ -55,7 +52,8 @@ class ContainerlabClient:
         if token:
             headers["Authorization"] = f"Bearer {token}"
         request = Request(f"{self.base_url}{path}", data=data, headers=headers, method=method)
-        context = ssl.create_default_context()
+        ca_file = os.environ.get("NETOPS_CLAB_CA_FILE")
+        context = ssl.create_default_context(cafile=ca_file or None)
         try:
             with urlopen(request, timeout=self.timeout, context=context) as response:
                 body = response.read(1_000_001)
@@ -76,8 +74,9 @@ class ContainerlabClient:
         return result
 
     def list_labs(self) -> list[dict[str, str]]:
+        self._validate_configuration()
         if not self.configured:
-            raise ContainerlabError("Containerlab connection is not configured.")
+            raise ContainerlabError("Containerlab API username and password are not configured.")
         login = self._request(
             "/login", method="POST",
             payload={"username": self.username, "password": self.password},
