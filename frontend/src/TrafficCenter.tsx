@@ -46,9 +46,9 @@ export default function TrafficCenter({ lang }: Props) {
       setMetrics(summary);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to load traffic data");
+      setError(ar ? "تعذر تحميل بيانات حركة الشبكة." : err instanceof Error ? err.message : "Unable to load traffic data");
     }
-  }, []);
+  }, [ar]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -56,7 +56,7 @@ export default function TrafficCenter({ lang }: Props) {
     setBusy(true);
     setError("");
     try { await action(); await refresh(); }
-    catch (err) { setError(err instanceof Error ? err.message : "Action failed"); }
+    catch (err) { setError(ar ? "تعذر تنفيذ العملية." : err instanceof Error ? err.message : "Action failed"); }
     finally { setBusy(false); }
   }
 
