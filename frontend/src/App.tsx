@@ -57,13 +57,13 @@ export default function App(){
         request<Event[]>(`${API}/events`),request<Incident[]>(`${API}/incidents`),request<Integration[]>(`${API}/integrations`)
       ]);
       setDevices(topology.devices);setLinks(topology.links);setFaults(topology.faults);setEvents(ev);setIncidents(inc);setIntegrations(tools);setError("");
-    }catch(e){setError(e instanceof Error?e.message:"Cannot reach the API");}
-  },[]);
+    }catch(e){setError(rtl?"تعذر تحميل بيانات مساحة العمل. تحقق من تشغيل واجهة API.":e instanceof Error?e.message:"Cannot reach the API");}
+  },[rtl]);
   useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),5000);return()=>window.clearInterval(timer);},[refresh]);
   const selectedDevice=devices.find(d=>d.id===selected);
   const counts=useMemo(()=>({online:devices.filter(d=>d.status==="online").length,degraded:devices.filter(d=>d.status==="degraded").length,offline:devices.filter(d=>d.status==="offline").length}),[devices]);
   const activeIncidents=incidents.filter(i=>i.status!=="resolved");
-  async function run(action:()=>Promise<unknown>){setBusy(true);setError("");try{await action();await refresh();}catch(e){setError(e instanceof Error?e.message:"Action failed");}finally{setBusy(false);}}
+  async function run(action:()=>Promise<unknown>){setBusy(true);setError("");try{await action();await refresh();}catch(e){setError(rtl?"تعذر تنفيذ العملية. حاول مرة أخرى.":e instanceof Error?e.message:"Action failed");}finally{setBusy(false);}}
   async function inject(){
     if(!selectedDevice)return;
     const body:Record<string,unknown>={target_id:selected,fault_type:faultType};
