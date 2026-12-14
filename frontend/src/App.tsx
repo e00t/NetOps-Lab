@@ -79,13 +79,13 @@ export default function App(){
         <div className="section-heading"><div><span className="eyebrow">EXTEND YOUR WORKSPACE</span><h2>Lab integrations</h2><p>Connect professional network emulators when you are ready. Integrations stay disconnected until you configure them.</p></div><span className="integration-count">03 CONNECTORS</span></div>
         <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
           <div className={`integration-mark ${item.id}`}><Cable size={22}/></div>
-          <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">NOT CONNECTED</span></div><p>{item.summary}</p>
+          <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">{item.id==="containerlab"&&containerlabStatus?.connected?"CONNECTED":"NOT CONNECTED"}</span></div><p>{item.summary}</p>
           <div className="capabilities">{item.capabilities.map(cap=><span key={cap}>{cap}</span>)}</div>
           <a href={item.docs_url} target="_blank" rel="noreferrer">Official documentation <ExternalLink size={12}/></a>
           {item.id==="containerlab"&&<><button className="connector-button" disabled={busy} onClick={()=>void run(async()=>{const result=await request<ContainerlabStatus>(API+"/integrations/containerlab/status");setContainerlabStatus(result);})}><RefreshCw size={12}/> Check connection</button>
           {containerlabStatus&&<div className={"connector-result "+(containerlabStatus.connected?"connected":"disconnected")}><b>{containerlabStatus.connected?"Connected":containerlabStatus.configured?"Connection failed":"Not configured"}</b><span>{containerlabStatus.message}</span>{containerlabStatus.labs.length>0&&<ul>{containerlabStatus.labs.map(lab=><li key={lab.name}>{lab.name}<small>{lab.status}</small></li>)}</ul>}</div>}</>}</div>
         </article>)}</div>
-        <div className="integration-note"><Shield size={16}/><span><b>Safe by default.</b> These are documented connector options only. NetOps Lab does not contact lab hosts, launch containers, or store credentials until a separately configured integration is implemented.</span></div>
+        <div className="integration-note"><Shield size={16}/><span><b>Safe by default.</b> Containerlab checks are opt-in and read-only. GNS3 and EVE-NG are documentation links only; no credentials or lab commands are stored or executed.</span></div>
       </section>
       <div className="primary-grid">
         <section className="panel"><PanelHead title="Infrastructure topology" subtitle="Logical connections · HQ site" tag="5 NODES / 4 LINKS"/>
