@@ -38,9 +38,12 @@ class Interface(BaseModel):
 class Device(BaseModel):
     id: str
     name: str
+    name_ar: str | None = None
     type: DeviceType
     role: str
+    role_ar: str | None = None
     site: str
+    site_ar: str | None = None
     status: DeviceStatus = DeviceStatus.ONLINE
     cpu_percent: float = Field(ge=0, le=100)
     memory_percent: float = Field(ge=0, le=100)
