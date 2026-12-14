@@ -70,10 +70,10 @@ export default function App(){
   return <div className="shell" dir={rtl?"rtl":"ltr"} lang={lang}>
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon"><Activity size={21}/></div><div><b>NETOPS LAB</b><small>NETWORK OPERATIONS</small></div></div>
-      <div className="nav-label">{t.workspace}</div><div className="nav active"><Activity size={17}/>{t.overview}</div><div className="nav"><Network size={17}/>{t.topology}</div><div className="nav"><AlertTriangle size={17}/>{t.incidents} <b className="nav-count">{activeIncidents.length}</b></div><div className="nav"><Zap size={17}/>{t.faultSim}</div>
+      <div className="nav-label">{t.workspace}</div><a className="nav active" href="#overview"><Activity size={17}/>{t.overview}</a><a className="nav" href="#topology"><Network size={17}/>{t.topology}</a><a className="nav" href="#incidents"><AlertTriangle size={17}/>{t.incidents} <b className="nav-count">{activeIncidents.length}</b></a><a className="nav" href="#fault-simulator"><Zap size={17}/>{t.faultSim}</a>
       <div className="sidebar-foot"><span className="safe"><i/>{t.simMode}</span><p>{t.simNote}</p><small>NETOPS LAB · v0.1.0</small></div>
     </aside>
-    <main className="main">
+    <main className="main" id="overview">
       <header className="topbar"><div><div className="eyebrow">{t.eyebrow}</div><h1>{t.title}</h1><p>{t.intro}</p></div><div className="top-actions"><button className="language-switch" onClick={()=>setLang(rtl?"en":"ar")} aria-label="Switch language"><Languages size={15}/>{rtl?"English":"العربية"}</button><span className="live">● &nbsp; {t.live}</span><button className="icon-button" onClick={()=>void refresh()} aria-label={t.refresh}><RefreshCw size={17}/></button></div></header>
       {error&&<div className="error"><AlertTriangle size={16}/>{error}</div>}
       <section className="visual-banner" aria-label="NetOps Lab simulated infrastructure"><img src="/netops-lab-hero.svg" alt={rtl?"رسم توضيحي لبنية شبكة افتراضية":"Illustration of a virtual network with routers, switches, firewall and servers"} /><div className="banner-copy"><span>{t.rangeEyebrow}</span><h2>{t.rangeTitle}</h2><p>{t.rangeText}</p></div></section>
@@ -102,7 +102,7 @@ export default function App(){
         <div className="integration-note"><Shield size={16}/><span><b>{t.safe}</b> {t.safeText}</span></div>
       </section>
       <div className="primary-grid">
-        <section className="panel"><PanelHead title={t.topoTitle} subtitle={t.topoSub} tag={`${devices.length} NODES / ${links.length} LINKS`}/>
+        <section className="panel" id="topology"><PanelHead title={t.topoTitle} subtitle={t.topoSub} tag={`${devices.length} NODES / ${links.length} LINKS`}/>
           <NetworkMap devices={devices} links={links} selected={selected} onSelect={setSelected}/>
           <div className="legend"><span><i className="dot online"/>Online</span><span><i className="dot degraded"/>Degraded</span><span><i className="dot offline"/>Offline</span><span><i className="legend-line"/>Link</span></div>
         </section>
@@ -115,7 +115,7 @@ export default function App(){
         </section>
       </div>
       <div className="secondary-grid">
-        <section className="panel"><PanelHead title={t.faultTitle} subtitle={t.faultSub} tag={t.sandbox}/>
+        <section className="panel" id="fault-simulator"><PanelHead title={t.faultTitle} subtitle={t.faultSub} tag={t.sandbox}/>
           <div className="form-grid"><label>{t.target}<select value={selected} onChange={e=>setSelected(e.target.value)}>{devices.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
             <label>{t.faultType}<select value={faultType} onChange={e=>setFaultType(e.target.value)}><option value="device_down">{t.unavailable}</option><option value="interface_down">{t.interfaceDown}</option><option value="packet_loss">{t.packetLoss}</option><option value="high_latency">{t.latency}</option></select></label>
             {faultType==="interface_down"&&<label>{t.interface}<select value={interfaceId} onChange={e=>setInterfaceId(e.target.value)}>{(selectedDevice?.interfaces||[]).map(i=><option key={i.id} value={i.id}>{i.name} ({i.id})</option>)}</select></label>}
@@ -128,7 +128,7 @@ export default function App(){
           <div className="events">{events.slice(0,7).map(ev=><div className="event" key={ev.id}><i className={ev.severity}/><div><p>{ev.message}</p><small>{new Date(ev.timestamp).toLocaleString()} · {ev.category}</small></div></div>)}{!events.length&&<p className="empty">No events recorded.</p>}</div>
         </section>
       </div>
-      <section className="panel incident-panel"><PanelHead title={t.queue} subtitle={t.queueSub} tag={`${activeIncidents.length} ACTIVE`}/>
+      <section className="panel incident-panel" id="incidents"><PanelHead title={t.queue} subtitle={t.queueSub} tag={`${activeIncidents.length} ACTIVE`}/>
         {activeIncidents.length?<div className="incident-table"><div className="incident-head"><span>{t.incident}</span><span>{t.asset}</span><span>{t.severity}</span><span>{t.status}</span></div>{activeIncidents.map(i=><div className="incident-row" key={i.id}><b>{i.title}</b><span>{i.device_id}</span><Status status={i.severity}/><span>{i.status}</span></div>)}</div>:<div className="clear"><CheckCircle2 size={19}/>{t.clear}</div>}
       </section>
       <footer>NETOPS LAB <span>{t.footer}</span><button disabled={busy} onClick={()=>void run(()=>request(`${API}/lab/reset`,{method:"POST"}))}>{t.reset}</button></footer>
