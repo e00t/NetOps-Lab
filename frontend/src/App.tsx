@@ -72,7 +72,7 @@ export default function App(){
     if(faultType==="packet_loss"||faultType==="high_latency")body.value=Number(faultValue);
     await run(()=>request(`${API}/faults`,{method:"POST",body:JSON.stringify(body)}));
   }
-  return <div className="shell" dir={rtl?"rtl":"ltr"} lang={activeLang}>
+  return <div className={lang===null?"shell language-unselected":"shell"} dir={rtl?"rtl":"ltr"} lang={activeLang}>
     {lang!==null&&<aside className="sidebar">
       <div className="brand"><div className="brand-icon"><Activity size={21}/></div><div><b>NETOPS LAB</b><small>{rtl?"تشغيل الشبكات":"NETWORK OPERATIONS"}</small></div></div>
       <div className="nav-label">{t.workspace}</div><a className="nav active" href="#overview"><Activity size={17}/>{t.overview}</a><a className="nav" href="#topology"><Network size={17}/>{t.topology}</a><a className="nav" href="#incidents"><AlertTriangle size={17}/>{t.incidents} <b className="nav-count">{activeIncidents.length}</b></a><a className="nav" href="#fault-simulator"><Zap size={17}/>{t.faultSim}</a>
