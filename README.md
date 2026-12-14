@@ -158,3 +158,34 @@ Interactive OpenAPI documentation: `/docs`.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+## Additive plugin foundation and synthetic traffic
+
+The optional add-on registry and synthetic traffic engine are additive modules. The existing network simulator, faults, event log, missions, and Linux lab remain available independently.
+
+The traffic engine is disabled by default. It creates bounded **flow records in application memory** between known simulator assets; it does not create packets, open sockets, run ping, or communicate with real devices or networks.
+
+New endpoints:
+
+- `GET /api/v1/addons` — list core and optional modules.
+- `GET /api/v1/traffic/status` — inspect the traffic engine state.
+- `POST /api/v1/traffic/generator/start` — enable synthetic flow generation with bounded configuration.
+- `POST /api/v1/traffic/generator/stop` — stop generation without affecting the core simulator.
+- `POST /api/v1/traffic/flows/generate` — generate one bounded batch of synthetic flow records.
+- `GET /api/v1/traffic/flows` — read stored flow records.
+- `GET /api/v1/traffic/metrics` — read aggregate metrics.
+
+Example:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/traffic/generator/start \
+  -H "Content-Type: application/json" \
+  -d '{"seed":42,"flows_per_read":5,"base_latency_ms":8,"jitter_ms":2,"base_packet_loss_percent":0.2,"congestion_factor":0.15}'
+
+curl -X POST http://127.0.0.1:8000/api/v1/traffic/flows/generate
+curl http://127.0.0.1:8000/api/v1/traffic/metrics
+curl -X POST http://127.0.0.1:8000/api/v1/traffic/generator/stop
+```
+
+The generator uses a reproducible random seed, bounded batch sizes, a bounded in-memory history, and an explicit `simulation_only` marker. Starting or stopping it appends an informational event using the existing event structure.
