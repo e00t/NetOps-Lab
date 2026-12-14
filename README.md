@@ -16,6 +16,16 @@ A visual overview of the simulated infrastructure: [network topology illustratio
 - Do not add secrets to source files or commit them. Use environment variables for any future integrations.
 - This project currently has no real-device integrations.
 
+## Lab integrations
+
+NetOps Lab includes an informational integration catalog for three external lab platforms:
+
+- **Containerlab** — container-based network labs and topology lifecycle.
+- **GNS3** — graphical network emulation and multi-vendor lab workflows.
+- **EVE-NG** — multi-vendor network emulation labs.
+
+The current release lists these platforms and links to their official documentation only. It does **not** connect to their APIs, deploy labs, execute commands, or collect credentials. See [Integration guide](docs/INTEGRATIONS.md) before enabling any future connector.
+
 ## Features
 
 - Sample topology of routers, switches, firewalls, and servers.
@@ -69,6 +79,7 @@ Faults only change simulator state in memory. They do not generate packets or tr
 ## API
 
 - `GET /health`
+- `GET /api/v1/integrations`
 - `GET /api/v1/topology`
 - `GET /api/v1/devices`
 - `GET /api/v1/devices/{device_id}`
