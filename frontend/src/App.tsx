@@ -64,6 +64,7 @@ export default function App(){
     <main className="main">
       <header className="topbar"><div><div className="eyebrow">OPERATIONS CENTER / OVERVIEW</div><h1>Network overview</h1><p>Monitor your virtual infrastructure and investigate simulated incidents.</p></div><div className="top-actions"><span className="live">● &nbsp; LIVE LAB</span><button className="icon-button" onClick={()=>void refresh()} aria-label="Refresh"><RefreshCw size={17}/></button></div></header>
       {error&&<div className="error"><AlertTriangle size={16}/>{error}</div>}
+      <section className="visual-banner" aria-label="NetOps Lab simulated infrastructure"><img src="/netops-lab-hero.svg" alt="Illustration of a virtual network with routers, switches, firewall and servers" /></section>
       <section className="metrics">
         <Metric label="TOTAL DEVICES" value={devices.length} detail="In current topology" icon={<Cpu/>}/>
         <Metric label="ONLINE" value={counts.online} detail="Healthy endpoints" icon={<CheckCircle2/>} tone="green"/>
