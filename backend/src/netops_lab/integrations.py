@@ -10,6 +10,7 @@ INTEGRATIONS = [
         "status": "not_connected",
         "docs_url": "https://containerlab.dev/",
         "capabilities": ["Topology as code", "Container-based nodes", "Lab lifecycle"],
+        "capabilities_ar": ["الطوبولوجيا البرمجية", "عُقد بالحاويات", "إدارة المختبر"],
     },
     {
         "id": "gns3",
@@ -20,6 +21,7 @@ INTEGRATIONS = [
         "status": "not_connected",
         "docs_url": "https://docs.gns3.com/",
         "capabilities": ["Visual topology", "Network emulation", "Packet-level labs"],
+        "capabilities_ar": ["طوبولوجيا مرئية", "محاكاة الشبكات", "مختبرات تحليل الحزم"],
     },
     {
         "id": "eve-ng",
@@ -30,5 +32,6 @@ INTEGRATIONS = [
         "status": "not_connected",
         "docs_url": "https://www.eve-ng.net/",
         "capabilities": ["Multi-vendor labs", "Virtual appliances", "Advanced scenarios"],
+        "capabilities_ar": ["مختبرات متعددة الشركات", "أجهزة افتراضية", "سيناريوهات متقدمة"],
     },
 ]
