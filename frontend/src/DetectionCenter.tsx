@@ -29,7 +29,7 @@ export default function DetectionCenter({ lang }: Props) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   const [filter, setFilter] = useState("all");
 
   const labels = ar ? {
@@ -66,7 +66,7 @@ export default function DetectionCenter({ lang }: Props) {
       setMetrics(summary);
       setError("");
     } catch (err) {
-      setError(ar ? labels.error : err instanceof Error ? err.message : labels.error);
+      setError(true);
     }
   }, [labels.error]);
 
@@ -75,7 +75,7 @@ export default function DetectionCenter({ lang }: Props) {
   async function run(action: () => Promise<unknown>) {
     setBusy(true); setError("");
     try { await action(); await refresh(); }
-    catch (err) { setError(ar ? labels.error : err instanceof Error ? err.message : labels.error); }
+    catch { setError(true); }
     finally { setBusy(false); }
   }
 
@@ -101,7 +101,7 @@ export default function DetectionCenter({ lang }: Props) {
         <button className="secondary" disabled={busy} onClick={() => void refresh()} aria-label={labels.refresh}><RefreshCw size={15}/></button>
       </div>
     </div>
-    {error && <div className="traffic-error">{error}</div>}
+    {error && <div className="traffic-error">{labels.error}</div>}
     <div className="detection-metrics">
       <div><small>{labels.total}</small><strong>{metrics?.total_alerts ?? 0}</strong></div>
       <div><small>{labels.new}</small><strong>{metrics?.status_counts.new ?? 0}</strong></div>
