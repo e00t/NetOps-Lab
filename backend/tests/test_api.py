@@ -267,7 +267,9 @@ def test_synthetic_traffic_is_bounded_internal_and_does_not_change_topology():
 
     after = client.get("/api/v1/topology").json()
     assert after == before
-    assert any(event["category"] == "traffic" for event in client.get("/api/v1/events").json())
+    traffic_events = [event for event in client.get("/api/v1/events").json() if event["category"] == "traffic"]
+    assert traffic_events
+    assert all(event["message_ar"] for event in traffic_events)
 
 
 def test_stopping_traffic_engine_prevents_additional_flow_generation():
