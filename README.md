@@ -102,7 +102,7 @@ npm install
 npm run dev
 ```
 
-The Vite development server proxies API requests to `http://localhost:8000`.
+The Vite development server proxies API requests to `http://localhost:8000`. The isolated Linux terminal requires the Docker Compose runner service; when running only the backend and frontend manually, the terminal intentionally reports that the runner is unavailable.
 
 ## Simulated fault types
 
