@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import SkillTree from "./SkillTree";
 import MissionCenter from "./MissionCenter";
 import LinuxLab from "./LinuxLab";
+import TrafficCenter from "./TrafficCenter";
 import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap, Cable, ExternalLink, Languages } from "lucide-react";
 
 type Device = { id:string; name:string; type:string; role:string; role_ar?:string; site:string; site_ar?:string; name_ar?:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;name_ar?:string;status:string}[] };
@@ -91,6 +92,7 @@ export default function App(){
       <SkillTree lang={lang} />
       <MissionCenter lang={lang} />
       <LinuxLab lang={lang} />
+      <TrafficCenter lang={lang} />
       <section className="integrations-section">
         <div className="section-heading"><div><span className="eyebrow">{t.integrationsEyebrow}</span><h2>{t.integrations}</h2><p>{t.integrationsText}</p></div><span className="integration-count">{t.connectors}</span></div>
         <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
