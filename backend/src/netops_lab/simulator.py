@@ -150,6 +150,12 @@ class LabSimulator:
                                        message=message, message_ar=message_ar, device_id=device_id))
         self.events = self.events[:200]
 
+    def record_addon_event(self, category: str, message: str, device_id: str | None = None) -> None:
+        """Append a bounded informational event from an optional in-process add-on."""
+        if category not in {"traffic", "security", "training"}:
+            raise ValueError("Unsupported add-on event category.")
+        self._event(EventSeverity.INFO, category, message, device_id)
+
     def list_events(self) -> list[LabEvent]:
         return self.events
 
