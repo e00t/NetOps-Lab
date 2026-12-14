@@ -282,3 +282,6 @@ html{scroll-behavior:smooth}
 .language-gate{display:flex;flex-direction:column;gap:9px;margin:0 0 22px;padding:22px;border:1px dashed #3c6874;border-radius:11px;background:linear-gradient(120deg,#102536,#102a2b);color:#dcecf2;text-align:center}
 .language-gate b{font-size:13px;line-height:1.8}.language-gate span{font-size:10px;line-height:1.9;color:#9bb7c4}
 @media(max-width:700px){.language-choice{align-items:stretch;flex-direction:column;gap:13px;padding:15px}.language-choice .language-picker{width:100%;display:grid;grid-template-columns:1fr 1fr}.language-choice .language-picker>svg{display:none}.language-choice .language-picker button{min-width:0;width:100%;min-height:44px;font-size:12px}.language-choice-copy h2{font-size:14px}.language-gate{padding:16px}}
+
+/* Center the first-visit language screen while the workspace navigation is hidden. */
+.shell.language-unselected .main{margin:0 auto}
