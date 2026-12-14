@@ -7,6 +7,7 @@ type Link = { id:string; source:string; target:string; status:string; latency_ms
 type Event = { id:string; timestamp:string; severity:string; category:string; message:string };
 type Incident = { id:string; title:string; severity:string; status:string; device_id:string|null };
 type Fault = { id:string; target_id:string; fault_type:string; interface_id?:string; value?:number };
+type Topology = { devices:Device[]; links:Link[]; faults:Fault[] };
 const API="/api/v1";
 
 async function request<T>(path:string, init?:RequestInit):Promise<T>{
