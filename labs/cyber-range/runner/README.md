@@ -4,7 +4,7 @@ This folder contains the first real command-execution component for NetOps Lab.
 
 ## Scope
 
-- A dedicated disposable Linux container runs actual, pre-approved Linux utilities.
+- A dedicated disposable Linux container runs actual, pre-approved Linux utilities. Its SSH host key is generated at container startup inside the temporary filesystem and is not baked into the image.
 - Commands are exact allowlist entries. The API does not accept shell expressions, pipes, redirects, arbitrary paths, or arbitrary arguments.
 - Process execution uses an argument array with `shell=False`, a four-second timeout, a fixed working directory, a fixed environment, and bounded output.
 - The initial exercise provides synthetic SSH authentication logs and an SSH daemon configuration file.
