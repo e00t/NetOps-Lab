@@ -70,7 +70,7 @@ export default function App(){
   }
   return <div className="shell" dir={rtl?"rtl":"ltr"} lang={lang}>
     <aside className="sidebar">
-      <div className="brand"><div className="brand-icon"><Activity size={21}/></div><div><b>NETOPS LAB</b><small>NETWORK OPERATIONS</small></div></div>
+      <div className="brand"><div className="brand-icon"><Activity size={21}/></div><div><b>NETOPS LAB</b><small>{rtl?"تشغيل الشبكات":"NETWORK OPERATIONS"}</small></div></div>
       <div className="nav-label">{t.workspace}</div><a className="nav active" href="#overview"><Activity size={17}/>{t.overview}</a><a className="nav" href="#topology"><Network size={17}/>{t.topology}</a><a className="nav" href="#incidents"><AlertTriangle size={17}/>{t.incidents} <b className="nav-count">{activeIncidents.length}</b></a><a className="nav" href="#fault-simulator"><Zap size={17}/>{t.faultSim}</a>
       <div className="sidebar-foot"><span className="safe"><i/>{t.simMode}</span><p>{t.simNote}</p><small>NETOPS LAB · v0.1.0</small></div>
     </aside>
