@@ -26,23 +26,23 @@ class LabSimulator:
 
     def reset(self) -> None:
         self.devices = {
-            "rtr-core": Device(id="rtr-core", name="Core Router", type=DeviceType.ROUTER,
-                role="WAN edge and core routing", site="HQ", cpu_percent=28, memory_percent=42,
+            "rtr-core": Device(id="rtr-core", name="Core Router", name_ar="الموجّه الأساسي", type=DeviceType.ROUTER,
+                role="WAN edge and core routing", role_ar="بوابة الشبكة الخارجية والتوجيه الأساسي", site="HQ", site_ar="المقر الرئيسي", cpu_percent=28, memory_percent=42,
                 interfaces=[Interface(id="eth0", name="WAN"), Interface(id="eth1", name="LAN"),
                             Interface(id="eth2", name="DMZ")]),
-            "sw-dist": Device(id="sw-dist", name="Distribution Switch", type=DeviceType.SWITCH,
-                role="Campus distribution", site="HQ", cpu_percent=19, memory_percent=36,
+            "sw-dist": Device(id="sw-dist", name="Distribution Switch", name_ar="مبدّل التوزيع", type=DeviceType.SWITCH,
+                role="Campus distribution", role_ar="توزيع الشبكة الداخلية", site="HQ", site_ar="المقر الرئيسي", cpu_percent=19, memory_percent=36,
                 interfaces=[Interface(id="gi1", name="Uplink to core"),
                             Interface(id="gi2", name="Access uplink"),
                             Interface(id="gi3", name="Server uplink")]),
-            "fw-edge": Device(id="fw-edge", name="Edge Firewall", type=DeviceType.FIREWALL,
-                role="Perimeter security gateway", site="HQ", cpu_percent=51, memory_percent=63,
+            "fw-edge": Device(id="fw-edge", name="Edge Firewall", name_ar="جدار الحماية الطرفي", type=DeviceType.FIREWALL,
+                role="Perimeter security gateway", role_ar="بوابة أمن محيط الشبكة", site="HQ", site_ar="المقر الرئيسي", cpu_percent=51, memory_percent=63,
                 interfaces=[Interface(id="wan0", name="Outside"), Interface(id="lan0", name="Inside")]),
-            "srv-app": Device(id="srv-app", name="Application Server", type=DeviceType.SERVER,
-                role="Internal application service", site="HQ / Server room", cpu_percent=34,
+            "srv-app": Device(id="srv-app", name="Application Server", name_ar="خادم التطبيقات", type=DeviceType.SERVER,
+                role="Internal application service", role_ar="خدمة التطبيقات الداخلية", site="HQ / Server room", site_ar="المقر الرئيسي / غرفة الخوادم", cpu_percent=34,
                 memory_percent=58, interfaces=[Interface(id="nic0", name="Production NIC")]),
-            "srv-dns": Device(id="srv-dns", name="DNS Server", type=DeviceType.SERVER,
-                role="Internal name resolution", site="HQ / Server room", cpu_percent=17,
+            "srv-dns": Device(id="srv-dns", name="DNS Server", name_ar="خادم DNS", type=DeviceType.SERVER,
+                role="Internal name resolution", role_ar="خدمة تحليل أسماء النطاقات الداخلية", site="HQ / Server room", site_ar="المقر الرئيسي / غرفة الخوادم", cpu_percent=17,
                 memory_percent=31, interfaces=[Interface(id="nic0", name="Production NIC")]),
         }
         self.links = {
