@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from netops_lab.containerlab import ContainerlabClient
+from netops_lab import main as main_module
 from netops_lab.main import app, lab
 
 client = TestClient(app)
@@ -170,3 +171,14 @@ def test_arabic_labels_are_available_for_devices_and_integrations():
     assert integrations.status_code == 200
     assert all(item.get("summary_ar") for item in integrations.json())
     assert all(item.get("capabilities_ar") for item in integrations.json())
+
+
+def test_isolated_lab_is_explicitly_unavailable_without_runner(monkeypatch):
+    monkeypatch.setattr(main_module, "LAB_RUNNER_URL", "")
+    assert client.get("/api/v1/lab/commands").status_code == 503
+    assert client.post("/api/v1/lab/command", json={"command": "whoami"}).status_code == 503
+
+
+def test_lab_command_request_rejects_unknown_fields():
+    response = client.post("/api/v1/lab/command", json={"command": "whoami", "shell": True})
+    assert response.status_code == 422
