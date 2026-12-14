@@ -64,7 +64,7 @@ export default function DetectionCenter({ lang }: Props) {
       ]);
       setAlerts(alertData.alerts);
       setMetrics(summary);
-      setError("");
+      setError(false);
     } catch {
       setError(true);
     }
@@ -73,7 +73,7 @@ export default function DetectionCenter({ lang }: Props) {
   useEffect(() => { void refresh(); }, [refresh]);
 
   async function run(action: () => Promise<unknown>) {
-    setBusy(true); setError("");
+    setBusy(true); setError(false);
     try { await action(); await refresh(); }
     catch { setError(true); }
     finally { setBusy(false); }
