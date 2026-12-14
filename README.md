@@ -12,6 +12,32 @@ The goal is simple: make technical learning approachable, practical, and measura
 
 See the full [bilingual project overview](docs/PROJECT_OVERVIEW.md) for the learning philosophy, language-accessibility goals, and current implementation boundaries.
 
+
+## Project visuals
+
+The repository includes a small, self-contained SVG visual system for documentation and project sharing. These diagrams describe the **current implementation boundaries** rather than planned integrations.
+
+![NetOps Lab — Learn by investigating](assets/hero.svg)
+
+| Visual | Purpose |
+|---|---|
+| [Dark hero](assets/hero.svg) · [Light hero](assets/hero-light.svg) · [Logo](assets/logo.svg) | Project identity and presentation |
+| [Current architecture](assets/architecture.svg) | Implemented application components and data boundaries |
+| [Learning paths](assets/paths.svg) | Network Operations, Red Team concepts, Blue Team/SOC, and Recovery |
+| [Investigation sequence](assets/sequence.svg) | Synthetic flow generation through analyst review |
+| [Implementation roadmap](assets/roadmap.svg) | Implemented, partial, and planned work |
+| [Social preview artwork](assets/social-preview.svg) | Source artwork for a repository social preview |
+
+A set of reusable SVG symbols is available in [assets/icons](assets/icons/): router, switch, firewall, server, alert, terminal, traffic, shield, network, recovery, and learning.
+
+### Diagram accuracy
+
+- The architecture shows the React dashboard, FastAPI API, in-memory virtual simulator, synthetic traffic and detection modules, and disposable Linux runner.
+- The synthetic investigation sequence does not represent live packet capture, external SIEM ingestion, automated blocking, or automated containment.
+- The roadmap separates implemented features from partial/documented work and future plans. A roadmap item is not a claim that the feature is already available.
+
+The social preview file is SVG source artwork. GitHub repository social-preview settings may require exporting it to PNG or JPG before upload.
+
 ## Explore the learning paths
 
 ![Cyber range, red team and blue team training illustration](frontend/public/cyber-range.svg)
