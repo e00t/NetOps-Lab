@@ -88,8 +88,9 @@ export default function App(){
         <Metric label="DEGRADED" value={counts.degraded} detail="Partial service impact" icon={<Activity/>} tone="amber"/>
         <Metric label="OFFLINE" value={counts.offline} detail="Unavailable devices" icon={<AlertTriangle/>} tone="red"/>
       </section>
-      <SkillTree />
-      <MissionCenter />
+      <SkillTree lang={lang} />
+      <MissionCenter lang={lang} />
+      <LinuxLab lang={lang} />
       <section className="integrations-section">
         <div className="section-heading"><div><span className="eyebrow">{t.integrationsEyebrow}</span><h2>{t.integrations}</h2><p>{t.integrationsText}</p></div><span className="integration-count">{t.connectors}</span></div>
         <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
