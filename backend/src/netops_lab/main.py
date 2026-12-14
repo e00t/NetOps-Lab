@@ -168,3 +168,16 @@ def isolated_lab_commands():
 def execute_isolated_lab_command(request: LabCommandRequest):
     """Execute one exact allowlisted command inside the disposable Linux container."""
     return _lab_runner_request("/command", request.model_dump())
+
+
+@app.post("/api/v1/lab/verify")
+def verify_linux_hardening():
+    """Verify the live disposable SSH configuration before awarding challenge XP."""
+    state = _lab_runner_request("/state")
+    passed = bool(state.get("config_valid") and state.get("hardened"))
+    xp_awarded = missions.award_linux_hardening() if passed else 0
+    return {
+        "passed": passed,
+        "state": state,
+        "xp_awarded": xp_awarded,
+    }
