@@ -65,7 +65,7 @@ export default function DetectionCenter({ lang }: Props) {
       setAlerts(alertData.alerts);
       setMetrics(summary);
       setError("");
-    } catch (err) {
+    } catch {
       setError(true);
     }
   }, [labels.error]);
