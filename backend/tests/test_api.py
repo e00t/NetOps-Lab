@@ -30,3 +30,12 @@ def test_fault_validation():
 
 def test_missing_device_is_404():
     assert client.get("/api/v1/devices/unknown").status_code == 404
+
+
+def test_integrations_catalog_is_informational_and_disconnected():
+    response = client.get("/api/v1/integrations")
+    assert response.status_code == 200
+    integrations = response.json()
+    assert {item["id"] for item in integrations} == {"containerlab", "gns3", "eve-ng"}
+    assert all(item["status"] == "not_connected" for item in integrations)
+    assert all(item["docs_url"].startswith("https://") for item in integrations)
