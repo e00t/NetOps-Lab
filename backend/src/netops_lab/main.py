@@ -4,11 +4,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from fastapi import FastAPI, HTTPException
-
-from .addons.realism.traffic import TrafficConfig, TrafficEngine
-from .addons.registry import AddonRegistry
 from fastapi.middleware.cors import CORSMiddleware
 
+from .addons.registry import AddonRegistry
+from .addons.realism.traffic import TrafficConfig, TrafficEngine
 from .containerlab import ContainerlabClient
 from .integrations import INTEGRATIONS
 from .missions import MissionEngine, MissionSubmission
@@ -82,6 +81,25 @@ def generate_traffic_flows():
 @app.get("/api/v1/traffic/flows")
 def list_traffic_flows():
     return {"simulation_only": True, "flows": traffic_engine.list_flows()}
+
+
+@app.get("/api/v1/traffic/metrics")
+def traffic_metrics():
+    flows = traffic_engine.list_flows()
+    protocol_counts: dict[str, int] = {}
+    for flow in flows:
+        protocol_counts[flow["protocol"]] = protocol_counts.get(flow["protocol"], 0) + 1
+    return {
+        "simulation_only": True,
+        "flow_count": len(flows),
+        "protocol_counts": protocol_counts,
+        "average_latency_ms": round(
+            sum(flow["latency_ms"] for flow in flows) / len(flows), 3
+        ) if flows else 0.0,
+        "average_packet_loss_percent": round(
+            sum(flow["packet_loss_percent"] for flow in flows) / len(flows), 3
+        ) if flows else 0.0,
+    }
 
 @app.get("/api/v1/topology")
 def topology():
