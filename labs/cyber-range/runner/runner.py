@@ -11,7 +11,7 @@ app = FastAPI(title="NetOps Lab Isolated Linux Runner", version="0.1.0")
 LAB_DIR = Path("/tmp/netops-lab")
 AUTH_LOG = LAB_DIR / "auth.log"
 SSH_CONFIG = LAB_DIR / "sshd_config"
-HOST_KEY = Path("/opt/lab/ssh_host_ed25519_key")
+HOST_KEY = LAB_DIR / "ssh_host_ed25519_key"
 _lock = RLock()
 
 BASELINE_AUTH_LOG = """Dec 14 08:14:02 lab-host sshd[2101]: Failed password for invalid user deploy from 198.51.100.24 port 51102 ssh2
@@ -79,8 +79,26 @@ class CommandRequest(BaseModel):
     command: str = Field(min_length=1, max_length=160)
 
 
+def _ensure_host_key() -> None:
+    if HOST_KEY.exists():
+        return
+    result = subprocess.run(
+        ["/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(HOST_KEY)],
+        capture_output=True,
+        text=True,
+        timeout=4,
+        check=False,
+        shell=False,
+        close_fds=True,
+        env={"PATH": "/usr/bin:/usr/sbin:/bin:/sbin", "LANG": "C"},
+    )
+    if result.returncode != 0:
+        raise RuntimeError("Unable to create the disposable lab SSH host key.")
+
+
 def _write_baseline() -> None:
     LAB_DIR.mkdir(parents=True, exist_ok=True)
+    _ensure_host_key()
     AUTH_LOG.write_text(BASELINE_AUTH_LOG, encoding="utf-8")
     SSH_CONFIG.write_text(BASELINE_SSH_CONFIG, encoding="utf-8")
 
