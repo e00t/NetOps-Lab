@@ -57,7 +57,8 @@ class LabSimulator:
         }
         self.faults: dict[str, Fault] = {}
         self.events = [LabEvent(id=self._id(), severity=EventSeverity.INFO, category="system",
-                                message="Lab initialized with baseline topology.")]
+                                message="Lab initialized with baseline topology.",
+                                message_ar="تم تهيئة المختبر بالطوبولوجيا الأساسية.")]
         self.incidents: dict[str, Incident] = {}
 
     def snapshot(self) -> dict:
@@ -86,10 +87,19 @@ class LabSimulator:
         self.faults[fault.id] = fault
         self._apply_fault(fault)
         severity = EventSeverity.CRITICAL if request.fault_type == "device_down" else EventSeverity.WARNING
+        fault_labels_ar = {
+            "device_down": "توقف الجهاز",
+            "interface_down": "تعطل الواجهة",
+            "packet_loss": "فقد الحزم",
+            "high_latency": "ارتفاع زمن الاستجابة",
+        }
+        fault_label_ar = fault_labels_ar[request.fault_type]
         self._event(severity, "fault", f"Simulated {request.fault_type} on {request.target_id}.",
-                    request.target_id)
+                    request.target_id, f"تمت محاكاة {fault_label_ar} على الجهاز {request.target_id}.")
         incident = Incident(id=self._id(), title=request.fault_type.replace("_", " ").title(),
             description=f"Simulated fault affecting {request.target_id}.",
+            title_ar=fault_label_ar,
+            description_ar=f"عطل محاكى يؤثر على الجهاز {request.target_id}.",
             severity=severity, device_id=request.target_id)
         self.incidents[incident.id] = incident
         self._event(EventSeverity.WARNING, "incident", f"Incident opened: {incident.title}.",
@@ -133,9 +143,11 @@ class LabSimulator:
         return fault
 
     def _event(self, severity: EventSeverity, category: str, message: str,
-               device_id: str | None = None) -> None:
+               device_id: str | None = None, message_ar: str | None = None) -> None:
+        if message_ar is None and category == "incident":
+            message_ar = "تم فتح حادثة جديدة مرتبطة بالعطل المحاكى."
         self.events.insert(0, LabEvent(id=self._id(), severity=severity, category=category,
-                                       message=message, device_id=device_id))
+                                       message=message, message_ar=message_ar, device_id=device_id))
         self.events = self.events[:200]
 
     def list_events(self) -> list[LabEvent]:
