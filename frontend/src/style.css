@@ -30,3 +30,9 @@
 .integration-note b{color:#8be0ba}
 @media(max-width:1100px){.integration-grid{grid-template-columns:1fr}.integration-copy p{min-height:0}.integration-card{padding:12px}}
 @media(max-width:700px){.integrations-section{padding:14px}.section-heading{align-items:flex-start}.section-heading p{max-width:250px}.integration-count{font-size:7px;padding:6px}.integration-card{gap:10px}.integration-mark{width:34px;height:34px}}
+
+.connector-button{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 9px;border:1px solid #28645d;border-radius:5px;background:#12332f;color:#8be0ca;font-size:9px;cursor:pointer}
+.connector-button:hover{background:#17433d}.connector-button:disabled{opacity:.5;cursor:not-allowed}
+.connector-result{display:flex;flex-direction:column;gap:5px;margin-top:9px;padding:9px;border:1px solid #344258;border-radius:6px;background:#0b1725;font-size:8px;line-height:1.5;color:#91a5bb}
+.connector-result b{font-size:9px;color:#e1bd7b}.connector-result.connected{border-color:#28594c}.connector-result.connected b{color:#74d6a8}
+.connector-result span{overflow-wrap:anywhere}.connector-result ul{list-style:none;margin:3px 0 0;padding:0}.connector-result li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #203047;color:#c9d6e5}.connector-result li small{color:#79cbb0}
