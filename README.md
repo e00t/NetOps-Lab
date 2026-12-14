@@ -29,15 +29,15 @@ See the full [bilingual project overview](docs/PROJECT_OVERVIEW.md) for the lear
 
 A visual overview of the simulated infrastructure: [network topology illustration](docs/assets/network-topology.svg).
 
-> **Safety boundary:** NetOps Lab currently simulates devices and links in application memory. It does not scan, connect to, or modify real networks.
+> **Safety boundary:** The network topology remains simulated. The Linux practice terminal runs a fixed allowlist of real commands inside a separate disposable container. It does not scan, connect to, or modify real networks or the host system.
 
 ## Security and privacy
 
 - No API keys, access tokens, passwords, private IP addresses, or personal data are required or included.
-- The simulator uses synthetic device IDs and metrics; no real network endpoints are configured.
+- The simulator uses synthetic device IDs and metrics; the Linux runner uses reserved documentation IP addresses in synthetic logs and does not configure real network endpoints.
 - Docker ports are bound to `127.0.0.1` by default so the demo is local to the host.
 - Do not add secrets to source files or commit them. Use environment variables for any future integrations.
-- This project currently has no real-device integrations.
+- No real-device control or external network execution is implemented.
 
 ## Lab integrations
 
@@ -59,7 +59,7 @@ Containerlab supports an optional read-only lab inventory connection through its
 
 ## Skill progression
 
-The dashboard includes a bilingual (English/Arabic) skill tree covering Network Operations, Red Team, Blue Team/SOC, and Recovery & Resilience. It provides prerequisite-based unlocks, XP, and a local study-progress tracker. Study progress is stored in the browser and is self-reported; it is **not** a verified competency score or certification. The Mission Center now includes a machine-graded SOC triage assessment with synthetic SSH authentication evidence, scored answers, feedback, and one-time XP award per mission in the running server process. This is an evidence-analysis assessment, not a live Linux host or SIEM integration.
+The dashboard, device metadata, skill tree, Mission Center, and Linux practice terminal support Arabic and English. The skill tree provides prerequisite-based unlocks, XP, and a local self-reported study tracker; it is **not** a verified competency score or certification. The Mission Center includes a machine-graded SOC triage assessment using synthetic evidence. The Linux terminal runs a fixed set of real commands inside a disposable Linux container and supports a controlled SSH configuration hardening exercise.
 
 ## Cyber range direction
 
@@ -69,7 +69,7 @@ The project is being prepared for a future isolated cyber range covering Red Tea
 - [Cyber range security model and release gates](docs/CYBER_RANGE_SECURITY.md)
 - [Cyber range lab workspace status](labs/cyber-range/README.md)
 
-The first planned hands-on exercise is a disposable Linux service investigation and hardening lab. Execution will not be enabled until network isolation, resource limits, target allowlisting, evidence isolation, teardown, and reset are implemented and tested.
+The first Linux command-execution slice is available locally. Broader exercises will not be enabled until per-attempt isolation, learner identity, evidence isolation, lifecycle cleanup, and additional isolation tests are implemented.
 
 ## Quick start (Docker)
 
@@ -116,7 +116,7 @@ Faults only change simulator state in memory. They do not generate packets or tr
 ## API
 
 - `GET /health`
-- `GET /api/v1/missions`
+- `GET /api/v1/lab/commands`\n- `POST /api/v1/lab/command`\n- `GET /api/v1/missions`
 - `GET /api/v1/missions/{mission_id}`
 - `POST /api/v1/missions/{mission_id}/attempts`
 - `GET /api/v1/attempts/{attempt_id}`
