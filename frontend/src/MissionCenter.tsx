@@ -74,7 +74,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
         body: JSON.stringify(answers),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || t.error);
+      if (!response.ok) throw new Error(t.error);
       setResult(data as AttemptResult);
     } catch (e) {
       setError(e instanceof Error ? e.message : t.error);
