@@ -45,7 +45,7 @@ export default function TrafficCenter({ lang }: Props) {
       setFlows(records.flows);
       setMetrics(summary);
       setError(false);
-    } catch (err) {
+    } catch {
       setError(true);
     }
   }, [ar]);
