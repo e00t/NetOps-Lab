@@ -36,11 +36,11 @@ MISSION = {
         "اختر إجراء احتواء يحافظ على الأدلة.",
     ],
     "evidence": [
-        {"timestamp": "2026-12-14T08:14:02Z", "source": "auth.log", "asset": "srv-app-01", "message": "Failed password for invalid user deploy from 198.51.100.24 port 51102 ssh2"},
-        {"timestamp": "2026-12-14T08:14:08Z", "source": "auth.log", "asset": "srv-app-01", "message": "Failed password for invalid user deploy from 198.51.100.24 port 51108 ssh2"},
-        {"timestamp": "2026-12-14T08:14:15Z", "source": "auth.log", "asset": "srv-app-01", "message": "Failed password for invalid user admin from 198.51.100.24 port 51116 ssh2"},
-        {"timestamp": "2026-12-14T08:15:01Z", "source": "auth.log", "asset": "srv-app-01", "message": "Accepted publickey for ops from 203.0.113.12 port 60221 ssh2"},
-        {"timestamp": "2026-12-14T08:15:10Z", "source": "sshd", "asset": "srv-app-01", "message": "MaxAuthTries exceeded for invalid user deploy from 198.51.100.24"},
+        {"timestamp": "2026-12-14T08:14:02Z", "source": "auth.log", "asset": "srv-app-01", "message": "Failed password for invalid user deploy from 198.51.100.24 port 51102 ssh2", "message_ar": "فشل تسجيل الدخول للمستخدم غير المعروف deploy من العنوان 198.51.100.24 عبر SSH."},
+        {"timestamp": "2026-12-14T08:14:08Z", "source": "auth.log", "asset": "srv-app-01", "message": "Failed password for invalid user deploy from 198.51.100.24 port 51108 ssh2", "message_ar": "تكررت محاولة تسجيل الدخول الفاشلة للمستخدم غير المعروف deploy من المصدر نفسه."},
+        {"timestamp": "2026-12-14T08:14:15Z", "source": "auth.log", "asset": "srv-app-01", "message": "Failed password for invalid user admin from 198.51.100.24 port 51116 ssh2", "message_ar": "محاولة SSH فاشلة أخرى استهدفت المستخدم غير المعروف admin من المصدر نفسه."},
+        {"timestamp": "2026-12-14T08:15:01Z", "source": "auth.log", "asset": "srv-app-01", "message": "Accepted publickey for ops from 203.0.113.12 port 60221 ssh2", "message_ar": "نجح دخول المستخدم ops باستخدام مفتاح عام من مصدر إداري مختلف."},
+        {"timestamp": "2026-12-14T08:15:10Z", "source": "sshd", "asset": "srv-app-01", "message": "MaxAuthTries exceeded for invalid user deploy from 198.51.100.24", "message_ar": "تم تجاوز الحد الأقصى لمحاولات المصادقة للمستخدم غير المعروف deploy."},
     ],
     "questions": {
         "root_cause": {
@@ -162,6 +162,11 @@ class MissionEngine:
                     "affected_asset": "Correct: the evidence identifies srv-app-01." if checks["affected_asset"] else "Use the asset field attached to the authentication events.",
                     "containment": "Correct: preserve evidence and validate scope before applying a targeted block." if checks["containment"] else "Avoid destructive actions; preserve evidence and use proportionate containment.",
                 },
+                "feedback_ar": {
+                    "root_cause": "صحيح: تكرار محاولات SSH الفاشلة يشير إلى تخمين كلمات المرور." if checks["root_cause"] else "راجع تكرار أحداث فشل المصادقة عبر SSH.",
+                    "affected_asset": "صحيح: الأدلة تحدد الخادم srv-app-01." if checks["affected_asset"] else "اعتمد على حقل الأصل المرتبط بأحداث المصادقة.",
+                    "containment": "صحيح: احفظ الأدلة وحدد النطاق قبل تطبيق الحظر المستهدف." if checks["containment"] else "تجنب الإجراءات المدمرة؛ احفظ الأدلة واختر احتواءً متناسبًا.",
+                },
             })
             return self._public_attempt(attempt)
 
@@ -176,6 +181,7 @@ class MissionEngine:
             "score": attempt["score"],
             "xp_awarded": attempt["xp_awarded"],
             "feedback": attempt["feedback"],
+            "feedback_ar": attempt.get("feedback_ar"),
         }
 
     def get_attempt(self, attempt_id: str) -> dict | None:
