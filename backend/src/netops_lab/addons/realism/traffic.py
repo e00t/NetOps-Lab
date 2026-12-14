@@ -47,6 +47,13 @@ class TrafficEngine:
         self._rng = random.Random(self._config.seed)
         self._flows: list[TrafficFlow] = []
 
+    def reset(self) -> None:
+        with self._lock:
+            self._active = False
+            self._config = TrafficConfig()
+            self._rng = random.Random(self._config.seed)
+            self._flows = []
+
     def status(self) -> dict:
         with self._lock:
             return {
