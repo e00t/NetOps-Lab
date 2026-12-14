@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap } from "lucide-react";
+import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap, Cable, ExternalLink } from "lucide-react";
 
 type Device = { id:string; name:string; type:string; role:string; site:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;status:string}[] };
 type Link = { id:string; source:string; target:string; status:string; latency_ms:number; packet_loss_percent:number };
@@ -8,6 +8,7 @@ type Event = { id:string; timestamp:string; severity:string; category:string; me
 type Incident = { id:string; title:string; severity:string; status:string; device_id:string|null };
 type Fault = { id:string; target_id:string; fault_type:string; interface_id?:string; value?:number };
 type Topology = { devices:Device[]; links:Link[]; faults:Fault[] };
+type Integration = { id:string; name:string; summary:string; mode:string; status:string; docs_url:string; capabilities:string[] };
 const API="/api/v1";
 
 async function request<T>(path:string, init?:RequestInit):Promise<T>{
@@ -28,6 +29,7 @@ export default function App(){
   const [events,setEvents]=useState<Event[]>([]);
   const [incidents,setIncidents]=useState<Incident[]>([]);
   const [faults,setFaults]=useState<Fault[]>([]);
+  const [integrations,setIntegrations]=useState<Integration[]>([]);
   const [selected,setSelected]=useState("rtr-core");
   const [faultType,setFaultType]=useState("device_down");
   const [faultValue,setFaultValue]=useState("35");
@@ -36,11 +38,11 @@ export default function App(){
   const [error,setError]=useState("");
   const refresh=useCallback(async()=>{
     try{
-      const [topology,ev,inc]=await Promise.all([
+      const [topology,ev,inc,tools]=await Promise.all([
         request<{devices:Device[];links:Link[];faults:Fault[]}(`${API}/topology`),
-        request<Event[]>(`${API}/events`),request<Incident[]>(`${API}/incidents`)
+        request<Event[]>(`${API}/events`),request<Incident[]>(`${API}/incidents`),request<Integration[]>(`${API}/integrations`)
       ]);
-      setDevices(topology.devices);setLinks(topology.links);setFaults(topology.faults);setEvents(ev);setIncidents(inc);setError("");
+      setDevices(topology.devices);setLinks(topology.links);setFaults(topology.faults);setEvents(ev);setIncidents(inc);setIntegrations(tools);setError("");
     }catch(e){setError(e instanceof Error?e.message:"Cannot reach the API");}
   },[]);
   useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),5000);return()=>window.clearInterval(timer);},[refresh]);
@@ -70,6 +72,16 @@ export default function App(){
         <Metric label="ONLINE" value={counts.online} detail="Healthy endpoints" icon={<CheckCircle2/>} tone="green"/>
         <Metric label="DEGRADED" value={counts.degraded} detail="Partial service impact" icon={<Activity/>} tone="amber"/>
         <Metric label="OFFLINE" value={counts.offline} detail="Unavailable devices" icon={<AlertTriangle/>} tone="red"/>
+      </section>
+      <section className="integrations-section">
+        <div className="section-heading"><div><span className="eyebrow">EXTEND YOUR WORKSPACE</span><h2>Lab integrations</h2><p>Connect professional network emulators when you are ready. Integrations stay disconnected until you configure them.</p></div><span className="integration-count">03 CONNECTORS</span></div>
+        <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
+          <div className={`integration-mark ${item.id}`}><Cable size={22}/></div>
+          <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">NOT CONNECTED</span></div><p>{item.summary}</p>
+          <div className="capabilities">{item.capabilities.map(cap=><span key={cap}>{cap}</span>)}</div>
+          <a href={item.docs_url} target="_blank" rel="noreferrer">Official documentation <ExternalLink size={12}/></a></div>
+        </article>)}</div>
+        <div className="integration-note"><Shield size={16}/><span><b>Safe by default.</b> These are documented connector options only. NetOps Lab does not contact lab hosts, launch containers, or store credentials until a separately configured integration is implemented.</span></div>
       </section>
       <div className="primary-grid">
         <section className="panel"><PanelHead title="Infrastructure topology" subtitle="Logical connections · HQ site" tag="5 NODES / 4 LINKS"/>
