@@ -159,3 +159,7 @@ html{scroll-behavior:smooth}
 .linux-lab-foot>button{display:flex;align-items:center;gap:6px;flex:none;padding:7px 9px;border:1px solid #574b35;border-radius:5px;background:#2a261e;color:#dfc28d;font-size:8px;cursor:pointer}.linux-lab-foot>button:disabled{opacity:.4;cursor:not-allowed}
 .shell[dir="rtl"] .linux-command-form{direction:ltr}.shell[dir="rtl"] .linux-terminal-top{direction:ltr}
 @media(max-width:700px){.linux-lab{padding:13px}.linux-lab-heading{flex-direction:column}.linux-command-form{flex-wrap:wrap}.linux-command-form input{flex-basis:100%;order:2}.linux-command-form button{margin-inline-start:auto}.linux-lab-foot{flex-direction:column}.linux-lab-status{font-size:7px}}
+
+/* RTL sidebar offsets at tablet and mobile widths */
+@media(max-width:1100px) and (min-width:701px){.shell[dir="rtl"] .main{margin-left:0;margin-right:195px}}
+@media(max-width:700px){.shell[dir="rtl"] .main{margin:0}.shell[dir="rtl"] .sidebar{right:auto;left:auto}}
