@@ -6,6 +6,7 @@ from urllib.request import Request, urlopen
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from .addons.detection import DetectionEngine
 from .addons.realism.traffic import TrafficConfig, TrafficEngine
 from .addons.registry import AddonRegistry
 from .containerlab import ContainerlabClient
@@ -25,6 +26,7 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=Fals
 lab = LabSimulator()
 missions = MissionEngine()
 traffic_engine = TrafficEngine()
+detection_engine = DetectionEngine()
 LAB_RUNNER_URL = os.getenv("NETOPS_LAB_RUNNER_URL", "").rstrip("/")
 
 
@@ -100,6 +102,43 @@ def traffic_metrics():
             sum(flow["packet_loss_percent"] for flow in flows) / len(flows), 3
         ) if flows else 0.0,
     }
+
+
+@app.get("/api/v1/detection/rules")
+def detection_rules():
+    return {"simulation_only": True, "rules": detection_engine.rules()}
+
+
+@app.post("/api/v1/detection/analyze")
+def analyze_traffic():
+    """Analyze stored synthetic flows; no network access or response actions."""
+    result = detection_engine.analyze(traffic_engine.list_flows())
+    return result
+
+
+@app.get("/api/v1/detection/alerts")
+def detection_alerts(status: str | None = None):
+    if status and status not in {"new", "acknowledged", "investigating", "resolved"}:
+        raise HTTPException(status_code=422, detail="Unsupported alert status.")
+    return {"simulation_only": True, "alerts": detection_engine.list_alerts(status)}
+
+
+@app.post("/api/v1/detection/alerts/{alert_id}/status")
+def update_detection_alert(alert_id: str, payload: dict):
+    status = payload.get("status")
+    try:
+        alert = detection_engine.update_status(alert_id, status)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if alert is None:
+        raise HTTPException(status_code=404, detail="Alert not found.")
+    return alert
+
+
+@app.get("/api/v1/detection/metrics")
+def detection_metrics():
+    return detection_engine.metrics()
+
 
 @app.get("/api/v1/topology")
 def topology():
