@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap } from "lucide-react";
 
 type Device = { id:string; name:string; type:string; role:string; site:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;status:string}[] };
@@ -109,7 +110,7 @@ export default function App(){
   </div>;
 }
 function PanelHead({title,subtitle,tag}:{title:string;subtitle:string;tag?:string}){return <div className="panel-head"><div><h2>{title}</h2><p>{subtitle}</p></div>{tag&&<span className="tag">{tag}</span>}</div>}
-function Metric({label,value,detail,icon,tone=""}:{label:string;value:number;detail:string;icon:React.ReactNode;tone?:string}){return <div className="metric"><div className={`metric-symbol ${tone}`}>{icon}</div><div><small>{label}</small><strong>{value}</strong><span>{detail}</span></div></div>}
+function Metric({label,value,detail,icon,tone=""}:{label:string;value:number;detail:string;icon:ReactNode;tone?:string}){return <div className="metric"><div className={`metric-symbol ${tone}`}>{icon}</div><div><small>{label}</small><strong>{value}</strong><span>{detail}</span></div></div>}
 function Status({status}:{status:string}){return <span className={`status ${status}`}>{status}</span>}
 function DeviceNode({d,selected,onClick}:{d:Device;selected:boolean;onClick:()=>void}){return <button className={`device-node ${selected?"selected":""}`} onClick={onClick}><div className="node-icon"><Icon type={d.type}/></div><div><b>{d.name}</b><small>{d.id}</small></div><i className={`dot ${d.status}`}/></button>}
 function LinkLine({link}:{link:Link}){return <div className={`link-line ${link.status}`}><i/>{link.latency_ms.toFixed(1)} ms</div>}
