@@ -6,7 +6,7 @@ A safe, resettable network operations simulator for learning network monitoring,
 
 A visual overview of the simulated infrastructure: [network topology illustration](docs/assets/network-topology.svg).
 
-> **Safety boundary:** NetOps Lab simulates devices and links in application memory. It does not scan, connect to, or modify real networks.
+> **Safety boundary:** NetOps Lab currently simulates devices and links in application memory. It does not scan, connect to, or modify real networks.
 
 ## Security and privacy
 
@@ -24,7 +24,7 @@ NetOps Lab includes an informational integration catalog for three external lab 
 - **GNS3** — graphical network emulation and multi-vendor lab workflows.
 - **EVE-NG** — multi-vendor network emulation labs.
 
-Containerlab now supports an optional read-only lab inventory connection through its official API server. GNS3 and EVE-NG remain documentation-only. The Containerlab connector does not deploy labs or execute node commands. See [Integration guide](docs/INTEGRATIONS.md) for secure setup.
+Containerlab supports an optional read-only lab inventory connection through its official API server. GNS3 and EVE-NG remain documentation-only. The Containerlab connector does not deploy labs or execute node commands. See [Integration guide](docs/INTEGRATIONS.md) for secure setup.
 
 ## Features
 
@@ -33,6 +33,16 @@ Containerlab now supports an optional read-only lab inventory connection through
 - Controlled simulated faults and incident/event history.
 - Resettable baseline lab.
 - REST API and browser-based dashboard.
+
+## Cyber range direction
+
+The project is being prepared for a future isolated cyber range covering Red Team, Blue Team/SOC, incident response, and system recovery. The architecture and security boundaries are documented, but **live cyber-range execution is not implemented yet**. No real operating systems, attack tools, SIEM agents, or recovery workflows are launched by the current application.
+
+- [Cyber range architecture and delivery plan](docs/CYBER_RANGE_ARCHITECTURE.md)
+- [Cyber range security model and release gates](docs/CYBER_RANGE_SECURITY.md)
+- [Cyber range lab workspace status](labs/cyber-range/README.md)
+
+The first planned hands-on exercise is a disposable Linux service investigation and hardening lab. Execution will not be enabled until network isolation, resource limits, target allowlisting, evidence isolation, teardown, and reset are implemented and tested.
 
 ## Quick start (Docker)
 
