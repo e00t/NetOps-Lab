@@ -10,6 +10,8 @@ The goal is simple: make technical learning approachable, practical, and measura
 
 ![NetOps Lab cyber operations training workspace](frontend/public/netops-lab-hero.svg)
 
+The dashboard automatically selects matching English or Arabic illustrations when the learner changes the workspace language. The localized SVG artwork is maintained as editable source in `frontend/public/`.
+
 See the full [bilingual project overview](docs/PROJECT_OVERVIEW.md) for the learning philosophy, language-accessibility goals, and current implementation boundaries.
 
 
