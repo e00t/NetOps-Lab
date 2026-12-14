@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from netops_lab import main as main_module
 from netops_lab.containerlab import ContainerlabClient
 from netops_lab.main import app, lab
+from netops_lab.missions import MissionEngine
 
 client = TestClient(app)
 
@@ -182,3 +183,28 @@ def test_isolated_lab_is_explicitly_unavailable_without_runner(monkeypatch):
 def test_lab_command_request_rejects_unknown_fields():
     response = client.post("/api/v1/lab/command", json={"command": "whoami", "shell": True})
     assert response.status_code == 422
+
+
+def test_linux_hardening_verification_requires_valid_runner_state_and_awards_once(monkeypatch):
+    monkeypatch.setattr(main_module, "missions", MissionEngine())
+    states = iter([
+        {"config_valid": False, "hardened": False},
+        {"config_valid": True, "hardened": True},
+        {"config_valid": True, "hardened": True},
+    ])
+    monkeypatch.setattr(main_module, "_lab_runner_request", lambda path: next(states))
+
+    failed = client.post("/api/v1/lab/verify")
+    assert failed.status_code == 200
+    assert failed.json()["passed"] is False
+    assert failed.json()["xp_awarded"] == 0
+
+    passed = client.post("/api/v1/lab/verify")
+    assert passed.status_code == 200
+    assert passed.json()["passed"] is True
+    assert passed.json()["xp_awarded"] == 180
+
+    repeated = client.post("/api/v1/lab/verify")
+    assert repeated.status_code == 200
+    assert repeated.json()["passed"] is True
+    assert repeated.json()["xp_awarded"] == 0
