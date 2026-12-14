@@ -10,6 +10,7 @@ client = TestClient(app)
 
 def setup_function():
     lab.reset()
+    main_module.traffic_engine.reset()
 
 
 def test_health():
@@ -221,3 +222,80 @@ def test_simulated_events_and_incidents_include_arabic_descriptions():
     assert any(event.get("message_ar") for event in events)
     assert incidents[0].get("title_ar")
     assert incidents[0].get("description_ar")
+
+
+
+def test_addon_catalog_keeps_optional_modules_independent():
+    response = client.get("/api/v1/addons")
+    assert response.status_code == 200
+    addons = {item["id"]: item for item in response.json()}
+    assert addons["network-simulator"]["enabled"] is True
+    assert addons["traffic-engine"]["enabled"] is False
+    assert addons["detection-engine"]["enabled"] is False
+
+
+def test_synthetic_traffic_is_bounded_internal_and_does_not_change_topology():
+    before = client.get("/api/v1/topology").json()
+    started = client.post("/api/v1/traffic/generator/start", json={
+        "seed": 77,
+        "flows_per_read": 4,
+        "base_latency_ms": 12,
+        "jitter_ms": 3,
+        "base_packet_loss_percent": 0.5,
+        "congestion_factor": 0.2,
+    })
+    assert started.status_code == 200
+    assert started.json()["simulation_only"] is True
+    assert started.json()["enabled"] is True
+
+    generated = client.post("/api/v1/traffic/flows/generate")
+    assert generated.status_code == 200
+    body = generated.json()
+    assert body["generated"] == 4
+    assert body["simulation_only"] is True
+    for flow in body["flows"]:
+        assert flow["source_asset"] in {device["id"] for device in before["devices"]}
+        assert flow["destination_asset"] in {device["id"] for device in before["devices"]}
+        assert flow["source_asset"] != flow["destination_asset"]
+        assert flow["protocol"] in {"TCP", "UDP"}
+        assert flow["simulation_only"] is True
+        assert 0 <= flow["latency_ms"] <= 5000
+        assert 0 <= flow["packet_loss_percent"] <= 100
+
+    after = client.get("/api/v1/topology").json()
+    assert after == before
+    assert any(event["category"] == "traffic" for event in client.get("/api/v1/events").json())
+
+
+def test_stopping_traffic_engine_prevents_additional_flow_generation():
+    client.post("/api/v1/traffic/generator/start", json={"seed": 1, "flows_per_read": 2})
+    first = client.post("/api/v1/traffic/flows/generate").json()
+    assert first["generated"] == 2
+
+    stopped = client.post("/api/v1/traffic/generator/stop")
+    assert stopped.status_code == 200
+    assert stopped.json()["enabled"] is False
+    second = client.post("/api/v1/traffic/flows/generate").json()
+    assert second["generated"] == 0
+    assert len(client.get("/api/v1/traffic/flows").json()["flows"]) == 2
+
+
+def test_traffic_configuration_rejects_unknown_and_unsafe_values():
+    unknown = client.post("/api/v1/traffic/generator/start", json={
+        "seed": 1, "shell_command": "ping 8.8.8.8"
+    })
+    assert unknown.status_code == 422
+    excessive = client.post("/api/v1/traffic/generator/start", json={
+        "flows_per_read": 100000
+    })
+    assert excessive.status_code == 422
+
+
+def test_traffic_metrics_are_read_only_and_report_simulated_records():
+    client.post("/api/v1/traffic/generator/start", json={"seed": 5, "flows_per_read": 3})
+    client.post("/api/v1/traffic/flows/generate")
+    metrics = client.get("/api/v1/traffic/metrics")
+    assert metrics.status_code == 200
+    assert metrics.json()["simulation_only"] is True
+    assert metrics.json()["flow_count"] == 3
+    assert sum(metrics.json()["protocol_counts"].values()) == 3
