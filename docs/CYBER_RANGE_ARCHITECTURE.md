@@ -2,7 +2,7 @@
 
 ## Status
 
-This document defines the implementation target. It does not claim that live cyber-range execution is available today. The current NetOps Lab remains an in-memory network simulator. No real operating systems, endpoint agents, SIEM, attack tools, or recovery workflows are launched by the current application.
+This document defines the target architecture and distinguishes it from current capabilities. The current application includes an in-memory network simulator, a deterministic SOC assessment, and a dedicated local Linux runner that executes exact allowlisted commands in a constrained disposable container. The runner is not a full per-attempt cyber range, does not start or reload SSH services, and must not be exposed to multiple untrusted learners.
 
 ## Product direction
 
@@ -20,7 +20,7 @@ Training domains:
 
 - **Web client:** mission briefing, terminal/session view, topology, evidence, timeline, scoring, and instructor feedback.
 - **API:** identity, mission catalog, attempt lifecycle, authorization, audit events, and scoring.
-- **Lab orchestrator:** provisions and destroys per-attempt environments; owns lifecycle and quotas.
+- **Lab orchestrator:** provisions and destroys per-attempt environments; owns lifecycle and quotas. The current local runner is a single shared container and does not yet provide per-attempt provisioning.
 - **Execution adapters:** Docker for disposable service-level labs; KVM/Proxmox for full operating-system labs where required.
 - **Telemetry:** Wazuh, Suricata, Zeek, and host logs, introduced only with a documented data contract and resource budget.
 - **Evidence store:** per-attempt artifacts with retention limits and no secrets.
@@ -45,7 +45,7 @@ Deliver one complete, verifiable Blue Team exercise before adding offensive tool
 
 - Provision a disposable Linux target with a deliberately documented, non-production configuration.
 - Generate bounded, deterministic service and authentication events.
-- Give the learner shell access only inside the exercise container.
+- Give the learner a constrained command interface inside the exercise container. A full interactive shell is not part of the current runner.
 - Require review of actual local logs and service state.
 - Require a configuration change that improves the target's security without breaking the service.
 - Verify the resulting configuration and service health independently.
