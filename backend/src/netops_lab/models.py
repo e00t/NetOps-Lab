@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 def utc_now() -> datetime:
@@ -96,3 +96,8 @@ class Fault(BaseModel):
     value: float | None = None
     active: bool = True
     created_at: datetime = Field(default_factory=utc_now)
+
+
+class LabCommandRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    command: str = Field(min_length=1, max_length=160)
