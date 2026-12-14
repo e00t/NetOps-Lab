@@ -110,7 +110,7 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
     </div>
     <div className="linux-lab-intro"><ShieldCheck size={16}/><span>{t.intro}</span></div>
     <div className="linux-terminal">
-      <div className="linux-terminal-top"><div><i/><i/><i/></div><span><TerminalSquare size={13}/> netops-lab / learner shell</span><button onClick={() => void loadCommands()} disabled={busy} aria-label={t.refresh}><RefreshCw size={14}/></button></div>
+      <div className="linux-terminal-top"><div><i/><i/><i/></div><span><TerminalSquare size={13}/> {rtl?"نت أوبس لاب / طرفية المتدرب":"netops-lab / learner shell"}</span><button onClick={() => void loadCommands()} disabled={busy} aria-label={t.refresh}><RefreshCw size={14}/></button></div>
       <div className="linux-command-list"><b>{t.commandList}</b><div>{commands.map(item=><button key={item.command} className={command===item.command?"chosen":""} onClick={()=>setCommand(item.command)} disabled={!available||busy} title={rtl?item.description_ar:item.description}>{item.command}</button>)}</div></div>
       <form className="linux-command-form" onSubmit={event=>{event.preventDefault();void runCommand();}}>
         <span className="linux-prompt">learner@netops-lab:~$</span>
