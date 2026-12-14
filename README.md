@@ -116,7 +116,8 @@ Faults only change simulator state in memory. They do not generate packets or tr
 ## API
 
 - `GET /health`
-- `GET /api/v1/lab/commands`\n- `POST /api/v1/lab/command`\n- `GET /api/v1/missions`
+- `GET /api/v1/lab/commands`\n- `POST /api/v1/lab/command`
+- `POST /api/v1/lab/verify`\n- `GET /api/v1/missions`
 - `GET /api/v1/missions/{mission_id}`
 - `POST /api/v1/missions/{mission_id}/attempts`
 - `GET /api/v1/attempts/{attempt_id}`
