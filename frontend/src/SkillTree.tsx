@@ -31,8 +31,9 @@ const copy = {
  en:{title:"Skill progression",sub:"A structured learning path inspired by professional cyber operations roles.",xp:"TOTAL XP",studied:"STUDIED",available:"AVAILABLE",locked:"LOCKED",study:"Mark as studied",undo:"Undo",completed:"Studied",select:"Select a skill to inspect its objectives.",disclaimer:"Progress is a personal study tracker, not a verified competency or certification. Practical assessments will be connected to real lab execution as those modules are implemented.",reset:"Reset progress",path:"LEARNING PATH",level:"LEVEL"},
  ar:{title:"شجرة المهارات",sub:"مسارات تعلم منظمة مستوحاة من أدوار العمليات السيبرانية المهنية.",xp:"نقاط الخبرة",studied:"تمت دراستها",available:"متاحة",locked:"مقفلة",study:"تحديد كمكتملة الدراسة",undo:"تراجع",completed:"تمت الدراسة",select:"اختر مهارة لعرض أهدافها.",disclaimer:"التقدم هنا سجل شخصي للدراسة، وليس إثباتًا للكفاءة أو شهادة. ستُربط التقييمات العملية بتنفيذ المختبر الحقيقي عند اكتمال وحداته.",reset:"إعادة ضبط التقدم",path:"مسار التعلم",level:"المستوى"}
 };
-export default function SkillTree(){
- const [lang,setLang]=useState<Lang>("en");
+export default function SkillTree({lang:appLang}:{lang?:Lang}={}){
+ const [localLang,setLocalLang]=useState<Lang>("en");
+ const lang=appLang??localLang;
  const [studied,setStudied]=useState<string[]>([]);
  const [selected,setSelected]=useState("net-basics");
  const t=copy[lang]; const rtl=lang==="ar";
@@ -45,7 +46,7 @@ export default function SkillTree(){
  const branchKeys=["network","red","blue","recovery"] as const;
  const pct=Math.round(studied.length/skills.length*100);
  return <section className="skill-section" dir={rtl?"rtl":"ltr"}>
-  <div className="skill-heading"><div><span className="eyebrow">{t.path}</span><h2>{t.title}</h2><p>{t.sub}</p></div><div className="skill-language"><button className={lang==="en"?"chosen":""} onClick={()=>setLang("en")}>EN</button><button className={lang==="ar"?"chosen":""} onClick={()=>setLang("ar")}>عربي</button></div></div>
+  <div className="skill-heading"><div><span className="eyebrow">{t.path}</span><h2>{t.title}</h2><p>{t.sub}</p></div>{appLang===undefined&&<div className="skill-language"><button className={lang==="en"?"chosen":""} onClick={()=>setLocalLang("en")}>EN</button><button className={lang==="ar"?"chosen":""} onClick={()=>setLocalLang("ar")}>عربي</button></div>}</div>
   <div className="skill-summary">
    <div className="skill-xp"><Star size={17}/><div><small>{t.xp}</small><b>{xp.toLocaleString(lang==="ar"?"ar":"en")} XP</b></div></div>
    <div className="skill-stat"><small>{t.studied}</small><b>{studied.length}/{skills.length}</b></div>
