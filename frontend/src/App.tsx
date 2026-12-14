@@ -58,13 +58,13 @@ export default function App(){
         request<Event[]>(`${API}/events`),request<Incident[]>(`${API}/incidents`),request<Integration[]>(`${API}/integrations`)
       ]);
       setDevices(topology.devices);setLinks(topology.links);setFaults(topology.faults);setEvents(ev);setIncidents(inc);setIntegrations(tools);setError("");
-    }catch(e){setError("load");}
+    }catch{setError("load");}
   },[rtl]);
   useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),5000);return()=>window.clearInterval(timer);},[refresh]);
   const selectedDevice=devices.find(d=>d.id===selected);
   const counts=useMemo(()=>({online:devices.filter(d=>d.status==="online").length,degraded:devices.filter(d=>d.status==="degraded").length,offline:devices.filter(d=>d.status==="offline").length}),[devices]);
   const activeIncidents=incidents.filter(i=>i.status!=="resolved");
-  async function run(action:()=>Promise<unknown>){setBusy(true);setError("");try{await action();await refresh();}catch(e){setError("action");}finally{setBusy(false);}}
+  async function run(action:()=>Promise<unknown>){setBusy(true);setError("");try{await action();await refresh();}catch{setError("action");}finally{setBusy(false);}}
   async function inject(){
     if(!selectedDevice)return;
     const body:Record<string,unknown>={target_id:selected,fault_type:faultType};
