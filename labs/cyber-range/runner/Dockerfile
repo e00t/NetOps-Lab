@@ -8,10 +8,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 labrunner \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin labrunner \
-    && mkdir -p /opt/lab /run/sshd \
-    && ssh-keygen -q -t ed25519 -N "" -f /opt/lab/ssh_host_ed25519_key \
-    && chown -R 10001:10001 /opt/lab \
-    && chmod 600 /opt/lab/ssh_host_ed25519_key
+    && mkdir -p /run/sshd \
+    && chmod 755 /run/sshd
 
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
