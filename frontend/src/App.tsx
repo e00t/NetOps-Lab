@@ -9,6 +9,7 @@ type Incident = { id:string; title:string; severity:string; status:string; devic
 type Fault = { id:string; target_id:string; fault_type:string; interface_id?:string; value?:number };
 type Topology = { devices:Device[]; links:Link[]; faults:Fault[] };
 type Integration = { id:string; name:string; summary:string; mode:string; status:string; docs_url:string; capabilities:string[] };
+type ContainerlabStatus = { provider:string; configured:boolean; connected:boolean; message:string; labs:{name:string;status:string}[] };
 const API="/api/v1";
 
 async function request<T>(path:string, init?:RequestInit):Promise<T>{
@@ -30,6 +31,7 @@ export default function App(){
   const [incidents,setIncidents]=useState<Incident[]>([]);
   const [faults,setFaults]=useState<Fault[]>([]);
   const [integrations,setIntegrations]=useState<Integration[]>([]);
+  const [containerlabStatus,setContainerlabStatus]=useState<ContainerlabStatus|null>(null);
   const [selected,setSelected]=useState("rtr-core");
   const [faultType,setFaultType]=useState("device_down");
   const [faultValue,setFaultValue]=useState("35");
@@ -79,7 +81,9 @@ export default function App(){
           <div className={`integration-mark ${item.id}`}><Cable size={22}/></div>
           <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">NOT CONNECTED</span></div><p>{item.summary}</p>
           <div className="capabilities">{item.capabilities.map(cap=><span key={cap}>{cap}</span>)}</div>
-          <a href={item.docs_url} target="_blank" rel="noreferrer">Official documentation <ExternalLink size={12}/></a></div>
+          <a href={item.docs_url} target="_blank" rel="noreferrer">Official documentation <ExternalLink size={12}/></a>
+          {item.id==="containerlab"&&<><button className="connector-button" disabled={busy} onClick={()=>void run(async()=>{const result=await request<ContainerlabStatus>(API+"/integrations/containerlab/status");setContainerlabStatus(result);})}><RefreshCw size={12}/> Check connection</button>
+          {containerlabStatus&&<div className={"connector-result "+(containerlabStatus.connected?"connected":"disconnected")}><b>{containerlabStatus.connected?"Connected":containerlabStatus.configured?"Connection failed":"Not configured"}</b><span>{containerlabStatus.message}</span>{containerlabStatus.labs.length>0&&<ul>{containerlabStatus.labs.map(lab=><li key={lab.name}>{lab.name}<small>{lab.status}</small></li>)}</ul>}</div>}</>}</div>
         </article>)}</div>
         <div className="integration-note"><Shield size={16}/><span><b>Safe by default.</b> These are documented connector options only. NetOps Lab does not contact lab hosts, launch containers, or store credentials until a separately configured integration is implemented.</span></div>
       </section>
