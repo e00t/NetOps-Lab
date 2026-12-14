@@ -36,3 +36,23 @@
 .connector-result{display:flex;flex-direction:column;gap:5px;margin-top:9px;padding:9px;border:1px solid #344258;border-radius:6px;background:#0b1725;font-size:8px;line-height:1.5;color:#91a5bb}
 .connector-result b{font-size:9px;color:#e1bd7b}.connector-result.connected{border-color:#28594c}.connector-result.connected b{color:#74d6a8}
 .connector-result span{overflow-wrap:anywhere}.connector-result ul{list-style:none;margin:3px 0 0;padding:0}.connector-result li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #203047;color:#c9d6e5}.connector-result li small{color:#79cbb0}
+\n
+/* Interactive topology canvas */
+.network-map{position:relative;height:330px;min-height:280px;margin:3px 0 8px;border:1px solid #20344a;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#14283a 0%,#0b1624 72%);background-image:linear-gradient(#1b2b3b33 1px,transparent 1px),linear-gradient(90deg,#1b2b3b33 1px,transparent 1px),radial-gradient(ellipse at 50% 48%,#14283a 0%,#0b1624 72%);background-size:28px 28px,28px 28px,auto}
+.network-edges{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.network-edge{stroke:#4c9f91;stroke-width:.65;vector-effect:non-scaling-stroke;opacity:.8}
+.network-edge.down{stroke:#df737d;stroke-dasharray:4 3;opacity:1}
+.edge-pulse{fill:#7de0c0;filter:drop-shadow(0 0 3px #65d6b5)}
+.edge-pulse.down{fill:#ed7e88}
+.map-node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;width:150px;min-height:55px;padding:8px 9px;text-align:left;border:1px solid #34516a;border-radius:8px;background:#14263a;color:#dce8f5;cursor:pointer;box-shadow:0 8px 22px #02081280;transition:border-color .15s,background .15s,box-shadow .15s;z-index:2}
+.map-node:hover,.map-node.selected{border-color:#5ac8b2;background:#183447;box-shadow:0 0 0 1px #48bca4,0 8px 25px #020812a0}
+.map-node-icon{width:30px;height:30px;display:grid;place-items:center;flex:none;border-radius:7px;background:#203b50;color:#7bd8ce}
+.map-node-copy{min-width:0;display:block}
+.map-node-copy b{display:block;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-node-copy small{display:block;margin-top:4px;color:#7e96ad;font:8px ui-monospace,monospace}
+.map-node-state{position:absolute;right:7px;top:7px;width:6px;height:6px;border-radius:50%;background:#5bd6a2;box-shadow:0 0 7px currentColor}
+.map-node.degraded .map-node-state{background:#e9b85f}.map-node.offline .map-node-state{background:#ed7781}
+.map-hint{position:absolute;left:12px;bottom:10px;display:flex;gap:13px;flex-wrap:wrap;padding:6px 8px;border:1px solid #293c50;border-radius:6px;background:#0b1724d9;color:#93a6bb;font-size:8px}
+.map-hint span{display:flex;align-items:center;gap:5px}
+.map-hint .dot{width:6px;height:6px}
+@media(max-width:700px){.network-map{height:350px}.map-node{width:124px;min-height:48px;padding:6px;gap:6px}.map-node-icon{width:25px;height:25px}.map-node-copy b{font-size:8px}.map-node-copy small{font-size:7px}.map-hint{gap:8px;left:7px;bottom:7px;font-size:7px}}
