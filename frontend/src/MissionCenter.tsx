@@ -49,7 +49,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   const t = labels[lang];
   const rtl = lang === "ar";
 
@@ -61,7 +61,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
       const data = await response.json() as StartResponse;
       setMission(data.mission); setAttemptId(data.attempt_id);
     } catch (e) {
-      setError(rtl ? t.error : e instanceof Error ? e.message : t.error);
+      setError(true);
     } finally { setBusy(false); }
   }
 
@@ -118,7 +118,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
         <button className="mission-primary" onClick={() => {setMission(null);setAttemptId("");setResult(null);setAnswers({});}}>{t.retry}</button>
       </div>}
     </div>}
-    {error && <p className="mission-error">{error}</p>}
+    {error && <p className="mission-error">{t.error}</p>}
     <div className="mission-safety"><ShieldAlert size={15}/><span>{t.lockedNote}</span></div>
   </section>;
 }
