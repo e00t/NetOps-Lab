@@ -49,7 +49,7 @@ MISSION = {
             "options": [
                 {"value": "ssh_bruteforce", "label": "Repeated SSH password guessing", "label_ar": "محاولات تخمين متكررة لكلمات مرور SSH"},
                 {"value": "dns_failure", "label": "DNS resolution failure", "label_ar": "فشل في تحليل أسماء DNS"},
-                {"value": "正常_admin", "label": "Expected administrator maintenance", "label_ar": "صيانة إدارية متوقعة"},
+                {"value": "expected_admin_maintenance", "label": "Expected administrator maintenance", "label_ar": "صيانة إدارية متوقعة"},
             ],
         },
         "affected_asset": {
