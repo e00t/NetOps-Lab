@@ -17,7 +17,7 @@ class AddonDescriptor:
 class AddonRegistry:
     """Reports installed modules without making the core depend on optional services."""
 
-    def __init__(self, traffic_enabled: bool = False) -> None:
+    def __init__(self, traffic_enabled: bool = False, detection_enabled: bool = True) -> None:
         self._addons = (
             AddonDescriptor(
                 id="network-simulator",
@@ -39,9 +39,9 @@ class AddonRegistry:
                 id="detection-engine",
                 name="Detection Engine",
                 role="blue",
-                enabled=False,
-                mode="planned",
-                description="Optional security detection plugin; not yet enabled.",
+                enabled=detection_enabled,
+                mode="synthetic_flow_detection",
+                description="In-memory detection rules over synthetic traffic; no automated response.",
             ),
         )
 
