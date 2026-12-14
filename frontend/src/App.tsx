@@ -118,7 +118,7 @@ export default function App(){
       </div>
       <div className="secondary-grid">
         <section className="panel" id="fault-simulator"><PanelHead title={t.faultTitle} subtitle={t.faultSub} tag={t.sandbox}/>
-          <div className="form-grid"><label>{t.target}<select value={selected} onChange={e=>setSelected(e.target.value)}>{devices.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+          <div className="form-grid"><label>{t.target}<select value={selected} onChange={e=>setSelected(e.target.value)}>{devices.map(d=><option key={d.id} value={d.id}>{rtl?(d.name_ar||d.name):d.name}</option>)}</select></label>
             <label>{t.faultType}<select value={faultType} onChange={e=>setFaultType(e.target.value)}><option value="device_down">{t.unavailable}</option><option value="interface_down">{t.interfaceDown}</option><option value="packet_loss">{t.packetLoss}</option><option value="high_latency">{t.latency}</option></select></label>
             {faultType==="interface_down"&&<label>{t.interface}<select value={interfaceId} onChange={e=>setInterfaceId(e.target.value)}>{(selectedDevice?.interfaces||[]).map(i=><option key={i.id} value={i.id}>{rtl?(i.name_ar||i.name):i.name} ({i.id})</option>)}</select></label>}
             {(faultType==="packet_loss"||faultType==="high_latency")&&<label>{faultType==="packet_loss"?"Loss (%)":"Latency (ms)"}<input type="number" min="0" max={faultType==="packet_loss"?"100":"60000"} value={faultValue} onChange={e=>setFaultValue(e.target.value)}/></label>}
@@ -127,11 +127,11 @@ export default function App(){
           <div className="faults"><b>{t.activeFaults} <span>{faults.length}</span></b>{faults.length?faults.map(f=><div className="fault-row" key={f.id}><span>{rtl?({device_down:"توقف الجهاز",interface_down:"تعطل الواجهة",packet_loss:"فقد الحزم",high_latency:"زمن استجابة مرتفع"}[f.fault_type]||f.fault_type):f.fault_type.split("_").join(" ")}</span><small>{f.target_id}</small><button disabled={busy} onClick={()=>void run(()=>request(`${API}/faults/${f.id}/resolve`,{method:"POST"}))}>{t.restore}</button></div>):<p>{t.noFaults}</p>}</div>
         </section>
         <section className="panel"><PanelHead title={t.timeline} subtitle={t.timelineSub} tag={`${t.latest} ${events.length}`}/>
-          <div className="events">{events.slice(0,7).map(ev=><div className="event" key={ev.id}><i className={ev.severity}/><div><p>{rtl?(ev.message_ar||ev.message):ev.message}</p><small>{new Date(ev.timestamp).toLocaleString()} · {rtl?({system:"النظام",fault:"عطل",incident:"حادثة"}[ev.category]||ev.category):ev.category}</small></div></div>)}{!events.length&&<p className="empty">No events recorded.</p>}</div>
+          <div className="events">{events.slice(0,7).map(ev=><div className="event" key={ev.id}><i className={ev.severity}/><div><p>{rtl?(ev.message_ar||ev.message):ev.message}</p><small>{new Date(ev.timestamp).toLocaleString()} · {rtl?({system:"النظام",fault:"عطل",incident:"حادثة"}[ev.category]||ev.category):ev.category}</small></div></div>)}{!events.length&&<p className="empty">{rtl?"لا توجد أحداث مسجلة.":"No events recorded."}</p>}</div>
         </section>
       </div>
-      <section className="panel incident-panel" id="incidents"><PanelHead title={t.queue} subtitle={t.queueSub} tag={`${activeIncidents.length} ACTIVE`}/>
-        {activeIncidents.length?<div className="incident-table"><div className="incident-head"><span>{t.incident}</span><span>{t.asset}</span><span>{t.severity}</span><span>{t.status}</span></div>{activeIncidents.map(i=><div className="incident-row" key={i.id}><b>{rtl?(i.title_ar||i.title):i.title}</b><span>{i.device_id}</span><Status status={i.severity}/><span>{i.status}</span></div>)}</div>:<div className="clear"><CheckCircle2 size={19}/>{t.clear}</div>}
+      <section className="panel incident-panel" id="incidents"><PanelHead title={t.queue} subtitle={t.queueSub} tag={`${activeIncidents.length} ${t.active}`}/>
+        {activeIncidents.length?<div className="incident-table"><div className="incident-head"><span>{t.incident}</span><span>{t.asset}</span><span>{t.severity}</span><span>{t.status}</span></div>{activeIncidents.map(i=><div className="incident-row" key={i.id}><b>{rtl?(i.title_ar||i.title):i.title}</b><span>{i.device_id}</span><Status status={i.severity}/><Status status={i.status} lang={lang}/></div>)}</div>:<div className="clear"><CheckCircle2 size={19}/>{t.clear}</div>}
       </section>
       <footer>NETOPS LAB <span>{t.footer}</span><button disabled={busy} onClick={()=>void run(()=>request(`${API}/lab/reset`,{method:"POST"}))}>{t.reset}</button></footer>
     </main>
