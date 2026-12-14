@@ -54,7 +54,7 @@ export default function TrafficCenter({ lang }: Props) {
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
-    setError("");
+    setError(false);
     try { await action(); await refresh(); }
     catch { setError(true); }
     finally { setBusy(false); }
