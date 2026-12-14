@@ -93,3 +93,26 @@
 .mission-safety{display:flex;gap:8px;align-items:flex-start;margin-top:13px;color:#8fa6b8;font-size:8px;line-height:1.6}
 .mission-safety svg{flex:none;color:#70b9b0}.mission-error{color:#f3a1a1;font-size:9px;margin:10px 0 0}
 @media(max-width:700px){.mission-center{padding:13px}.mission-heading{align-items:flex-start}.mission-heading p{max-width:240px}.mission-card{padding:12px}.evidence-row{grid-template-columns:1fr auto;gap:5px}.evidence-row strong{grid-column:1}.evidence-row p{grid-column:1/-1}.mission-workspace{padding:10px}}
+
+/* Global bilingual dashboard and training illustrations */
+.language-switch{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #31536b;border-radius:7px;background:#12283b;color:#bcebe5;font-size:10px;cursor:pointer}
+.language-switch:hover{border-color:#4dc4b4;background:#17374a}
+.visual-banner{position:relative;overflow:hidden}
+.visual-banner>img{display:block;width:100%;height:auto;min-height:180px;max-height:270px;object-fit:cover;opacity:.76}
+.banner-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(18px,4vw,42px);max-width:650px;background:linear-gradient(90deg,#091522ee 0%,#091522b8 56%,transparent 100%)}
+.banner-copy>span{font:9px ui-monospace,monospace;letter-spacing:2px;color:#73d8cf;text-transform:uppercase}
+.banner-copy h2{font-size:clamp(17px,2.5vw,27px);line-height:1.25;margin:10px 0;color:#f1f7ff}
+.banner-copy p{max-width:440px;margin:0;color:#a9bfd1;font-size:clamp(9px,1.2vw,12px);line-height:1.7}
+.feature-visuals{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:0 0 20px}
+.feature-visuals article{min-width:0;overflow:hidden;border:1px solid #293f55;border-radius:9px;background:#101e2e}
+.feature-visuals img{display:block;width:100%;height:auto;aspect-ratio:1200/420;object-fit:cover}
+.feature-visuals article>div{display:flex;flex-direction:column;gap:5px;padding:10px 12px}
+.feature-visuals b{font-size:10px;color:#dce9f5}
+.feature-visuals span{font-size:8px;color:#8da4ba}
+.shell[dir="rtl"] .banner-copy{align-items:flex-start;text-align:right;background:linear-gradient(270deg,#091522ee 0%,#091522b8 56%,transparent 100%);left:0;right:auto}
+.shell[dir="rtl"] .sidebar{border-right:0;border-left:1px solid #24384c}
+.shell[dir="rtl"] .map-node{text-align:right}
+.shell[dir="rtl"] .map-node-state{right:auto;left:7px}
+.shell[dir="rtl"] .map-hint{left:auto;right:12px}
+.shell[dir="rtl"] .top-actions{flex-direction:row}
+@media(max-width:700px){.banner-copy{padding:14px}.banner-copy h2{max-width:260px}.banner-copy p{max-width:270px}.visual-banner>img{min-height:170px}.feature-visuals{grid-template-columns:1fr;gap:9px}.feature-visuals img{max-height:170px}.language-switch{font-size:9px;padding:7px 8px}}
