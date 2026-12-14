@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, Check, ChevronRight, LockKeyhole, Shield, Swords, Network, RotateCcw, Star, Target } from "lucide-react";
 
 type Lang = "en" | "ar";
