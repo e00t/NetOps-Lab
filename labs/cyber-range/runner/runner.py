@@ -17,7 +17,7 @@ _lock = RLock()
 BASELINE_AUTH_LOG = """Dec 14 08:14:02 lab-host sshd[2101]: Failed password for invalid user deploy from 198.51.100.24 port 51102 ssh2
 Dec 14 08:14:08 lab-host sshd[2102]: Failed password for invalid user deploy from 198.51.100.24 port 51108 ssh2
 Dec 14 08:14:15 lab-host sshd[2103]: Failed password for invalid user admin from 198.51.100.24 port 51116 ssh2
-Dec 14 08:15:01 lab-host sshd[2110]: Accepted publickey for ops from 10.20.0.12 port 60221 ssh2
+Dec 14 08:15:01 lab-host sshd[2110]: Accepted publickey for ops from 203.0.113.12 port 60221 ssh2
 Dec 14 08:15:10 lab-host sshd[2112]: error: maximum authentication attempts exceeded for invalid user deploy from 198.51.100.24
 """
 
