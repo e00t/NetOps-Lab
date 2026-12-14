@@ -116,3 +116,16 @@
 .shell[dir="rtl"] .map-hint{left:auto;right:12px}
 .shell[dir="rtl"] .top-actions{flex-direction:row}
 @media(max-width:700px){.banner-copy{padding:14px}.banner-copy h2{max-width:260px}.banner-copy p{max-width:270px}.visual-banner>img{min-height:170px}.feature-visuals{grid-template-columns:1fr;gap:9px}.feature-visuals img{max-height:170px}.language-switch{font-size:9px;padding:7px 8px}}
+
+/* Navigation, accessibility, and RTL layout refinements */
+.nav{text-decoration:none;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.nav:not(.active):hover{background:#122438;color:#c1d8e8}
+.nav:focus-visible,.language-switch:focus-visible,.mission-primary:focus-visible,.skill-action:focus-visible{outline:2px solid #65d9c7;outline-offset:3px}
+#overview,#topology,#incidents,#fault-simulator{scroll-margin-top:22px}
+html{scroll-behavior:smooth}
+.shell[dir="rtl"] .sidebar{left:auto;right:0;border-right:0;border-left:1px solid #24384c}
+.shell[dir="rtl"] .main{margin-left:0;margin-right:238px}
+.shell[dir="rtl"] .nav-count{margin-left:0;margin-right:auto}
+.shell[dir="rtl"] .map-node-state{right:auto;left:7px}
+.shell[dir="rtl"] .map-hint{left:auto;right:12px}
+@media(max-width:850px){.shell[dir="rtl"] .main{margin-right:0}}
