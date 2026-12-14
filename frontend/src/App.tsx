@@ -39,7 +39,7 @@ export default function App(){
   const refresh=useCallback(async()=>{
     try{
       const [topology,ev,inc,tools]=await Promise.all([
-        request<{devices:Device[];links:Link[];faults:Fault[]}(`${API}/topology`),
+        request<Topology(`${API}/topology`),
         request<Event[]>(`${API}/events`),request<Incident[]>(`${API}/incidents`),request<Integration[]>(`${API}/integrations`)
       ]);
       setDevices(topology.devices);setLinks(topology.links);setFaults(topology.faults);setEvents(ev);setIncidents(inc);setIntegrations(tools);setError("");
