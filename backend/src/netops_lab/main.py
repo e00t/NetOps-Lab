@@ -6,8 +6,8 @@ from urllib.request import Request, urlopen
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from .addons.registry import AddonRegistry
 from .addons.realism.traffic import TrafficConfig, TrafficEngine
+from .addons.registry import AddonRegistry
 from .containerlab import ContainerlabClient
 from .integrations import INTEGRATIONS
 from .missions import MissionEngine, MissionSubmission
