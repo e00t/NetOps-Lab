@@ -84,7 +84,7 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
       setResult(data as CommandResult);
       if (value.trim() === "reset-lab") setVerification(null);
       setAvailable(true);
-    } catch (e) {
+    } catch {
       setError("unavailable");
     } finally {
       setBusy(false);
@@ -101,7 +101,7 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
       if (!response.ok) throw new Error(t.unavailable);
       setVerification(data as VerificationResult);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t.unavailable);
+      setError("unavailable");
     } finally {
       setBusy(false);
     }
