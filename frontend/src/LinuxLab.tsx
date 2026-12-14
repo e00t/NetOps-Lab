@@ -1,0 +1,110 @@
+import { useEffect, useState } from "react";
+import { CheckCircle2, Play, RefreshCw, RotateCcw, ShieldCheck, TerminalSquare } from "lucide-react";
+
+type Language = "en" | "ar";
+type LabCommand = { command: string; description: string; description_ar: string };
+type CommandResult = { command: string; stdout: string; stderr: string; exit_code: number };
+const API = "/api/v1/lab";
+const copy = {
+  en: {
+    eyebrow: "ISOLATED LINUX ENVIRONMENT", title: "Linux practice terminal",
+    subtitle: "Run real, approved Linux commands inside a disposable container. Read evidence, inspect the system, harden SSH, and verify the result.",
+    status: "ISOLATED CONTAINER", offline: "RUNNER UNAVAILABLE", commandList: "APPROVED COMMANDS",
+    placeholder: "Choose a command below or type an exact approved command…",
+    run: "Run command", running: "Running…", refresh: "Reconnect",
+    safety: "No shell, pipes, redirects, arbitrary paths, or host access. Only exact commands in the allowlist are executed.",
+    result: "COMMAND OUTPUT", exit: "Exit code", success: "Completed", failed: "Command returned an error.",
+    unavailable: "The isolated runner is not reachable. Start the project with Docker Compose and try again.",
+    unknown: "The command was rejected. Choose one of the approved commands.",
+    intro: "Start by reading the SSH authentication log, then inspect the SSH configuration. Apply the hardening action and validate it.",
+    reset: "Reset lab",
+  },
+  ar: {
+    eyebrow: "بيئة Linux معزولة", title: "طرفية تدريب Linux",
+    subtitle: "نفّذ أوامر Linux معتمدة داخل حاوية مؤقتة. اقرأ الأدلة وافحص النظام وحسّن إعدادات SSH ثم تحقق من النتيجة.",
+    status: "حاوية معزولة", offline: "المختبر غير متاح", commandList: "الأوامر المعتمدة",
+    placeholder: "اختر أمرًا من القائمة أو اكتب أمرًا معتمدًا بالكامل…",
+    run: "تنفيذ الأمر", running: "جارٍ التنفيذ…", refresh: "إعادة الاتصال",
+    safety: "لا توجد shell أو pipes أو redirects أو مسارات عشوائية أو صلاحية للوصول إلى الجهاز المضيف. تُنفّذ الأوامر المحددة والمعتمدة فقط.",
+    result: "مخرجات الأمر", exit: "رمز الخروج", success: "اكتمل التنفيذ", failed: "أعاد الأمر نتيجة خطأ.",
+    unavailable: "تعذر الوصول إلى المختبر المعزول. شغّل المشروع باستخدام Docker Compose ثم أعد المحاولة.",
+    unknown: "تم رفض الأمر. اختر أمرًا من القائمة المعتمدة.",
+    intro: "ابدأ بقراءة سجل مصادقة SSH، ثم افحص الإعدادات. طبّق التحصين وتحقق من صحة الإعدادات.",
+    reset: "إعادة ضبط المختبر",
+  },
+};
+
+export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
+  const t = copy[lang];
+  const rtl = lang === "ar";
+  const [commands, setCommands] = useState<LabCommand[]>([]);
+  const [command, setCommand] = useState("cat /tmp/netops-lab/auth.log");
+  const [result, setResult] = useState<CommandResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [available, setAvailable] = useState(false);
+  const [error, setError] = useState("");
+
+  async function loadCommands() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`${API}/commands`);
+      if (!response.ok) throw new Error(t.unavailable);
+      const data = await response.json() as LabCommand[];
+      setCommands(data);
+      setAvailable(true);
+    } catch {
+      setAvailable(false);
+      setError(t.unavailable);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => { void loadCommands(); }, []);
+
+  async function runCommand(value = command) {
+    if (!value.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`${API}/command`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ command: value.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || t.unknown);
+      setResult(data as CommandResult);
+      setAvailable(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t.unavailable);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <section className="linux-lab" dir={rtl ? "rtl" : "ltr"}>
+    <div className="linux-lab-heading">
+      <div><span className="eyebrow">{t.eyebrow}</span><h2>{t.title}</h2><p>{t.subtitle}</p></div>
+      <div className={`linux-lab-status ${available ? "ready" : "offline"}`}><i/>{available ? t.status : t.offline}</div>
+    </div>
+    <div className="linux-lab-intro"><ShieldCheck size={16}/><span>{t.intro}</span></div>
+    <div className="linux-terminal">
+      <div className="linux-terminal-top"><div><i/><i/><i/></div><span><TerminalSquare size={13}/> netops-lab / learner shell</span><button onClick={() => void loadCommands()} disabled={busy} aria-label={t.refresh}><RefreshCw size={14}/></button></div>
+      <div className="linux-command-list"><b>{t.commandList}</b><div>{commands.map(item=><button key={item.command} className={command===item.command?"chosen":""} onClick={()=>setCommand(item.command)} disabled={!available||busy} title={rtl?item.description_ar:item.description}>{item.command}</button>)}</div></div>
+      <form className="linux-command-form" onSubmit={event=>{event.preventDefault();void runCommand();}}>
+        <span className="linux-prompt">learner@netops-lab:~$</span>
+        <input value={command} onChange={event=>setCommand(event.target.value)} placeholder={t.placeholder} spellCheck={false} autoComplete="off" aria-label={t.placeholder} disabled={!available||busy}/>
+        <button type="submit" disabled={!available||busy||!command.trim()}><Play size={13}/>{busy?t.running:t.run}</button>
+      </form>
+      {result&&<div className="linux-output">
+        <div className="linux-output-head"><b>{t.result}</b><span className={result.exit_code===0?"ok":"bad"}>{t.exit}: {result.exit_code} · {result.exit_code===0?t.success:t.failed}</span></div>
+        <div className="linux-output-command"><span>$</span> {result.command}</div>
+        <pre>{[result.stdout,result.stderr].filter(Boolean).join("\n") || (result.exit_code===0?"[no output]":"[command failed]")}</pre>
+      </div>}
+      {error&&<div className="linux-error">{error}</div>}
+    </div>
+    <div className="linux-lab-foot"><span><ShieldCheck size={14}/>{t.safety}</span><button onClick={()=>{setCommand("reset-lab");void runCommand("reset-lab");}} disabled={!available||busy}><RotateCcw size={13}/>{t.reset}</button></div>
+  </section>;
+}
