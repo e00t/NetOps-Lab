@@ -114,7 +114,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
       </div> : <div className={`mission-result ${result.status}`}>
         <h4>{result.status === "passed" ? t.passed : t.failed}</h4>
         <div className="mission-result-stats"><span>{t.score}<b>{result.score}%</b></span><span>{t.awarded}<b>{result.xp_awarded} XP</b></span></div>
-        {(rtl?result.feedback_ar:result.feedback) && Object.entries((rtl?result.feedback_ar:result.feedback) || {}).map(([key, value]) => <p key={key}><b>{rtl?({root_cause:"السبب الجذري",affected_asset:"الأصل المتأثر",containment:"الاحتواء"}[key]||key):key.replace("_", " ")}:</b> {value}</p>)}
+        {(rtl?result.feedback_ar:result.feedback) && Object.entries((rtl?result.feedback_ar:result.feedback) || {}).map(([key, value]) => <p key={key}><b>{rtl?(({root_cause:"السبب الجذري",affected_asset:"الأصل المتأثر",containment:"الاحتواء"} as Record<string,string>)[key]||key):key.replace("_", " ")}:</b> {value}</p>)}
         <button className="mission-primary" onClick={() => {setMission(null);setAttemptId("");setResult(null);setAnswers({});}}>{t.retry}</button>
       </div>}
     </div>}
