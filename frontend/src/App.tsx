@@ -39,7 +39,7 @@ export default function App(){
   const refresh=useCallback(async()=>{
     try{
       const [topology,ev,inc,tools]=await Promise.all([
-        request<Topology(`${API}/topology`),
+        request<Topology>(`${API}/topology`),
         request<Event[]>(`${API}/events`),request<Incident[]>(`${API}/incidents`),request<Integration[]>(`${API}/integrations`)
       ]);
       setDevices(topology.devices);setLinks(topology.links);setFaults(topology.faults);setEvents(ev);setIncidents(inc);setIntegrations(tools);setError("");
@@ -110,7 +110,7 @@ export default function App(){
             {(faultType==="packet_loss"||faultType==="high_latency")&&<label>{faultType==="packet_loss"?"Loss (%)":"Latency (ms)"}<input type="number" min="0" max={faultType==="packet_loss"?"100":"60000"} value={faultValue} onChange={e=>setFaultValue(e.target.value)}/></label>}
             <button className="primary-button" disabled={busy||!selectedDevice} onClick={()=>void inject()}><Zap size={15}/>Inject simulated fault</button>
           </div>
-          <div className="faults"><b>ACTIVE FAULTS <span>{faults.length}</span></b>{faults.length?faults.map(f=><div className="fault-row" key={f.id}><span>{f.fault_type.replaceAll("_"," ")}</span><small>{f.target_id}</small><button disabled={busy} onClick={()=>void run(()=>request(`${API}/faults/${f.id}/resolve`,{method:"POST"}))}>Restore lab</button></div>):<p>No active faults. Lab is at baseline.</p>}</div>
+          <div className="faults"><b>ACTIVE FAULTS <span>{faults.length}</span></b>{faults.length?faults.map(f=><div className="fault-row" key={f.id}><span>{f.fault_type.split("_").join(" ")}</span><small>{f.target_id}</small><button disabled={busy} onClick={()=>void run(()=>request(`${API}/faults/${f.id}/resolve`,{method:"POST"}))}>Restore lab</button></div>):<p>No active faults. Lab is at baseline.</p>}</div>
         </section>
         <section className="panel"><PanelHead title="Event timeline" subtitle="Latest simulator activity" tag={`LATEST ${events.length}`}/>
           <div className="events">{events.slice(0,7).map(ev=><div className="event" key={ev.id}><i className={ev.severity}/><div><p>{ev.message}</p><small>{new Date(ev.timestamp).toLocaleString()} · {ev.category}</small></div></div>)}{!events.length&&<p className="empty">No events recorded.</p>}</div>
