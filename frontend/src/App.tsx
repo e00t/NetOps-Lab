@@ -4,13 +4,13 @@ import SkillTree from "./SkillTree";
 import MissionCenter from "./MissionCenter";
 import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap, Cable, ExternalLink, Languages } from "lucide-react";
 
-type Device = { id:string; name:string; type:string; role:string; role_ar?:string; site:string; site_ar?:string; name_ar?:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;status:string}[] };
+type Device = { id:string; name:string; type:string; role:string; role_ar?:string; site:string; site_ar?:string; name_ar?:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;name_ar?:string;status:string}[] };
 type Link = { id:string; source:string; target:string; status:string; latency_ms:number; packet_loss_percent:number };
 type Event = { id:string; timestamp:string; severity:string; category:string; message:string };
 type Incident = { id:string; title:string; severity:string; status:string; device_id:string|null };
 type Fault = { id:string; target_id:string; fault_type:string; interface_id?:string; value?:number };
 type Topology = { devices:Device[]; links:Link[]; faults:Fault[] };
-type Integration = { id:string; name:string; summary:string; summary_ar?:string; mode:string; status:string; docs_url:string; capabilities:string[] };
+type Integration = { id:string; name:string; summary:string; summary_ar?:string; mode:string; status:string; docs_url:string; capabilities:string[]; capabilities_ar?:string[] };
 type ContainerlabStatus = { provider:string; configured:boolean; connected:boolean; message:string; labs:{name:string;status:string}[] };
 const API="/api/v1";
 
@@ -94,7 +94,7 @@ export default function App(){
         <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
           <div className={`integration-mark ${item.id}`}><Cable size={22}/></div>
           <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">{item.id==="containerlab"&&containerlabStatus?.connected?t.connected:t.notConnected}</span></div><p>{rtl?(item.summary_ar||item.summary):item.summary}</p>
-          <div className="capabilities">{item.capabilities.map(cap=><span key={cap}>{cap}</span>)}</div>
+          <div className="capabilities">{(rtl?(item.capabilities_ar||item.capabilities):item.capabilities).map(cap=><span key={cap}>{cap}</span>)}</div>
           <a href={item.docs_url} target="_blank" rel="noreferrer">{t.docs} <ExternalLink size={12}/></a>
           {item.id==="containerlab"&&<><button className="connector-button" disabled={busy} onClick={()=>void run(async()=>{const result=await request<ContainerlabStatus>(API+"/integrations/containerlab/status");setContainerlabStatus(result);})}><RefreshCw size={12}/> {t.check}</button>
           {containerlabStatus&&<div className={"connector-result "+(containerlabStatus.connected?"connected":"disconnected")}><b>{containerlabStatus.connected?"Connected":containerlabStatus.configured?"Connection failed":"Not configured"}</b><span>{containerlabStatus.message}</span>{containerlabStatus.labs.length>0&&<ul>{containerlabStatus.labs.map(lab=><li key={lab.name}>{lab.name}<small>{lab.status}</small></li>)}</ul>}</div>}</>}</div>
@@ -118,7 +118,7 @@ export default function App(){
         <section className="panel" id="fault-simulator"><PanelHead title={t.faultTitle} subtitle={t.faultSub} tag={t.sandbox}/>
           <div className="form-grid"><label>{t.target}<select value={selected} onChange={e=>setSelected(e.target.value)}>{devices.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
             <label>{t.faultType}<select value={faultType} onChange={e=>setFaultType(e.target.value)}><option value="device_down">{t.unavailable}</option><option value="interface_down">{t.interfaceDown}</option><option value="packet_loss">{t.packetLoss}</option><option value="high_latency">{t.latency}</option></select></label>
-            {faultType==="interface_down"&&<label>{t.interface}<select value={interfaceId} onChange={e=>setInterfaceId(e.target.value)}>{(selectedDevice?.interfaces||[]).map(i=><option key={i.id} value={i.id}>{i.name} ({i.id})</option>)}</select></label>}
+            {faultType==="interface_down"&&<label>{t.interface}<select value={interfaceId} onChange={e=>setInterfaceId(e.target.value)}>{(selectedDevice?.interfaces||[]).map(i=><option key={i.id} value={i.id}>{rtl?(i.name_ar||i.name):i.name} ({i.id})</option>)}</select></label>}
             {(faultType==="packet_loss"||faultType==="high_latency")&&<label>{faultType==="packet_loss"?"Loss (%)":"Latency (ms)"}<input type="number" min="0" max={faultType==="packet_loss"?"100":"60000"} value={faultValue} onChange={e=>setFaultValue(e.target.value)}/></label>}
             <button className="primary-button" disabled={busy||!selectedDevice} onClick={()=>void inject()}><Zap size={15}/>{t.inject}</button>
           </div>
