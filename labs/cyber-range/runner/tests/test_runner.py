@@ -16,6 +16,8 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "LAB_DIR", tmp_path)
     monkeypatch.setattr(runner, "AUTH_LOG", tmp_path / "auth.log")
     monkeypatch.setattr(runner, "SSH_CONFIG", tmp_path / "sshd_config")
+    monkeypatch.setattr(runner, "HOST_KEY", tmp_path / "ssh_host_ed25519_key")
+    monkeypatch.setattr(runner, "_ensure_host_key", lambda: None)
     with TestClient(runner.app) as test_client:
         yield test_client
 
