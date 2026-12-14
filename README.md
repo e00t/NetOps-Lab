@@ -24,7 +24,7 @@ NetOps Lab includes an informational integration catalog for three external lab 
 - **GNS3** — graphical network emulation and multi-vendor lab workflows.
 - **EVE-NG** — multi-vendor network emulation labs.
 
-The current release lists these platforms and links to their official documentation only. It does **not** connect to their APIs, deploy labs, execute commands, or collect credentials. See [Integration guide](docs/INTEGRATIONS.md) before enabling any future connector.
+Containerlab now supports an optional read-only lab inventory connection through its official API server. GNS3 and EVE-NG remain documentation-only. The Containerlab connector does not deploy labs or execute node commands. See [Integration guide](docs/INTEGRATIONS.md) for secure setup.
 
 ## Features
 
