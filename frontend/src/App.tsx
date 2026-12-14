@@ -4,7 +4,7 @@ import SkillTree from "./SkillTree";
 import MissionCenter from "./MissionCenter";
 import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap, Cable, ExternalLink, Languages } from "lucide-react";
 
-type Device = { id:string; name:string; type:string; role:string; site:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;status:string}[] };
+type Device = { id:string; name:string; type:string; role:string; site:string; site_ar?:string; name_ar?:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;status:string}[] };
 type Link = { id:string; source:string; target:string; status:string; latency_ms:number; packet_loss_percent:number };
 type Event = { id:string; timestamp:string; severity:string; category:string; message:string };
 type Incident = { id:string; title:string; severity:string; status:string; device_id:string|null };
@@ -103,11 +103,11 @@ export default function App(){
       </section>
       <div className="primary-grid">
         <section className="panel" id="topology"><PanelHead title={t.topoTitle} subtitle={t.topoSub} tag={`${devices.length} NODES / ${links.length} LINKS`}/>
-          <NetworkMap devices={devices} links={links} selected={selected} onSelect={setSelected}/>
+          <NetworkMap devices={devices} links={links} selected={selected} onSelect={setSelected} lang={lang}/>
           <div className="legend"><span><i className="dot online"/>Online</span><span><i className="dot degraded"/>Degraded</span><span><i className="dot offline"/>Offline</span><span><i className="legend-line"/>Link</span></div>
         </section>
         <section className="panel"><PanelHead title={t.details} subtitle={t.detailsSub}/>
-          {selectedDevice?<><div className="identity"><div className="device-icon"><Icon type={selectedDevice.type}/></div><div className="identity-text"><b>{selectedDevice.name}</b><small>{selectedDevice.id} · {selectedDevice.site}</small></div><Status status={selectedDevice.status}/></div><p className="role">{selectedDevice.role}</p>
+          {selectedDevice?<><div className="identity"><div className="device-icon"><Icon type={selectedDevice.type}/></div><div className="identity-text"><b>{selectedDevice.name}</b><small>{selectedDevice.id} · {selectedDevice.site}</small></div><Status status={selectedDevice.status} lang={lang}/></div><p className="role">{rtl?(selectedDevice.role_ar||selectedDevice.role):selectedDevice.role}</p>
             <div className="meters"><Meter label="CPU utilization" value={selectedDevice.cpu_percent}/><Meter label="Memory utilization" value={selectedDevice.memory_percent}/></div>
             <div className="interfaces-title">INTERFACES <span>{selectedDevice.interfaces.length} PORTS</span></div>
             {selectedDevice.interfaces.map(i=><div className="interface" key={i.id}><i className={i.status}/><div><b>{i.name}</b><small>{i.id}</small></div><span className={i.status}>{i.status}</span></div>)}
@@ -136,15 +136,15 @@ export default function App(){
   </div>;
 }
 
-function NetworkMap({devices,links,selected,onSelect}:{devices:Device[];links:Link[];selected:string;onSelect:(id:string)=>void}){
+function NetworkMap({devices,links,selected,onSelect,lang="en"}:{devices:Device[];links:Link[];selected:string;onSelect:(id:string)=>void;lang?:"en"|"ar"}){
   const positions:Record<string,{x:number;y:number}>={"rtr-core":{x:16,y:50},"fw-edge":{x:50,y:18},"sw-dist":{x:50,y:78},"srv-app":{x:84,y:34},"srv-dns":{x:84,y:68}};
   const point=(id:string)=>positions[id]||{x:50,y:50};
   return <div className="network-map" role="group" aria-label="Interactive network topology">
     <svg className="network-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {links.map(link=>{const from=point(link.source),to=point(link.target);return <g key={link.id}><line x1={from.x} y1={from.y} x2={to.x} y2={to.y} className={`network-edge ${link.status}`}/><circle cx={(from.x+to.x)/2} cy={(from.y+to.y)/2} r="1.05" className={`edge-pulse ${link.status}`}/></g>;})}
     </svg>
-    {devices.map(device=>{const p=point(device.id);return <button key={device.id} className={`map-node ${device.status} ${selected===device.id?"selected":""}`} style={{left:`${p.x}%`,top:`${p.y}%`}} onClick={()=>onSelect(device.id)} aria-pressed={selected===device.id} aria-label={`Select ${device.name}, status ${device.status}`}>
-      <span className="map-node-icon"><Icon type={device.type}/></span><span className="map-node-copy"><b>{device.name}</b><small>{device.id}</small></span><i className="map-node-state"/>
+    {devices.map(device=>{const p=point(device.id);return <button key={device.id} className={`map-node ${device.status} ${selected===device.id?"selected":""}`} style={{left:`${p.x}%`,top:`${p.y}%`}} onClick={()=>onSelect(device.id)} aria-pressed={selected===device.id} aria-label={lang==="ar"?`اختر ${device.name_ar||device.name}، الحالة ${device.status}`:`Select ${device.name}, status ${device.status}`}>
+      <span className="map-node-icon"><Icon type={device.type}/></span><span className="map-node-copy"><b>{lang==="ar"?(device.name_ar||device.name):device.name}</b><small>{device.id}</small></span><i className="map-node-state"/>
     </button>;})}
     <div className="map-hint"><span><i className="dot online"/>Operational</span><span><i className="dot degraded"/>Degraded</span><span><i className="dot offline"/>Offline</span></div>
   </div>;
@@ -152,5 +152,5 @@ function NetworkMap({devices,links,selected,onSelect}:{devices:Device[];links:Li
 
 function PanelHead({title,subtitle,tag}:{title:string;subtitle:string;tag?:string}){return <div className="panel-head"><div><h2>{title}</h2><p>{subtitle}</p></div>{tag&&<span className="tag">{tag}</span>}</div>}
 function Metric({label,value,detail,icon,tone=""}:{label:string;value:number;detail:string;icon:ReactNode;tone?:string}){return <div className="metric"><div className={`metric-symbol ${tone}`}>{icon}</div><div><small>{label}</small><strong>{value}</strong><span>{detail}</span></div></div>}
-function Status({status}:{status:string}){return <span className={`status ${status}`}>{status}</span>}
+function Status({status,lang="en"}:{status:string;lang?:"en"|"ar"}){const labels:Record<string,string>=lang==="ar"?{online:"متصل",degraded:"متأثر",offline:"متوقف",info:"معلومات",warning:"تحذير",critical:"حرج",open:"مفتوح",acknowledged:"تم الإقرار",resolved:"تم الحل"}:{};return <span className={`status ${status}`}>{labels[status]||status}</span>}
 function Meter({label,value}:{label:string;value:number}){return <div className="meter"><div><span>{label}</span><b>{value}%</b></div><div className="track"><i style={{width:`${value}%`}}/></div></div>}
