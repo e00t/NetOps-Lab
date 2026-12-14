@@ -138,6 +138,37 @@ def list_commands() -> list[dict]:
     return COMMANDS
 
 
+@app.get("/state")
+def lab_state() -> dict:
+    """Return a small, sanitized, independently validated lab state."""
+    with _lock:
+        _ensure_lab()
+        settings: dict[str, str] = {}
+        for line in SSH_CONFIG.read_text(encoding="utf-8").splitlines():
+            parts = line.strip().split(None, 1)
+            if len(parts) == 2 and not parts[0].startswith("#"):
+                settings[parts[0].lower()] = parts[1].strip().lower()
+        try:
+            validation = _execute(COMMAND_MAP["sshd -t -f /tmp/netops-lab/sshd_config"])
+            config_valid = validation.returncode == 0
+        except subprocess.TimeoutExpired:
+            config_valid = False
+        permit_root_login = settings.get("permitrootlogin", "default")
+        password_authentication = settings.get("passwordauthentication", "default")
+        hardened = (
+            permit_root_login == "no"
+            and password_authentication == "no"
+            and settings.get("pubkeyauthentication") == "yes"
+        )
+        return {
+            "permit_root_login": permit_root_login,
+            "password_authentication": password_authentication,
+            "public_key_authentication": settings.get("pubkeyauthentication", "default"),
+            "config_valid": config_valid,
+            "hardened": hardened and config_valid,
+        }
+
+
 @app.post("/command")
 def run_command(request: CommandRequest) -> dict:
     command = request.command.strip()
