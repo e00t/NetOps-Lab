@@ -3,6 +3,7 @@ import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from .containerlab import ContainerlabClient
 from .integrations import INTEGRATIONS
 from .models import FaultRequest
 from .simulator import LabSimulator
@@ -27,6 +28,12 @@ def health():
 def integrations():
     """Return supported lab connector metadata; no external systems are contacted."""
     return INTEGRATIONS
+
+
+@app.get("/api/v1/integrations/containerlab/status")
+def containerlab_status():
+    """Return Containerlab connection status and a sanitized lab inventory."""
+    return ContainerlabClient().status()
 
 
 @app.get("/api/v1/topology")
