@@ -63,4 +63,4 @@ No execution adapter may be enabled until all of the following have automated te
 
 ## Safe development rule
 
-Until these release gates pass, the application must remain in catalog/guided mode. Do not add shell execution, arbitrary command endpoints, remote command execution, learner-supplied targets, or real attack tooling to the public API.
+The current exact-command runner is a narrow local-only exception: it does not expose a shell, arbitrary arguments, pipes, redirects, user-supplied targets, or remote command execution. Do not expand it or expose it publicly until the remaining per-attempt identity, isolation, evidence, lifecycle, and cleanup gates pass. Never add arbitrary shell execution or learner-supplied targets to the public API.
