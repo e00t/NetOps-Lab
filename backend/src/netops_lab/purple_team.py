@@ -221,7 +221,7 @@ def closeout_purple_scenario(scenario_id: str, submission: PurpleCloseoutSubmiss
 
 @router.get("/scenarios/{scenario_id}/report")
 def purple_exercise_report(scenario_id: str, request: Request):
-    """Build a bilingual report from the scenario's in-memory assessment results only."""
+    """Build a bilingual report from this browser profile's stored assessment results only."""
     if scenario_id != SCENARIO["id"]:
         raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
     with _progress_lock:
