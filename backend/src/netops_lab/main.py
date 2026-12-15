@@ -12,8 +12,8 @@ from .addons.registry import AddonRegistry
 from .containerlab import ContainerlabClient
 from .integrations import INTEGRATIONS
 from .missions import MissionEngine, MissionSubmission
-from .purple_team import router as purple_team_router
 from .models import FaultRequest, LabCommandRequest
+from .purple_team import router as purple_team_router
 from .simulator import LabSimulator
 
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
