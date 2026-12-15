@@ -20,7 +20,7 @@ This document separates working features from remaining release blockers. A pass
 
 ## Release blockers for a production multi-user service
 
-1. **Registered identity:** decision selected: self-hosted Keycloak (no third-party identity subscription required). Still to implement: Keycloak + PostgreSQL deployment, Authorization Code + PKCE client, server-side JWT/JWKS validation, secure session lifecycle, roles, account recovery policy, and consent-based anonymous-progress migration. No login is available merely because this decision is documented.
+1. **Registered identity:** a development-only self-hosted Keycloak + PostgreSQL overlay and PKCE realm/client import have been added. Still to implement: application OIDC login/logout, server-side JWT/JWKS validation, secure session lifecycle, roles and endpoint authorization, account recovery policy, and consent-based anonymous-progress migration. The app does not yet authenticate users.
 2. **Per-attempt isolation:** replace the shared runner model with a controller that provisions a separate environment for each learner attempt. Prove filesystem, process, network, and evidence separation under concurrent use.
 3. **Authorization:** enforce learner ownership on every attempt, command, verification, reset, report, and instructor operation.
 4. **Instructor workspace:** implement and test instructor/admin roles, learner rosters, progress review, scenario assignment, and audit history. No such dashboard should be represented as available until implemented.
