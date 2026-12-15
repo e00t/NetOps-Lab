@@ -192,6 +192,12 @@ def reset_lab():
 
 
 
+@app.get("/api/v1/progress")
+def learning_progress():
+    """Return server-process assessment progress; it is not user-account persistence."""
+    return missions.progress()
+
+
 @app.get("/api/v1/missions")
 def mission_catalog():
     """List available deterministic training assessments."""
