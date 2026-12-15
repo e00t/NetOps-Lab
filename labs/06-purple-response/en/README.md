@@ -1,26 +1,41 @@
-# Lab 06 — Purple Team Response
+# Lab 06 — Purple Team Cross-Team Validation
 
-**Level:** Advanced · **Status:** Planned — not executable
+**Level:** Advanced · **Status:** Available — one validation scenario
 
-## Purpose
+## Objective
 
-This future exercise will connect a deterministic simulated activity, defensive detection, analyst decisions, and a post-exercise report.
+Correlate a fictional authorized Red Team test record with a Blue Team alert, match the detection rule, and choose a safe validation step inside the training lab.
 
-## Current implementation boundary
+## Run the exercise
 
-The current API does not expose `/api/v1/scenarios`, a scenario start endpoint, a scenario-specific alert stream, or a response/report endpoint. There is no integrated Purple Team scenario engine yet.
+1. Start the project from the repository root with `docker compose up --build`.
+2. Open the NetOps Lab workspace and select English.
+3. Find **Cross-team validation** below the Detection Center.
+4. Review the synthetic evidence, answer all three questions, and submit.
+5. Review the score, feedback, and awarded XP.
 
-The synthetic traffic generator and Mini SIEM are separate modules. Detection creates alerts from synthetic flow records; it does not automatically contain threats or execute response actions.
+## API endpoints
 
-Do not use commands from older drafts that reference `/api/scenarios`.
+- `GET /api/v1/purple/scenarios` — list scenarios.
+- `GET /api/v1/purple/scenarios/purple-ssh-detection-validation-001` — retrieve scenario details and evidence.
+- `POST /api/v1/purple/scenarios/purple-ssh-detection-validation-001/validate` — submit and validate answers.
 
-## Planned learning objectives
+Correct submission example:
 
-- Generate a bounded synthetic activity sequence.
-- Analyze the resulting alerts.
-- Choose and justify a simulated containment decision.
-- Verify recovery and produce an after-action report.
+```json
+{
+  "red_finding": "RED-TEST-014",
+  "blue_detection": "NET-001",
+  "validation_action": "correlate_evidence_and_retest_in_isolated_range"
+}
+```
 
-## Current alternative
+The first successful completion awards 175 XP. Progress is held in API process memory and resets when the server restarts.
 
-Use the [Traffic Center and Detection Engine](../../README.md) together with the [SOC Mission Center](../../cyber-range/README.md). These are separate capabilities today, not one integrated scenario.
+## Safety and implementation boundaries
+
+- All evidence and activity are fictional and training-only.
+- The exercise does not scan, exploit, block, or modify real systems.
+- Automated containment simulation and a post-exercise report are not implemented yet.
+- This is one Purple Team validation exercise, not a production-grade integrated Purple Team platform.
+
