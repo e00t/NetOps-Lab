@@ -197,11 +197,54 @@ RECOVERY_MISSION = {
     },
 }
 
+RECOVERY_DRILL_MISSION = {
+    **MISSION,
+    "id": "recovery-dr-drill-001",
+    "title": "Disaster recovery exercise and objectives",
+    "title_ar": "تمرين التعافي من الكوارث وأهداف الاستعادة",
+    "track": "recovery",
+    "xp": 160,
+    "estimated_minutes": 18,
+    "summary": "Evaluate a fictional recovery plan, distinguish RTO from RPO, and choose a dependency-aware staged failover sequence.",
+    "summary_ar": "قيّم خطة تعافٍ افتراضية، وميّز بين RTO وRPO، واختر تسلسل تحويل مرحلي يراعي اعتماديات الخدمة.",
+    "objectives": [
+        "Interpret the service recovery time and recovery point objectives.",
+        "Identify the dependency that must be restored before the application.",
+        "Choose a controlled failover sequence with post-recovery validation.",
+    ],
+    "objectives_ar": [
+        "فسّر هدفي زمن الاستعادة ونقطة الاستعادة للخدمة.",
+        "حدد الاعتمادية التي يجب استعادتها قبل التطبيق.",
+        "اختر تسلسل تحويل مضبوطًا يتبعه تحقق من سلامة الخدمة.",
+    ],
+    "evidence": [
+        {"timestamp": "2026-12-15T04:00:00Z", "source": "recovery-plan.pdf", "asset": "srv-app-01", "message": "Approved service objectives: RTO 60 minutes; RPO 15 minutes.", "message_ar": "أهداف الخدمة المعتمدة: RTO مدة 60 دقيقة؛ وRPO مدة 15 دقيقة."},
+        {"timestamp": "2026-12-15T04:05:00Z", "source": "dependency-map.csv", "asset": "srv-app-01", "message": "Application dependency order: network connectivity, database srv-db-01, then application srv-app-01.", "message_ar": "ترتيب اعتماديات التطبيق: اتصال الشبكة، ثم قاعدة البيانات srv-db-01، ثم التطبيق srv-app-01."},
+        {"timestamp": "2026-12-15T04:10:00Z", "source": "backup-status.json", "asset": "srv-db-01", "message": "Latest verified database recovery point is 8 minutes before the incident; integrity check passed.", "message_ar": "أحدث نقطة استعادة موثقة لقاعدة البيانات تسبق الحادث بثماني دقائق؛ واجتازت فحص السلامة."},
+        {"timestamp": "2026-12-15T04:15:00Z", "source": "change-window.txt", "asset": "recovery-site", "message": "Failover is authorized in the isolated recovery site only. Service owner approval is required before production traffic is redirected.", "message_ar": "التحويل مصرح به في موقع التعافي المعزول فقط. يلزم اعتماد مالك الخدمة قبل توجيه حركة الإنتاج."},
+    ],
+    "questions": {
+        "root_cause": {"prompt": "What does the approved RPO of 15 minutes define?", "prompt_ar": "ماذا يحدد هدف نقطة الاستعادة RPO البالغ 15 دقيقة؟", "options": [
+            {"value": "maximum_acceptable_data_loss_15m", "label": "The maximum acceptable data-loss window is 15 minutes", "label_ar": "الحد الأقصى المقبول لفقد البيانات هو 15 دقيقة"},
+            {"value": "service_restore_within_15m", "label": "The entire service must be restored within 15 minutes", "label_ar": "يجب استعادة الخدمة بالكامل خلال 15 دقيقة"},
+            {"value": "backup_retention_15_days", "label": "Backups must be retained for 15 days", "label_ar": "يجب الاحتفاظ بالنسخ الاحتياطية 15 يومًا"}]},
+        "affected_asset": {"prompt": "Which dependency must be restored before the application?", "prompt_ar": "أي اعتمادية يجب استعادتها قبل التطبيق؟", "options": [
+            {"value": "srv-db-01", "label": "srv-db-01 — database dependency", "label_ar": "srv-db-01 — قاعدة البيانات"},
+            {"value": "srv-app-01", "label": "srv-app-01 — application service", "label_ar": "srv-app-01 — خدمة التطبيق"},
+            {"value": "public_dns", "label": "An unrelated public DNS service", "label_ar": "خدمة DNS عامة غير مرتبطة"}]},
+        "containment": {"prompt": "What is the safest recovery sequence?", "prompt_ar": "ما تسلسل الاستعادة الأكثر أمانًا؟", "options": [
+            {"value": "restore_network_database_app_validate_then_approved_cutover", "label": "Restore network, database, then application in the isolated site; validate health before approved cutover", "label_ar": "استعد الشبكة ثم قاعدة البيانات ثم التطبيق في الموقع المعزول؛ وتحقق من الصحة قبل التحويل المعتمد"},
+            {"value": "redirect_production_before_validation", "label": "Redirect production traffic before validating the recovered services", "label_ar": "حوّل حركة الإنتاج قبل التحقق من الخدمات المستعادة"},
+            {"value": "restore_app_before_database", "label": "Restore the application before its database dependency", "label_ar": "استعد التطبيق قبل قاعدة البيانات التي يعتمد عليها"}]},
+    },
+}
+
 MISSION_DEFINITIONS = {
     MISSION["id"]: (MISSION, ANSWER_KEY),
     NETWORK_MISSION["id"]: (NETWORK_MISSION, {"root_cause": "dhcp_scope_exhaustion", "affected_asset": "srv-dhcp-01", "containment": "preserve_dhcp_logs_expand_scope"}),
     RED_MISSION["id"]: (RED_MISSION, {"root_cause": "10.40.0.0/24", "affected_asset": "lab-web-01", "containment": "confirm_window_and_passive_review"}),
     RECOVERY_MISSION["id"]: (RECOVERY_MISSION, {"root_cause": "bk-files-014", "affected_asset": "srv-files-01", "containment": "verify_manifest_then_restore_to_isolated_staging"}),
+    RECOVERY_DRILL_MISSION["id"]: (RECOVERY_DRILL_MISSION, {"root_cause": "maximum_acceptable_data_loss_15m", "affected_asset": "srv-db-01", "containment": "restore_network_database_app_validate_then_approved_cutover"}),
 }
 
 class MissionEngine:
@@ -330,6 +373,8 @@ class MissionEngine:
                     verified_skills.update({"red-method", "red-discovery"})
                 elif mission_id == "recovery-backup-validation-001":
                     verified_skills.update({"rec-backup", "rec-integrity", "rec-restore"})
+                elif mission_id == "recovery-dr-drill-001":
+                    verified_skills.update({"rec-drill"})
             linux_xp = 180 if self._linux_hardening_awarded else 0
             mission_xp = sum(MISSION_DEFINITIONS[item][0]["xp"] for item in completed)
             if self._linux_hardening_awarded:
