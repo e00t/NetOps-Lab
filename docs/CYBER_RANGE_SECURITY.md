@@ -2,9 +2,17 @@
 
 ## Current application boundary
 
-The current NetOps Lab backend is an in-memory simulator. Its metrics, devices, links, faults, and incidents are synthetic. The optional Containerlab connector is an inventory-only integration and must remain separate from learner execution.
+The network simulator, traffic metrics, devices, links, faults, and incidents remain in-memory and synthetic. Learner assessment progress and Purple Team results are stored separately in SQLite under anonymous browser-scoped profiles. This is not a registered-account or production multi-tenant identity system. The optional Containerlab connector is an inventory-only integration and must remain separate from learner execution.
 
 This document describes mandatory controls for future cyber-range execution. It does not state that these controls have already been implemented.
+
+## Browser profile storage
+
+- The session token is generated from 256 bits of randomness, delivered only in an HttpOnly, SameSite=Strict cookie, and never returned in API payloads.
+- SQLite stores a SHA-256 token hash, not the bearer token. Assessment data is keyed to that hash.
+- Use `NETOPS_COOKIE_SECURE=true` behind HTTPS. The local Docker Compose default is intentionally false for localhost HTTP only.
+- Cookie deletion or loss makes the anonymous profile unrecoverable. Do not use this mechanism as a substitute for account authentication, account recovery, or public multi-tenant access control.
+- Keep the API as a single instance until concurrent multi-worker state updates are protected by a reviewed transactional design.
 
 ## Threat model
 
