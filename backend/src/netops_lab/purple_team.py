@@ -100,7 +100,6 @@ def get_purple_scenario(scenario_id: str):
 @router.post("/scenarios/{scenario_id}/validate")
 def validate_purple_scenario(scenario_id: str, submission: PurpleSubmission):
     if scenario_id != SCENARIO["id"]:
-        from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
     checks = {
         key: getattr(submission, key) == expected
@@ -108,11 +107,19 @@ def validate_purple_scenario(scenario_id: str, submission: PurpleSubmission):
     }
     score = round(sum(checks.values()) / len(checks) * 100)
     passed = score == 100
+    xp_awarded = 0
+    global _completed
+    if passed:
+        with _progress_lock:
+            if not _completed:
+                _completed = True
+                xp_awarded = PURPLE_XP
     return {
         "scenario_id": scenario_id,
         "simulation_only": True,
         "status": "passed" if passed else "needs_review",
         "score": score,
+        "xp_awarded": xp_awarded,
         "checks": checks,
         "feedback": {
             "red_finding": "Correlated the authorized Red Team evidence." if checks["red_finding"] else "Use the approved exercise record, not the change or control register.",
