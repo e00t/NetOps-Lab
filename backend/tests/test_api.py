@@ -155,6 +155,33 @@ def test_mission_submission_rejects_unknown_fields():
     assert result.status_code == 422
 
 
+
+def test_network_dhcp_mission_is_available_and_awards_its_own_xp():
+    catalog = client.get("/api/v1/missions").json()
+    assert {item["id"] for item in catalog} == {
+        "soc-ssh-triage-001", "network-dhcp-triage-001"
+    }
+    detail = client.get("/api/v1/missions/network-dhcp-triage-001")
+    assert detail.status_code == 200
+    assert detail.json()["track"] == "network"
+    assert len(detail.json()["evidence"]) == 4
+    assert all(item.get("message_ar") for item in detail.json()["evidence"])
+
+    started = client.post("/api/v1/missions/network-dhcp-triage-001/attempts")
+    assert started.status_code == 201
+    attempt_id = started.json()["attempt_id"]
+    result = client.post(f"/api/v1/attempts/{attempt_id}/submit", json={
+        "root_cause": "dhcp_scope_exhaustion",
+        "affected_asset": "srv-dhcp-01",
+        "containment": "preserve_dhcp_logs_expand_scope",
+    })
+    assert result.status_code == 200
+    assert result.json()["status"] == "passed"
+    assert result.json()["score"] == 100
+    assert result.json()["xp_awarded"] == 100
+    assert result.json()["feedback_ar"]["containment"].startswith("صحيح")
+
+
 def test_unknown_mission_and_attempt_return_404():
     assert client.get("/api/v1/missions/unknown").status_code == 404
     assert client.post("/api/v1/missions/unknown/attempts").status_code == 404
