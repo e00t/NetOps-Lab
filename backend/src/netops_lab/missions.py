@@ -504,7 +504,7 @@ class MissionEngine:
             }
 
     @classmethod
-    def from_state(cls, state: dict | None) -> "MissionEngine":
+    def from_state(cls, state: dict | None) -> MissionEngine:
         """Restore one learner's assessment state from the durable profile store."""
         engine = cls()
         if not state:
