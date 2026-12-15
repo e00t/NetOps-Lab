@@ -117,3 +117,25 @@ def test_unknown_purple_scenario_returns_404():
     assert client.post("/api/v1/purple/scenarios/unknown/validate", json={
         "red_finding": "x", "blue_detection": "y", "validation_action": "z"
     }).status_code == 404
+
+
+
+def test_purple_progress_and_report_survive_browser_session_reload():
+    client.cookies.clear()
+    client.get("/api/v1/profile")
+    cookie = client.cookies.get("netops_session")
+    passed = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/validate", json={
+        "red_finding": "RED-TEST-014",
+        "blue_detection": "NET-001",
+        "validation_action": "correlate_evidence_and_retest_in_isolated_range",
+    })
+    assert passed.status_code == 200
+    assert passed.json()["xp_awarded"] == 175
+
+    client.cookies.clear()
+    client.cookies.set("netops_session", cookie)
+    restored = client.get("/api/v1/progress").json()
+    assert restored["purple_xp"] == 175
+    report = client.get(f"/api/v1/purple/scenarios/{SCENARIO_ID}/report").json()
+    assert report["report_status"] == "awaiting_closeout"
+    assert report["persistence"] == "sqlite_browser_profile"
