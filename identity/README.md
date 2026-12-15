@@ -8,7 +8,7 @@ This optional development overlay starts a local Keycloak identity server backed
 
 ## Local development
 
-1. Copy the example variables below into a local `.env` file in the repository root. Never commit it.
+1. Copy `identity/.env.example` to `.env` in the repository root, then edit the three values. Never commit `.env`.
 2. Set three different strong random values for the Keycloak bootstrap admin password and database password. For example, generate values with your operating system password manager or cryptographic random generator.
 3. Start the existing app plus identity services:
 
@@ -20,6 +20,8 @@ docker compose -f docker-compose.yml -f compose.identity.yml --profile identity 
 5. The public web client uses Authorization Code Flow and requires PKCE S256. Direct Access Grants and implicit flow are disabled.
 
 ## Required local environment
+
+The repository template is [`identity/.env.example`](.env.example). Copy it to the repository-root `.env` file before starting Compose.
 
 ```dotenv
 KEYCLOAK_ADMIN_USERNAME=local-admin
