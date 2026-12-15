@@ -410,6 +410,8 @@ class MissionEngine:
             for mission_id in completed:
                 if mission_id == "network-dhcp-triage-001":
                     verified_skills.update({"net-basics", "net-ops"})
+                elif mission_id == "network-traffic-analysis-001":
+                    verified_skills.add("net-packet")
                 elif mission_id == "soc-ssh-triage-001":
                     verified_skills.update({"blue-logs", "blue-detect", "blue-investigate"})
                 elif mission_id == "red-authorized-scope-001":
