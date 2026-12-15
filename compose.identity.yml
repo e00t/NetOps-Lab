@@ -1,4 +1,8 @@
 services:
+  api:
+    networks:
+      - identity-internal
+
   identity-db:
     image: postgres:16.6-alpine
     profiles: ["identity"]
