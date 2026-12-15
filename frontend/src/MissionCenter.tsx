@@ -92,6 +92,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
       const data = await response.json();
       if (!response.ok) throw new Error(t.error);
       setResult(data as AttemptResult);
+      if ((data as AttemptResult).status === "passed") window.dispatchEvent(new Event("netops-progress-updated"));
     } catch {
       setError(true);
     } finally { setBusy(false); }
