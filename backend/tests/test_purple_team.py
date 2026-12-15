@@ -20,6 +20,13 @@ def test_purple_scenario_is_bilingual_and_simulation_only():
     assert all(item.get("message_ar") for item in body["evidence"])
     assert set(body["questions"]) == {"red_finding", "blue_detection", "validation_action"}
 
+    blocked_closeout = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/closeout", json={
+        "containment": "preserve_evidence_then_isolate_in_lab",
+        "recovery_check": "verify_service_health_and_detection_retest",
+        "report_status": "document_timeline_evidence_and_residual_risk",
+    })
+    assert blocked_closeout.status_code == 409
+
 
 def test_purple_validation_passes_only_when_evidence_detection_and_safe_retest_match():
     result = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/validate", json={
@@ -86,6 +93,9 @@ def test_purple_validation_rejects_unsafe_production_action_and_unknown_fields()
     assert unsafe.json()["status"] == "needs_review"
     assert unsafe.json()["score"] == 67
     assert unsafe.json()["checks"]["validation_action"] is False
+    report = client.get(f"/api/v1/purple/scenarios/{SCENARIO_ID}/report").json()
+    assert report["report_status"] == "needs_review"
+    assert report["timeline"][-1]["status"] == "needs_review"
 
     extra = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/validate", json={
         "red_finding": "RED-TEST-014",
