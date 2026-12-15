@@ -80,6 +80,45 @@ ANSWER_KEY = {
 }
 
 
+
+NETWORK_MISSION = {
+    **MISSION,
+    "id": "network-dhcp-triage-001",
+    "title": "DHCP address allocation incident",
+    "title_ar": "التحقيق في تعطل توزيع عناوين DHCP",
+    "track": "network",
+    "xp": 100,
+    "estimated_minutes": 12,
+    "summary": "Investigate a simulated DHCP address-pool outage and select a safe recovery action.",
+    "summary_ar": "حقق في نفاد عناوين DHCP الافتراضي واختر إجراء استعادة آمنًا.",
+    "objectives": ["Correlate client symptoms with DHCP scope evidence.", "Identify the affected service.", "Choose a safe recovery action."],
+    "objectives_ar": ["اربط أعراض الأجهزة بأدلة نطاق DHCP.", "حدد الخدمة المتأثرة.", "اختر إجراء استعادة آمنًا."],
+    "evidence": [
+        {"timestamp": "2026-12-15T09:02:11Z", "source": "client-events", "asset": "ws-fin-04", "message": "DHCP discover sent; no offer received after retry.", "message_ar": "أرسل الجهاز طلب DHCP ولم يتلقَّ عرض عنوان بعد إعادة المحاولة."},
+        {"timestamp": "2026-12-15T09:02:18Z", "source": "client-events", "asset": "ws-fin-07", "message": "APIPA address assigned after DHCP timeout.", "message_ar": "عيّن الجهاز عنوانًا ذاتيًا بعد انتهاء مهلة DHCP."},
+        {"timestamp": "2026-12-15T09:03:02Z", "source": "dhcp-service", "asset": "srv-dhcp-01", "message": "Scope 10.20.30.0/24 reports zero available leases.", "message_ar": "يُظهر نطاق 10.20.30.0/24 عدم وجود عناوين إيجار متاحة."},
+        {"timestamp": "2026-12-15T09:03:16Z", "source": "switch-events", "asset": "sw-dist", "message": "Client VLAN 30 uplink remains operational.", "message_ar": "وصلة VLAN 30 على المحول تعمل بصورة طبيعية."}
+    ],
+    "questions": {
+        "root_cause": {"prompt": "What best explains the symptoms?", "prompt_ar": "ما التفسير الأقرب للأعراض؟", "options": [
+            {"value": "dhcp_scope_exhaustion", "label": "The DHCP scope has no free leases", "label_ar": "نفاد عناوين الإيجار في نطاق DHCP"},
+            {"value": "switch_uplink_failure", "label": "The distribution switch uplink is down", "label_ar": "تعطل وصلة محول التوزيع"},
+            {"value": "dns_failure", "label": "DNS resolution is unavailable", "label_ar": "تعطل تحليل أسماء DNS"}]},
+        "affected_asset": {"prompt": "Which asset should be checked first?", "prompt_ar": "ما الأصل الذي ينبغي فحصه أولًا؟", "options": [
+            {"value": "srv-dhcp-01", "label": "srv-dhcp-01 — DHCP service", "label_ar": "srv-dhcp-01 — خدمة DHCP"},
+            {"value": "sw-dist", "label": "sw-dist — distribution switch", "label_ar": "sw-dist — محول التوزيع"},
+            {"value": "srv-app-01", "label": "srv-app-01 — application server", "label_ar": "srv-app-01 — خادم التطبيقات"}]},
+        "containment": {"prompt": "What is the safest initial recovery action?", "prompt_ar": "ما إجراء الاستعادة الأولي الأكثر أمانًا؟", "options": [
+            {"value": "preserve_dhcp_logs_expand_scope", "label": "Preserve logs, verify reservations, then expand the approved scope", "label_ar": "احفظ السجلات وتحقق من الحجوزات ثم وسّع النطاق وفق الإجراء المعتمد"},
+            {"value": "restart_all_switches", "label": "Restart all switches", "label_ar": "أعد تشغيل جميع المحولات"},
+            {"value": "disable_dhcp", "label": "Disable DHCP across the site", "label_ar": "عطّل DHCP في الموقع بالكامل"}]}
+    }
+}
+MISSION_DEFINITIONS = {
+    MISSION["id"]: (MISSION, ANSWER_KEY),
+    NETWORK_MISSION["id"]: (NETWORK_MISSION, {"root_cause": "dhcp_scope_exhaustion", "affected_asset": "srv-dhcp-01", "containment": "preserve_dhcp_logs_expand_scope"}),
+}
+
 class MissionEngine:
     """In-memory, deterministic assessment engine; it does not execute system commands."""
 
@@ -92,24 +131,17 @@ class MissionEngine:
     @staticmethod
     def catalog() -> list[dict]:
         return [{
-            "id": MISSION["id"],
-            "title": MISSION["title"],
-            "title_ar": MISSION["title_ar"],
-            "track": MISSION["track"],
-            "difficulty": MISSION["difficulty"],
-            "xp": MISSION["xp"],
-            "estimated_minutes": MISSION["estimated_minutes"],
-            "summary": MISSION["summary"],
-            "summary_ar": MISSION["summary_ar"],
-            "objectives": MISSION["objectives"],
-            "objectives_ar": MISSION["objectives_ar"],
-        }]
+            "id": mission["id"], "title": mission["title"], "title_ar": mission["title_ar"],
+            "track": mission["track"], "difficulty": mission["difficulty"], "xp": mission["xp"],
+            "estimated_minutes": mission["estimated_minutes"], "summary": mission["summary"],
+            "summary_ar": mission["summary_ar"], "objectives": mission["objectives"],
+            "objectives_ar": mission["objectives_ar"],
+        } for mission, _ in MISSION_DEFINITIONS.values()]
 
     @staticmethod
     def get_mission(mission_id: str) -> dict | None:
-        if mission_id != MISSION["id"]:
-            return None
-        return MISSION
+        definition = MISSION_DEFINITIONS.get(mission_id)
+        return definition[0] if definition else None
 
     def start(self, mission_id: str) -> dict | None:
         mission = self.get_mission(mission_id)
@@ -142,15 +174,16 @@ class MissionEngine:
                 return None
             if attempt["status"] != "in_progress":
                 return {"error": "attempt_already_submitted", "attempt": self._public_attempt(attempt)}
+            mission, answer_key = MISSION_DEFINITIONS[attempt["mission_id"]]
             checks = {
                 key: getattr(submission, key) == expected
-                for key, expected in ANSWER_KEY.items()
+                for key, expected in answer_key.items()
             }
             score = round(sum(checks.values()) / len(checks) * 100)
             passed = score == 100
             xp_awarded = 0
             if passed and attempt["mission_id"] not in self._first_completion_awarded:
-                xp_awarded = MISSION["xp"]
+                xp_awarded = mission["xp"]
                 self._first_completion_awarded.add(attempt["mission_id"])
             attempt.update({
                 "status": "passed" if passed else "failed",
@@ -158,14 +191,14 @@ class MissionEngine:
                 "score": score,
                 "xp_awarded": xp_awarded,
                 "feedback": {
-                    "root_cause": "Correct: repeated invalid SSH login attempts indicate password guessing." if checks["root_cause"] else "Review the repeated failed SSH authentication events.",
-                    "affected_asset": "Correct: the evidence identifies srv-app-01." if checks["affected_asset"] else "Use the asset field attached to the authentication events.",
-                    "containment": "Correct: preserve evidence and validate scope before applying a targeted block." if checks["containment"] else "Avoid destructive actions; preserve evidence and use proportionate containment.",
+                    "root_cause": "Correct: the evidence supports the identified root cause." if checks["root_cause"] else "Re-check the event pattern and supporting service evidence.",
+                    "affected_asset": "Correct: the selected asset is supported by the evidence." if checks["affected_asset"] else "Use the asset and service fields attached to the evidence.",
+                    "containment": "Correct: the response is proportionate and preserves evidence." if checks["containment"] else "Avoid broad or destructive changes; preserve evidence and validate scope first.",
                 },
                 "feedback_ar": {
-                    "root_cause": "صحيح: تكرار محاولات SSH الفاشلة يشير إلى تخمين كلمات المرور." if checks["root_cause"] else "راجع تكرار أحداث فشل المصادقة عبر SSH.",
-                    "affected_asset": "صحيح: الأدلة تحدد الخادم srv-app-01." if checks["affected_asset"] else "اعتمد على حقل الأصل المرتبط بأحداث المصادقة.",
-                    "containment": "صحيح: احفظ الأدلة وحدد النطاق قبل تطبيق الحظر المستهدف." if checks["containment"] else "تجنب الإجراءات المدمرة؛ احفظ الأدلة واختر احتواءً متناسبًا.",
+                    "root_cause": "صحيح: الأدلة تدعم تحديد السبب الجذري." if checks["root_cause"] else "راجع نمط الأحداث وأدلة الخدمة المرتبطة بها.",
+                    "affected_asset": "صحيح: الأصل المختار تدعمه الأدلة." if checks["affected_asset"] else "اعتمد على حقول الأصل والخدمة في الأدلة.",
+                    "containment": "صحيح: الإجراء متناسب ويحافظ على الأدلة." if checks["containment"] else "تجنب التغييرات الواسعة أو المدمرة؛ احفظ الأدلة وحدد النطاق أولًا.",
                 },
             })
             return self._public_attempt(attempt)
