@@ -488,8 +488,46 @@ class MissionEngine:
             self._linux_hardening_awarded = True
             return 180
 
+    def to_state(self) -> dict:
+        """Serialize only this learner's attempts and verified completion state."""
+        with self._lock:
+            attempts = []
+            for attempt in self._attempts.values():
+                item = dict(attempt)
+                item["started_at"] = item["started_at"].isoformat()
+                item["completed_at"] = item["completed_at"].isoformat() if item["completed_at"] else None
+                attempts.append(item)
+            return {
+                "attempts": attempts,
+                "first_completion_awarded": sorted(self._first_completion_awarded),
+                "linux_hardening_awarded": self._linux_hardening_awarded,
+            }
+
+    @classmethod
+    def from_state(cls, state: dict | None) -> "MissionEngine":
+        """Restore one learner's assessment state from the durable profile store."""
+        engine = cls()
+        if not state:
+            return engine
+        for item in state.get("attempts", []):
+            if item.get("mission_id") not in MISSION_DEFINITIONS:
+                continue
+            attempt = dict(item)
+            attempt["started_at"] = datetime.fromisoformat(attempt["started_at"])
+            attempt["completed_at"] = (
+                datetime.fromisoformat(attempt["completed_at"])
+                if attempt.get("completed_at") else None
+            )
+            engine._attempts[attempt["id"]] = attempt
+        engine._first_completion_awarded = {
+            mission_id for mission_id in state.get("first_completion_awarded", [])
+            if mission_id in MISSION_DEFINITIONS
+        }
+        engine._linux_hardening_awarded = bool(state.get("linux_hardening_awarded", False))
+        return engine
+
     def progress(self) -> dict:
-        """Return assessment-backed progress for the current server process."""
+        """Return assessment-backed progress for the current browser profile."""
         with self._lock:
             completed = sorted(self._first_completion_awarded)
             verified_skills: set[str] = set()
@@ -521,5 +559,5 @@ class MissionEngine:
                 "mission_xp": mission_xp,
                 "linux_lab_xp": linux_xp,
                 "total_xp": mission_xp + linux_xp,
-                "progress_scope": "in_memory",
+                "progress_scope": "persistent_browser_profile",
             }
