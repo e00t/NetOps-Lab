@@ -39,13 +39,23 @@ def test_purple_validation_passes_only_when_evidence_detection_and_safe_retest_m
     assert progress["purple_xp"] == 175
     assert progress["total_xp"] >= 175
 
+    closeout = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/closeout", json={
+        "containment": "preserve_evidence_then_isolate_in_lab",
+        "recovery_check": "verify_service_health_and_detection_retest",
+        "report_status": "document_timeline_evidence_and_residual_risk",
+    })
+    assert closeout.status_code == 200
+    assert closeout.json()["xp_awarded"] == 75
+    assert closeout.json()["status"] == "passed"
+    assert client.get("/api/v1/progress").json()["purple_xp"] == 250
+
     repeated = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/validate", json={
         "red_finding": "RED-TEST-014",
         "blue_detection": "NET-001",
         "validation_action": "correlate_evidence_and_retest_in_isolated_range",
     })
     assert repeated.json()["xp_awarded"] == 0
-    assert client.get("/api/v1/progress").json()["purple_xp"] == 175
+    assert client.get("/api/v1/progress").json()["purple_xp"] == 250
 
 
 def test_purple_validation_rejects_unsafe_production_action_and_unknown_fields():
