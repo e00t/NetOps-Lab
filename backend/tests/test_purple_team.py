@@ -33,7 +33,7 @@ def test_purple_validation_passes_only_when_evidence_detection_and_safe_retest_m
     assert body["status"] == "passed"
     assert body["score"] == 100
     assert all(body["checks"].values())
-    assert body["feedback_ar"]["validation_action"].startswith("ظل التحقق")\n    progress = client.get("/api/v1/progress").json()\n    assert SCENARIO_ID in progress["completed_missions"]\n    assert progress["purple_xp"] == 175\n    assert progress["total_xp"] >= 175\n\n    repeated = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/validate", json={\n        "red_finding": "RED-TEST-014",\n        "blue_detection": "NET-001",\n        "validation_action": "correlate_evidence_and_retest_in_isolated_range",\n    })\n    assert repeated.json()["xp_awarded"] == 0\n    assert client.get("/api/v1/progress").json()["purple_xp"] == 175
+    assert body["feedback_ar"]["validation_action"].startswith("ظل التحقق")\n    progress = client.get("/api/v1/progress").json()\n    assert SCENARIO_ID in progress["completed_scenarios"]\n    assert progress["purple_xp"] == 175\n    assert progress["total_xp"] >= 175\n\n    repeated = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/validate", json={\n        "red_finding": "RED-TEST-014",\n        "blue_detection": "NET-001",\n        "validation_action": "correlate_evidence_and_retest_in_isolated_range",\n    })\n    assert repeated.json()["xp_awarded"] == 0\n    assert client.get("/api/v1/progress").json()["purple_xp"] == 175
 
 
 def test_purple_validation_rejects_unsafe_production_action_and_unknown_fields():
