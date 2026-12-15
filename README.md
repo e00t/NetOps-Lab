@@ -182,7 +182,7 @@ Faults only change simulator state in memory. They do not generate packets or tr
 
 - `GET /health`
 - `GET /api/v1/lab/commands`\n- `POST /api/v1/lab/command`
-- `POST /api/v1/lab/verify`\n- `GET /api/v1/progress` (assessment-backed progress for the current server process)
+- `POST /api/v1/lab/verify`\n- `GET /api/v1/profile` (anonymous browser profile metadata) and `GET /api/v1/progress` (persistent assessment-backed progress for that browser profile)
 - `GET /api/v1/missions`
 - `GET /api/v1/missions/{mission_id}`
 - `POST /api/v1/missions/{mission_id}/attempts`
