@@ -155,10 +155,53 @@ RED_MISSION = {
             {"value": "exploit_production", "label": "Exploit the production API to validate impact", "label_ar": "استغل واجهة API الإنتاجية للتحقق من الأثر"}]}
     }
 }
+RECOVERY_MISSION = {
+    **MISSION,
+    "id": "recovery-backup-validation-001",
+    "title": "Backup integrity and recovery readiness",
+    "title_ar": "التحقق من سلامة النسخ وجاهزية الاستعادة",
+    "track": "recovery",
+    "xp": 130,
+    "estimated_minutes": 15,
+    "summary": "Review fictional backup evidence, select a trusted recovery point, and plan a safe staged restoration.",
+    "summary_ar": "راجع أدلة نسخ احتياطية افتراضية، وحدد نقطة استعادة موثوقة، وخطط لاستعادة مرحلية آمنة.",
+    "objectives": [
+        "Compare backup timestamps and integrity evidence.",
+        "Identify the approved recovery asset and trusted restore point.",
+        "Choose a staged restoration process that preserves the current system state.",
+    ],
+    "objectives_ar": [
+        "قارن أوقات النسخ الاحتياطية وأدلة سلامتها.",
+        "حدد الأصل ونقطة الاستعادة الموثوقة والمعتمدة.",
+        "اختر عملية استعادة مرحلية تحافظ على حالة النظام الحالية.",
+    ],
+    "evidence": [
+        {"timestamp": "2026-12-15T01:00:00Z", "source": "backup-catalog.json", "asset": "backup-job-files-01", "message": "Snapshot bk-files-014 completed for srv-files-01; status: completed; retention: 30 days.", "message_ar": "اكتمل النسخ bk-files-014 للخادم srv-files-01؛ الحالة: مكتمل؛ مدة الاحتفاظ: 30 يومًا."},
+        {"timestamp": "2026-12-15T02:00:00Z", "source": "integrity-report.txt", "asset": "backup-bk-files-014", "message": "Manifest verification passed. SHA-256 checksums match the recorded trusted manifest.", "message_ar": "اجتاز النسخ التحقق من البيان؛ تطابقت بصمات SHA-256 مع البيان الموثوق المسجل."},
+        {"timestamp": "2026-12-15T03:00:00Z", "source": "backup-catalog.json", "asset": "backup-job-files-01", "message": "Newer snapshot bk-files-015 completed, but integrity status is UNKNOWN; verification was not completed.", "message_ar": "اكتمل نسخ أحدث باسم bk-files-015، لكن حالة السلامة غير معروفة ولم يكتمل التحقق."},
+        {"timestamp": "2026-12-15T03:12:00Z", "source": "change-record.txt", "asset": "srv-files-01", "message": "Restore authorization: staging environment only. Preserve the current production state; service owner approval is required before cutover.", "message_ar": "تفويض الاستعادة: بيئة التجهيز فقط. حافظ على حالة الإنتاج الحالية، ويلزم اعتماد مالك الخدمة قبل التحويل."},
+    ],
+    "questions": {
+        "root_cause": {"prompt": "Which snapshot is currently trusted for a recovery test?", "prompt_ar": "أي نسخة موثوقة حاليًا لاختبار الاستعادة؟", "options": [
+            {"value": "bk-files-014", "label": "bk-files-014 — integrity verified", "label_ar": "bk-files-014 — تم التحقق من سلامتها"},
+            {"value": "bk-files-015", "label": "bk-files-015 — newer but unverified", "label_ar": "bk-files-015 — أحدث ولكن لم يتم التحقق منها"},
+            {"value": "latest_without_validation", "label": "Always use the newest snapshot without validation", "label_ar": "استخدم أحدث نسخة دائمًا دون تحقق"}]},
+        "affected_asset": {"prompt": "Which asset is explicitly authorized for the staged restore?", "prompt_ar": "ما الأصل المصرح باستعادته في بيئة التجهيز؟", "options": [
+            {"value": "srv-files-01", "label": "srv-files-01 — file service", "label_ar": "srv-files-01 — خدمة الملفات"},
+            {"value": "srv-app-01", "label": "srv-app-01 — application server", "label_ar": "srv-app-01 — خادم التطبيقات"},
+            {"value": "production_cutover", "label": "Production environment cutover", "label_ar": "التحويل إلى بيئة الإنتاج"}]},
+        "containment": {"prompt": "What is the safest next recovery action?", "prompt_ar": "ما إجراء الاستعادة التالي الأكثر أمانًا؟", "options": [
+            {"value": "verify_manifest_then_restore_to_isolated_staging", "label": "Reconfirm the manifest, restore to isolated staging, and run service checks before any approved cutover", "label_ar": "أعد التحقق من البيان، واستعد في بيئة تجهيز معزولة، ثم افحص الخدمة قبل أي تحويل معتمد"},
+            {"value": "overwrite_production_immediately", "label": "Overwrite production immediately with the newest snapshot", "label_ar": "استبدل بيئة الإنتاج فورًا بأحدث نسخة"},
+            {"value": "disable_backup_validation", "label": "Disable integrity checks to speed up recovery", "label_ar": "عطّل فحوصات السلامة لتسريع الاستعادة"}]},
+    },
+}
+
 MISSION_DEFINITIONS = {
     MISSION["id"]: (MISSION, ANSWER_KEY),
     NETWORK_MISSION["id"]: (NETWORK_MISSION, {"root_cause": "dhcp_scope_exhaustion", "affected_asset": "srv-dhcp-01", "containment": "preserve_dhcp_logs_expand_scope"}),
     RED_MISSION["id"]: (RED_MISSION, {"root_cause": "10.40.0.0/24", "affected_asset": "lab-web-01", "containment": "confirm_window_and_passive_review"}),
+    RECOVERY_MISSION["id"]: (RECOVERY_MISSION, {"root_cause": "bk-files-014", "affected_asset": "srv-files-01", "containment": "verify_manifest_then_restore_to_isolated_staging"}),
 }
 
 class MissionEngine:
@@ -285,6 +328,8 @@ class MissionEngine:
                     verified_skills.update({"blue-logs", "blue-detect", "blue-investigate"})
                 elif mission_id == "red-authorized-scope-001":
                     verified_skills.update({"red-method", "red-discovery"})
+                elif mission_id == "recovery-backup-validation-001":
+                    verified_skills.update({"rec-backup", "rec-integrity", "rec-restore"})
             linux_xp = 180 if self._linux_hardening_awarded else 0
             mission_xp = sum(MISSION_DEFINITIONS[item][0]["xp"] for item in completed)
             if self._linux_hardening_awarded:
