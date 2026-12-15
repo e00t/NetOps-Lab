@@ -1,6 +1,6 @@
 # Architecture
 
-The React + TypeScript client communicates with FastAPI over HTTP/JSON. FastAPI owns the in-memory state through a deterministic `LabSimulator`.
+The React + TypeScript client communicates with FastAPI over HTTP/JSON. FastAPI owns the in-memory virtual network state through a deterministic `LabSimulator`. Learner assessment progress and Purple Team results are stored separately in SQLite under anonymous browser-scoped sessions.
 
 The simulator starts with five synthetic devices and four logical links. A validated fault request updates simulated properties, records an event, and creates an incident. Reset recreates the baseline topology.
 
