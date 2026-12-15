@@ -37,6 +37,14 @@ Training domains:
 
 The UI must display the active tier clearly. Guided exercises must never be labelled as live or hands-on execution.
 
+## Current learner progress storage
+
+- Anonymous browser profiles are keyed by a cryptographically random, HttpOnly, SameSite=Strict cookie; only a SHA-256 hash of the token is stored in SQLite.
+- Mission attempts, first-completion XP, Linux hardening completion, Purple Team stage results, and post-exercise reports are scoped to that browser profile.
+- Docker Compose stores the database in the named `netops-data` volume. Set `NETOPS_COOKIE_SECURE=true` when serving over HTTPS.
+- Clearing browser cookies loses access to the anonymous profile. There is no account recovery, email identity, cross-device sync, or multi-tenant operator console.
+- The current deployment is intended as a single local instance. Do not horizontally scale API workers or expose it as a public multi-user service without a transactional persistence and identity review.
+
 ## First vertical slice
 
 Deliver one complete, verifiable Blue Team exercise before adding offensive tooling:
