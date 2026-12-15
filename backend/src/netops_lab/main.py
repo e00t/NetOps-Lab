@@ -3,7 +3,7 @@ import os
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .addons.detection import DetectionEngine
@@ -16,9 +16,10 @@ from .models import FaultRequest, LabCommandRequest
 from .purple_team import purple_progress
 from .purple_team import router as purple_team_router
 from .simulator import LabSimulator
+from .state_store import COOKIE_MAX_AGE, COOKIE_NAME, get_or_create_session, get_profile_state, set_profile_state
 
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
-              description="Safe in-memory network operations training simulator.")
+              description="Safe network operations training simulator with persistent browser-scoped learning progress.")
 app.include_router(purple_team_router)
 origins = [origin.strip() for origin in os.getenv(
     "NETOPS_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
@@ -28,14 +29,65 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=Fals
 
 lab = LabSimulator()
 missions = MissionEngine()
+_default_missions = missions
+_mission_engines: dict[str, MissionEngine] = {}
 traffic_engine = TrafficEngine()
 detection_engine = DetectionEngine()
 LAB_RUNNER_URL = os.getenv("NETOPS_LAB_RUNNER_URL", "").rstrip("/")
 
 
+def _mission_engine(session_hash: str) -> MissionEngine:
+    # Keep the module-level engine override available for isolated unit tests.
+    if missions is not _default_missions:
+        return missions
+    if session_hash not in _mission_engines:
+        state = get_profile_state(session_hash, "missions")
+        _mission_engines[session_hash] = MissionEngine.from_state(state)
+    return _mission_engines[session_hash]
+
+
+def _save_mission_engine(session_hash: str, engine: MissionEngine) -> None:
+    if missions is _default_missions:
+        set_profile_state(session_hash, "missions", engine.to_state())
+
+
+@app.middleware("http")
+async def browser_profile_session(request: Request, call_next):
+    if request.url.path.startswith("/api/"):
+        session_hash, token, is_new = get_or_create_session(
+            request.cookies.get(COOKIE_NAME)
+        )
+        request.state.session_hash = session_hash
+        response = await call_next(request)
+        if is_new:
+            response.set_cookie(
+                COOKIE_NAME,
+                token,
+                max_age=COOKIE_MAX_AGE,
+                httponly=True,
+                secure=os.getenv("NETOPS_COOKIE_SECURE", "false").lower() == "true",
+                samesite="strict",
+                path="/",
+            )
+        return response
+    return await call_next(request)
+
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "netops-lab-api"}
+
+
+@app.get("/api/v1/profile")
+def browser_profile(request: Request):
+    """Describe the anonymous browser profile without exposing its session token."""
+    return {
+        "profile_type": "anonymous_browser",
+        "persistence": "sqlite",
+        "recovery": "This profile is tied to this browser cookie; clearing cookies loses access.",
+        "profile_scope": "single_browser",
+    }
 
 
 @app.get("/api/v1/integrations")
@@ -196,10 +248,10 @@ def reset_lab():
 
 
 @app.get("/api/v1/progress")
-def learning_progress():
-    """Return server-process assessment progress; it is not user-account persistence."""
-    progress = missions.progress()
-    purple = purple_progress()
+def learning_progress(request: Request):
+    """Return durable assessment progress for the current anonymous browser profile."""
+    progress = _mission_engine(request.state.session_hash).progress()
+    purple = purple_progress(request.state.session_hash)
     progress["completed_scenarios"] = purple["completed_scenarios"]
     progress["total_xp"] += purple["purple_xp"]
     progress["assessments_passed"] += purple["assessments_passed"]
@@ -222,28 +274,32 @@ def mission_detail(mission_id: str):
 
 
 @app.post("/api/v1/missions/{mission_id}/attempts", status_code=201)
-def start_mission_attempt(mission_id: str):
-    attempt = missions.start(mission_id)
+def start_mission_attempt(mission_id: str, request: Request):
+    engine = _mission_engine(request.state.session_hash)
+    attempt = engine.start(mission_id)
     if attempt is None:
         raise HTTPException(status_code=404, detail="Mission not found.")
+    _save_mission_engine(request.state.session_hash, engine)
     return attempt
 
 
 @app.get("/api/v1/attempts/{attempt_id}")
-def get_mission_attempt(attempt_id: str):
-    attempt = missions.get_attempt(attempt_id)
+def get_mission_attempt(attempt_id: str, request: Request):
+    attempt = _mission_engine(request.state.session_hash).get_attempt(attempt_id)
     if attempt is None:
         raise HTTPException(status_code=404, detail="Attempt not found.")
     return attempt
 
 
 @app.post("/api/v1/attempts/{attempt_id}/submit")
-def submit_mission_attempt(attempt_id: str, submission: MissionSubmission):
-    result = missions.submit(attempt_id, submission)
+def submit_mission_attempt(attempt_id: str, submission: MissionSubmission, request: Request):
+    engine = _mission_engine(request.state.session_hash)
+    result = engine.submit(attempt_id, submission)
     if result is None:
         raise HTTPException(status_code=404, detail="Attempt not found.")
     if result.get("error") == "attempt_already_submitted":
         raise HTTPException(status_code=409, detail="Attempt has already been submitted.")
+    _save_mission_engine(request.state.session_hash, engine)
     return result
 
 
@@ -284,11 +340,13 @@ def execute_isolated_lab_command(request: LabCommandRequest):
 
 
 @app.post("/api/v1/lab/verify")
-def verify_linux_hardening():
+def verify_linux_hardening(request: Request):
     """Verify the live disposable SSH configuration before awarding challenge XP."""
     state = _lab_runner_request("/state")
     passed = bool(state.get("config_valid") and state.get("hardened"))
-    xp_awarded = missions.award_linux_hardening() if passed else 0
+    engine = _mission_engine(request.state.session_hash)
+    xp_awarded = engine.award_linux_hardening() if passed else 0
+    _save_mission_engine(request.state.session_hash, engine)
     return {
         "passed": passed,
         "state": state,
