@@ -230,3 +230,27 @@ class MissionEngine:
                 return 0
             self._linux_hardening_awarded = True
             return 180
+
+    def progress(self) -> dict:
+        """Return assessment-backed progress for the current server process."""
+        with self._lock:
+            completed = sorted(self._first_completion_awarded)
+            verified_skills: set[str] = set()
+            for mission_id in completed:
+                if mission_id == "network-dhcp-triage-001":
+                    verified_skills.update({"net-basics", "net-ops"})
+                elif mission_id == "soc-ssh-triage-001":
+                    verified_skills.update({"blue-logs", "blue-detect", "blue-investigate"})
+            linux_xp = 180 if self._linux_hardening_awarded else 0
+            mission_xp = sum(MISSION_DEFINITIONS[item][0]["xp"] for item in completed)
+            if self._linux_hardening_awarded:
+                verified_skills.add("net-defense")
+            return {
+                "completed_missions": completed,
+                "verified_skills": sorted(verified_skills),
+                "assessments_passed": len(completed) + int(self._linux_hardening_awarded),
+                "mission_xp": mission_xp,
+                "linux_lab_xp": linux_xp,
+                "total_xp": mission_xp + linux_xp,
+                "progress_scope": "in_memory",
+            }
