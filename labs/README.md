@@ -13,7 +13,7 @@ Bilingual, guided exercises for the **currently implemented** network simulator,
 | 03 | [Event Triage](03-event-triage/) | Intermediate | Available |
 | 04 | [API Automation](04-api-automation/) | Intermediate | Available |
 | 05 | [Attack Playbook](05-attack-playbook/) | Advanced | Planned — no playbook API yet |
-| 06 | [Purple Response](06-purple-response/) | Advanced | Planned — no scenario API yet |
+| 06 | [Purple Response](06-purple-response/) | Advanced | Available — one bilingual validation scenario |
 
 Each lab has an `ar/README.md` (Arabic explanation, English commands) and an `en/README.md` (English).
 
@@ -39,4 +39,5 @@ This resets the in-memory simulator topology and state. It does not reset every 
 - Fault injection changes simulator state only; it does not send packets.
 - Traffic and detection exercises use synthetic in-memory records only.
 - The Linux practice terminal is a separate disposable container with a fixed command allowlist.
-- Lab 05 and Lab 06 are learning specifications only. Do not call imagined `/api/playbooks` or `/api/scenarios` routes; they are not implemented.
+- Lab 05 remains a learning specification; no playbook API is implemented.
+- Lab 06 has one implemented bilingual Purple Team validation scenario at `/api/v1/purple/scenarios`. It correlates synthetic Red Team evidence with the `NET-001` detection rule and awards in-memory XP on first pass. It does not run attacks, block traffic, or change production systems.
