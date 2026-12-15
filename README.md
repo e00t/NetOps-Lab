@@ -109,6 +109,7 @@ One bilingual Purple Team validation scenario is available in the workspace thro
 - [Cyber range architecture and delivery plan](docs/CYBER_RANGE_ARCHITECTURE.md)
 - [Cyber range security model and release gates](docs/CYBER_RANGE_SECURITY.md)
 - [Identity and per-attempt lab isolation design](docs/IDENTITY_AND_LAB_ISOLATION_DESIGN.md)
+- [Release readiness and acceptance matrix](docs/RELEASE_READINESS.md)
 - [Cyber range lab workspace status](labs/cyber-range/README.md)
 
 The first Linux command-execution slice is available locally. Broader exercises will not be enabled until per-attempt isolation, learner identity, evidence isolation, lifecycle cleanup, and additional isolation tests are implemented.
