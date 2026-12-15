@@ -71,13 +71,15 @@ jobs:
           python - <<'PY'
           import json
           import time
-          from urllib.request import Request, urlopen
+          from http.cookiejar import CookieJar
+          from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 
           api = "http://127.0.0.1:8000"
+          api_client = build_opener(HTTPCookieProcessor(CookieJar()))
           ready = False
           for _ in range(60):
               try:
-                  with urlopen(api + "/api/v1/lab/commands", timeout=2) as response:
+                  with api_client.open(api + "/api/v1/lab/commands", timeout=2) as response:
                       commands = json.loads(response.read())
                   ready = True
                   break
@@ -94,17 +96,17 @@ jobs:
                   data=json.dumps({"command": command}).encode(),
                   headers={"Content-Type": "application/json"},
               )
-              with urlopen(request, timeout=8) as response:
+              with api_client.open(request, timeout=8) as response:
                   return json.loads(response.read())
 
           assert run("whoami")["stdout"].strip() == "labrunner"
           assert run("harden-ssh")["exit_code"] == 0
           verify_request = Request(api + "/api/v1/lab/verify", data=b"{}", headers={"Content-Type": "application/json"})
-          with urlopen(verify_request, timeout=8) as response:
+          with api_client.open(verify_request, timeout=8) as response:
               verification = json.loads(response.read())
           assert verification["passed"] is True
           assert verification["xp_awarded"] == 180
-          with urlopen(verify_request, timeout=8) as response:
+          with api_client.open(verify_request, timeout=8) as response:
               repeated_verification = json.loads(response.read())
           assert repeated_verification["passed"] is True
           assert repeated_verification["xp_awarded"] == 0
