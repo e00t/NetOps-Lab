@@ -113,6 +113,28 @@ def test_assessment_progress_endpoint_reports_verified_skills(monkeypatch):
     assert progress["mission_xp"] == 100
     assert progress["total_xp"] == 100
 
+    ssh_attempt = client.post("/api/v1/missions/soc-ssh-triage-001/attempts").json()
+    ssh_result = client.post(f"/api/v1/attempts/{ssh_attempt['attempt_id']}/submit", json={
+        "root_cause": "ssh_bruteforce",
+        "affected_asset": "srv-app-01",
+        "containment": "preserve_then_block",
+    })
+    assert ssh_result.json()["status"] == "passed"
+
+    assert main_module.missions.award_linux_hardening() == 180
+    combined = client.get("/api/v1/progress").json()
+    assert combined["completed_missions"] == [
+        "network-dhcp-triage-001", "soc-ssh-triage-001"
+    ]
+    assert combined["verified_skills"] == [
+        "blue-detect", "blue-investigate", "blue-logs",
+        "net-basics", "net-defense", "net-ops",
+    ]
+    assert combined["assessments_passed"] == 3
+    assert combined["mission_xp"] == 220
+    assert combined["linux_lab_xp"] == 180
+    assert combined["total_xp"] == 400
+
 
 def test_mission_catalog_and_detail():
     catalog = client.get("/api/v1/missions")
