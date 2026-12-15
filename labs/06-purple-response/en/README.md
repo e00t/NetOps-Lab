@@ -10,7 +10,7 @@ Correlate a fictional authorized Red Team test record with a Blue Team alert, ma
 
 1. Start the project from the repository root with `docker compose up --build`.
 2. Open the NetOps Lab workspace and select English.
-3. Find **Cross-team validation** below the Detection Center.
+3. Find **Cross-team validation** inside the Mission Center.
 4. Review the synthetic evidence, answer all three questions, and submit.
 5. Review the score, feedback, and awarded XP.
 
