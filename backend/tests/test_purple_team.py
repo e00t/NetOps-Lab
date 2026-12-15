@@ -95,7 +95,7 @@ def test_purple_validation_rejects_unsafe_production_action_and_unknown_fields()
     assert unsafe.json()["checks"]["validation_action"] is False
     report = client.get(f"/api/v1/purple/scenarios/{SCENARIO_ID}/report").json()
     assert report["report_status"] == "needs_review"
-    assert report["timeline"][-1]["status"] == "needs_review"
+    assert report["timeline"][0]["status"] == "needs_review"
 
     extra = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/validate", json={
         "red_finding": "RED-TEST-014",
