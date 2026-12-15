@@ -3,6 +3,12 @@ from fastapi.testclient import TestClient
 from netops_lab.main import app
 
 client = TestClient(app)
+
+
+def setup_function():
+    client.cookies.clear()
+
+
 SCENARIO_ID = "purple-ssh-detection-validation-001"
 
 
