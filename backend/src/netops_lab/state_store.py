@@ -6,9 +6,9 @@ import os
 import re
 import secrets
 import sqlite3
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
 
 COOKIE_NAME = "netops_session"
 COOKIE_MAX_AGE = 60 * 60 * 24 * 365
