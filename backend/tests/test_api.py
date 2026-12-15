@@ -9,6 +9,7 @@ client = TestClient(app)
 
 
 def setup_function():
+    client.cookies.clear()
     lab.reset()
     main_module.traffic_engine.reset()
     main_module.detection_engine.reset()
@@ -96,7 +97,7 @@ def test_assessment_progress_endpoint_reports_verified_skills(monkeypatch):
     assert initial.status_code == 200
     assert initial.json()["verified_skills"] == []
     assert initial.json()["total_xp"] == 0
-    assert initial.json()["progress_scope"] == "in_memory"
+    assert initial.json()["progress_scope"] == "persistent_browser_profile"
 
     started = client.post("/api/v1/missions/network-dhcp-triage-001/attempts").json()
     passed = client.post(f"/api/v1/attempts/{started['attempt_id']}/submit", json={
