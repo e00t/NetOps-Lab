@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from threading import RLock
 
 from fastapi import APIRouter, HTTPException
@@ -62,7 +62,7 @@ _closeout_report: dict | None = None
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def purple_progress() -> dict:
