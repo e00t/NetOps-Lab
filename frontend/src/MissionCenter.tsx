@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BookOpen, CheckCircle2, ClipboardList, Play, ShieldAlert } from "lucide-react";\nimport PurpleTeamPanel from "./PurpleTeamPanel";
+import { BookOpen, CheckCircle2, ClipboardList, Play, ShieldAlert } from "lucide-react";
+import PurpleTeamPanel from "./PurpleTeamPanel";
 
 type Language = "en" | "ar";
 type Option = { value: string; label: string; label_ar: string };
