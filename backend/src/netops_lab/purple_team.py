@@ -51,7 +51,21 @@ SCENARIO = {
     },
 }
 
-PURPLE_XP = 175\n_progress_lock = RLock()\n_completed = False\n\n\ndef purple_progress() -> dict:\n    with _progress_lock:\n        return {"completed_scenarios": [SCENARIO["id"]] if _completed else [], "purple_xp": PURPLE_XP if _completed else 0, "assessments_passed": int(_completed)}\n\n\nANSWER_KEY = {
+PURPLE_XP = 175
+_progress_lock = RLock()
+_completed = False
+
+
+def purple_progress() -> dict:
+    with _progress_lock:
+        return {
+            "completed_scenarios": [SCENARIO["id"]] if _completed else [],
+            "purple_xp": PURPLE_XP if _completed else 0,
+            "assessments_passed": int(_completed),
+        }
+
+
+ANSWER_KEY = {
     "red_finding": "RED-TEST-014",
     "blue_detection": "NET-001",
     "validation_action": "correlate_evidence_and_retest_in_isolated_range",
