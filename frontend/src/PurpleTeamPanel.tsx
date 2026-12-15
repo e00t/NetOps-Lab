@@ -11,6 +11,7 @@ type PurpleScenario = {
   questions: Record<"red_finding" | "blue_detection" | "validation_action", PurpleQuestion>;
 };
 type PurpleResult = { status: string; score: number; xp_awarded: number; checks: Record<string, boolean>; feedback: Record<string, string>; feedback_ar: Record<string, string> };
+type CloseoutResult = PurpleResult & { closeout_completed: boolean };
 const scenarioId = "purple-ssh-detection-validation-001";
 const copy = {
   ar: {
@@ -21,6 +22,7 @@ const copy = {
     score: "النتيجة", xp: "نقاط الخبرة", retry: "إعادة المحاولة", safety: "محاكاة فقط: لا يتم تنفيذ فحص أو حظر أو تغيير على أي نظام حقيقي.",
     error: "تعذر تحميل السيناريو أو إرسال الإجابات. تحقق من تشغيل API.",
     questions: { red_finding: "دليل الفريق الأحمر", blue_detection: "قاعدة الكشف الدفاعية", validation_action: "خطوة التحقق الآمنة" },
+    closeout: "مرحلة الاحتواء والاستعادة والتقرير", closeoutSubmit: "اعتماد الإغلاق", closeoutDone: "اكتمل التمرين والتقرير",
   },
   en: {
     eyebrow: "PURPLE TEAM · INTEGRATED EXERCISE", title: "Cross-team validation",
@@ -30,6 +32,7 @@ const copy = {
     score: "Score", xp: "XP awarded", retry: "Try again", safety: "Simulation only: no scanning, blocking, or changes are performed on real systems.",
     error: "Unable to load the scenario or submit answers. Check that the API is running.",
     questions: { red_finding: "Red Team evidence", blue_detection: "Blue Team detection rule", validation_action: "Safe validation step" },
+    closeout: "Containment, recovery & reporting", closeoutSubmit: "Submit closeout", closeoutDone: "Exercise and report completed",
   },
 };
 export default function PurpleTeamPanel({ lang }: { lang: Lang }) {
@@ -38,6 +41,8 @@ export default function PurpleTeamPanel({ lang }: { lang: Lang }) {
   const [scenario, setScenario] = useState<PurpleScenario | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<PurpleResult | null>(null);
+  const [closeoutAnswers, setCloseoutAnswers] = useState<Record<string, string>>({});
+  const [closeoutResult, setCloseoutResult] = useState<CloseoutResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
@@ -62,6 +67,35 @@ export default function PurpleTeamPanel({ lang }: { lang: Lang }) {
       if (data.status === "passed") window.dispatchEvent(new Event("netops-progress-updated"));
     } catch { setError(true); } finally { setBusy(false); }
   }
+
+
+  async function submitCloseout() {
+    setBusy(true); setError(false);
+    try {
+      const response = await fetch(`/api/v1/purple/scenarios/${scenarioId}/closeout`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(closeoutAnswers),
+      });
+      if (!response.ok) throw new Error("closeout");
+      const data = await response.json() as CloseoutResult;
+      setCloseoutResult(data);
+      if (data.status === "passed") window.dispatchEvent(new Event("netops-progress-updated"));
+    } catch { setError(true); } finally { setBusy(false); }
+  }
+
+  const closeoutQuestions = [
+    { key: "containment", title: rtl ? "قرار الاحتواء" : "Containment decision", options: [
+      ["preserve_evidence_then_isolate_in_lab", rtl ? "حفظ الأدلة ثم عزل الأصل داخل المختبر" : "Preserve evidence, then isolate the asset in the lab"],
+      ["block_source_in_production", rtl ? "حظر المصدر في الإنتاج" : "Block the source in production"],
+    ]},
+    { key: "recovery_check", title: rtl ? "التحقق من الاستعادة" : "Recovery verification", options: [
+      ["verify_service_health_and_detection_retest", rtl ? "فحص سلامة الخدمة وإعادة اختبار الكشف" : "Verify service health and repeat the detection test"],
+      ["close_without_retest", rtl ? "إغلاق الحادث دون إعادة الاختبار" : "Close without retesting"],
+    ]},
+    { key: "report_status", title: rtl ? "التقرير النهائي" : "Final report", options: [
+      ["document_timeline_evidence_and_residual_risk", rtl ? "توثيق التسلسل الزمني والأدلة والمخاطر المتبقية" : "Document timeline, evidence, and residual risk"],
+      ["report_only_success", rtl ? "تسجيل النجاح فقط" : "Record success only"],
+    ]},
+  ] as const;
 
   const keys = ["red_finding", "blue_detection", "validation_action"] as const;
   return <section className="purple-panel" dir={rtl ? "rtl" : "ltr"}>
@@ -92,7 +126,25 @@ export default function PurpleTeamPanel({ lang }: { lang: Lang }) {
         <h4>{result.status === "passed" ? t.passed : t.review}</h4>
         <div className="purple-result-stats"><span>{t.score}<b>{result.score}%</b></span><span>{t.xp}<b>{result.xp_awarded} XP</b></span></div>
         {Object.entries(rtl ? result.feedback_ar : result.feedback).map(([key, value]) => <p key={key}><b>{t.questions[key as keyof typeof t.questions]}:</b> {value}</p>)}
-        <button className="mission-primary" onClick={() => { setAnswers({}); setResult(null); }}>{t.retry}</button>
+
+        <button className="mission-primary" onClick={() => { setAnswers({}); setResult(null); setCloseoutAnswers({}); setCloseoutResult(null); }}>{t.retry}</button>
+        {result.status === "passed" && <div className="purple-closeout">
+          <h4>{t.closeout}</h4>
+          {!closeoutResult ? <>
+            {closeoutQuestions.map(question => <fieldset key={question.key}>
+              <legend>{question.title}</legend>
+              {question.options.map(([value, label]) => <label key={value} className={closeoutAnswers[question.key] === value ? "selected" : ""}>
+                <input type="radio" name={question.key} checked={closeoutAnswers[question.key] === value} onChange={() => setCloseoutAnswers(old => ({ ...old, [question.key]: value }))}/>
+                <span>{label}</span>
+              </label>)}
+            </fieldset>)}
+            <button className="mission-primary" disabled={busy || closeoutQuestions.some(q => !closeoutAnswers[q.key])} onClick={() => void submitCloseout()}>{busy ? t.submitting : t.closeoutSubmit}</button>
+          </> : <div className={`purple-result ${closeoutResult.status}`}>
+            <h4>{closeoutResult.status === "passed" ? t.closeoutDone : t.review}</h4>
+            <div className="purple-result-stats"><span>{t.score}<b>{closeoutResult.score}%</b></span><span>{t.xp}<b>{closeoutResult.xp_awarded} XP</b></span></div>
+            {Object.entries(rtl ? closeoutResult.feedback_ar : closeoutResult.feedback).map(([key, value]) => <p key={key}><b>{key}:</b> {value}</p>)}
+          </div>}
+        </div>}
       </div>}
     </>}
     {error && scenario && <p className="mission-error">{t.error}</p>}
