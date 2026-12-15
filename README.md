@@ -100,11 +100,11 @@ Containerlab supports an optional read-only lab inventory connection through its
 
 ## Skill progression
 
-The dashboard, device metadata, skill tree, Mission Center, and Linux practice terminal support Arabic and English. The skill tree provides prerequisite-based unlocks, XP, and a local self-reported study tracker; it is **not** a verified competency score or certification. The Mission Center includes a machine-graded SOC triage assessment using synthetic evidence. The Linux terminal runs a fixed set of real commands inside a disposable Linux container and supports a controlled SSH configuration hardening exercise.
+The dashboard, device metadata, skill tree, Mission Center, and Linux practice terminal support Arabic and English. The skill tree combines a local self-reported study tracker with assessment-verified skills from passed SOC, network, Red Team scope-review, and Linux hardening exercises; this is **not** a professional certification. The Mission Center currently includes synthetic SSH incident triage, DHCP outage investigation, and an authorization/scope review. The Red Team exercise is a rules-of-engagement decision assessment only; it does not scan or exploit systems. The Linux terminal runs a fixed set of real commands inside a disposable Linux container and supports a controlled SSH configuration hardening exercise.
 
 ## Cyber range direction
 
-The project is being prepared for a future isolated cyber range covering Red Team, Blue Team/SOC, incident response, and system recovery. A first deterministic SOC assessment is implemented, but **isolated host execution and live cyber-range execution are not implemented yet**. No real operating systems, attack tools, SIEM agents, or recovery workflows are launched by the current application. Mission attempts and XP awards are held in server memory and reset on restart; user accounts, durable profiles, and cross-session progress are not implemented.
+The project is being prepared for a fuller isolated cyber range covering Red Team, Blue Team/SOC, incident response, and system recovery. Deterministic SOC and network assessments plus a Red Team authorization/scope review are implemented. The Linux command runner is isolated and allowlisted, but **multi-host cyber-range execution, live attack simulation, integrated Purple Team workflows, and production SIEM agents are not implemented**. Mission attempts and assessment XP are held in server memory and reset on restart; user accounts, durable profiles, and cross-session progress are not implemented.
 
 - [Cyber range architecture and delivery plan](docs/CYBER_RANGE_ARCHITECTURE.md)
 - [Cyber range security model and release gates](docs/CYBER_RANGE_SECURITY.md)
@@ -182,7 +182,8 @@ Faults only change simulator state in memory. They do not generate packets or tr
 
 - `GET /health`
 - `GET /api/v1/lab/commands`\n- `POST /api/v1/lab/command`
-- `POST /api/v1/lab/verify`\n- `GET /api/v1/missions`
+- `POST /api/v1/lab/verify`\n- `GET /api/v1/progress` (assessment-backed progress for the current server process)
+- `GET /api/v1/missions`
 - `GET /api/v1/missions/{mission_id}`
 - `POST /api/v1/missions/{mission_id}/attempts`
 - `GET /api/v1/attempts/{attempt_id}`
