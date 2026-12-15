@@ -220,6 +220,10 @@ def purple_exercise_report(scenario_id: str):
 
     if validation is None:
         status = "not_started"
+    elif validation["status"] != "passed":
+        status = "needs_review"
+    elif closeout and closeout["status"] != "passed":
+        status = "needs_review"
     elif completed and closed_out:
         status = "completed"
     elif completed:
@@ -232,9 +236,12 @@ def purple_exercise_report(scenario_id: str):
     if validation is None:
         recommendations.append("Run the validation stage to create an assessment record.")
         recommendations_ar.append("نفّذ مرحلة التحقق لإنشاء سجل تقييم.")
-    elif not completed:
+    elif validation["status"] != "passed":
         recommendations.append("Review failed validation checks and repeat the approved isolated exercise.")
         recommendations_ar.append("راجع نقاط التحقق غير المجتازة وأعد التمرين المعتمد داخل البيئة المعزولة.")
+    elif closeout and closeout["status"] != "passed":
+        recommendations.append("Review failed closeout checks; preserve evidence and verify recovery before closure.")
+        recommendations_ar.append("راجع نقاط الإغلاق غير المجتازة؛ واحفظ الأدلة وتحقق من الاستعادة قبل الإغلاق.")
     elif not closed_out:
         recommendations.append("Complete containment, recovery verification, and evidence-based reporting.")
         recommendations_ar.append("أكمل الاحتواء والتحقق من الاستعادة وإعداد التقرير المستند إلى الأدلة.")
