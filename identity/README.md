@@ -31,7 +31,7 @@ KEYCLOAK_DB_PASSWORD=replace-with-a-different-long-random-secret
 
 ## Security boundaries
 
-- The overlay binds the Keycloak HTTP port to loopback only and places the database on an internal Docker network.
+- The overlay binds the Keycloak HTTP port to loopback only and places the database on an internal Docker network. The API joins that private network so a future server-side token validator can reach Keycloak by its internal service name; the API does not yet perform token validation.
 - `start-dev` is for local development only. It is not an internet-facing production configuration.
 - Do not expose the admin console or use HTTP in production. Production requires a stable HTTPS hostname, TLS termination, strict hostname configuration, production Keycloak startup, secret management, persistent storage, backup/restore tests, monitoring, and a reviewed realm/client configuration.
 - The imported realm has self-registration disabled. Create learner accounts deliberately through the Keycloak admin console during local evaluation.
