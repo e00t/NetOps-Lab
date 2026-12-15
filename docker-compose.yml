@@ -15,6 +15,10 @@ services:
       NETOPS_CLAB_PASSWORD: ${NETOPS_CLAB_PASSWORD:-}
       NETOPS_CLAB_CA_FILE: ${NETOPS_CLAB_CA_FILE:-}
       NETOPS_LAB_RUNNER_URL: http://lab-runner:8081
+      NETOPS_DB_PATH: /data/netops_lab.sqlite3
+      NETOPS_COOKIE_SECURE: ${NETOPS_COOKIE_SECURE:-false}
+    volumes:
+      - netops-data:/data
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
@@ -50,6 +54,9 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+volumes:
+  netops-data:
 
 networks:
   default: {}
