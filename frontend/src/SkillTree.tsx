@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BookOpen, Check, ChevronRight, LockKeyhole, Shield, Swords, Network, RotateCcw, Star, Target } from "lucide-react";
 
 type Lang = "en" | "ar";
+type ProgressPayload = { completed_missions: string[]; verified_skills: string[]; mission_xp: number; linux_lab_xp: number; total_xp: number; assessments_passed: number; progress_scope: "in_memory" };
 type Skill = { id:string; branch:string; level:number; en:string; ar:string; descEn:string; descAr:string; xp:number; prereq:string[]; };
 const skills:Skill[] = [
  {id:"net-basics",branch:"network",level:1,en:"Network Foundations",ar:"أساسيات الشبكات",descEn:"Understand addressing, subnetting, routing, switching, and common network services.",descAr:"فهم العنونة وتقسيم الشبكات والتوجيه والتحويل وخدمات الشبكة الأساسية.",xp:100,prereq:[]},
@@ -28,36 +29,48 @@ const branchInfo = {
  recovery:{en:"Recovery & Resilience",ar:"الاستعادة والمرونة",icon:RotateCcw,color:"green",descEn:"Restore trusted services and validate resilience.",descAr:"استعد الخدمات الموثوقة وتحقق من المرونة."}
 };
 const copy = {
- en:{title:"Skill progression",sub:"A structured learning path inspired by professional cyber operations roles.",xp:"TOTAL XP",studied:"STUDIED",available:"AVAILABLE",locked:"LOCKED",study:"Mark as studied",undo:"Undo",completed:"Studied",select:"Select a skill to inspect its objectives.",disclaimer:"Progress is a personal study tracker, not a verified competency or certification. Practical assessments will be connected to real lab execution as those modules are implemented.",reset:"Reset progress",path:"LEARNING PATH",level:"LEVEL"},
- ar:{title:"شجرة المهارات",sub:"مسارات تعلم منظمة مستوحاة من أدوار العمليات السيبرانية المهنية.",xp:"نقاط الخبرة",studied:"تمت دراستها",available:"متاحة",locked:"مقفلة",study:"تحديد كمكتملة الدراسة",undo:"تراجع",completed:"تمت الدراسة",select:"اختر مهارة لعرض أهدافها.",disclaimer:"التقدم هنا سجل شخصي للدراسة، وليس إثباتًا للكفاءة أو شهادة. ستُربط التقييمات العملية بتنفيذ المختبر الحقيقي عند اكتمال وحداته.",reset:"إعادة ضبط التقدم",path:"مسار التعلم",level:"المستوى"}
+ en:{title:"Skill progression",sub:"A structured learning path inspired by professional cyber operations roles.",xp:"TOTAL XP",studied:"SELF-STUDIED",verified:"ASSESSMENT VERIFIED",available:"AVAILABLE",locked:"LOCKED",study:"Mark as studied",undo:"Undo",completed:"Studied",verifiedNote:"Verified by a passed practical assessment.",syncNote:"Assessment verification is temporarily unavailable; local study progress is still shown.",select:"Select a skill to inspect its objectives.",disclaimer:"Assessment-verified skills are marked separately. Manual study marks are self-reported and are not proof of competency or certification. Assessment progress currently resets when the API server restarts.",reset:"Reset study marks",path:"LEARNING PATH",level:"LEVEL"},
+ ar:{title:"شجرة المهارات",sub:"مسارات تعلم منظمة مستوحاة من أدوار العمليات السيبرانية المهنية.",xp:"إجمالي نقاط الخبرة",studied:"دراسة ذاتية",verified:"مهارات اجتازت التقييم",available:"متاحة",locked:"مقفلة",study:"تحديد كمكتملة الدراسة",undo:"تراجع",completed:"تمت الدراسة",verifiedNote:"تم التحقق منها عبر اجتياز تقييم عملي.",syncNote:"تعذر جلب حالة التقييمات مؤقتًا؛ ما زال تقدم الدراسة المحلي ظاهرًا.",select:"اختر مهارة لعرض أهدافها.",disclaimer:"تظهر المهارات المجتازة في التقييمات بشكل منفصل. علامات الدراسة اليدوية ذاتية ولا تثبت الكفاءة أو تمنح شهادة. يُمسح تقدم التقييمات حاليًا عند إعادة تشغيل الخادم.",reset:"إعادة ضبط علامات الدراسة",path:"مسار التعلم",level:"المستوى"}
 };
 export default function SkillTree({lang:appLang}:{lang?:Lang}={}){
  const [localLang,setLocalLang]=useState<Lang>("en");
  const lang=appLang??localLang;
  const [studied,setStudied]=useState<string[]>([]);
+ const [verified,setVerified]=useState<string[]>([]);
+ const [missionXp,setMissionXp]=useState(0);
+ const [progressUnavailable,setProgressUnavailable]=useState(false);
  const [selected,setSelected]=useState("net-basics");
  const t=copy[lang]; const rtl=lang==="ar";
  useEffect(()=>{try{const raw=localStorage.getItem("netops-skill-progress-v1");if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setStudied(parsed.filter((id):id is string=>typeof id==="string"&&skills.some(s=>s.id===id)));}}catch{/* Ignore invalid local progress. */}},[]);
  useEffect(()=>{try{localStorage.setItem("netops-skill-progress-v1",JSON.stringify(studied));}catch{/* Progress remains available in memory. */}},[studied]);
+ useEffect(()=>{
+  let active=true;
+  fetch("/api/v1/progress").then(response=>{if(!response.ok)throw new Error("progress");return response.json() as Promise<ProgressPayload>;})
+   .then(data=>{if(!active)return;setVerified(data.verified_skills.filter(id=>skills.some(skill=>skill.id===id)));setMissionXp(data.total_xp);setProgressUnavailable(false);})
+   .catch(()=>{if(active)setProgressUnavailable(true);});
+  return ()=>{active=false;};
+ },[]);
+ const completed=new Set([...studied,...verified]);
  const selectedSkill=skills.find(s=>s.id===selected)??skills[0];
- const unlocked=(s:Skill)=>s.prereq.every(id=>studied.includes(id));
- const xp=skills.filter(s=>studied.includes(s.id)).reduce((n,s)=>n+s.xp,0);
- const toggle=(id:string)=>setStudied(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
+ const unlocked=(s:Skill)=>s.prereq.every(id=>completed.has(id));
+ const xp=skills.filter(s=>studied.includes(s.id)).reduce((n,s)=>n+s.xp,0)+missionXp;
+ const toggle=(id:string)=>{if(verified.includes(id))return;setStudied(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);};
  const branchKeys=["network","red","blue","recovery"] as const;
- const pct=Math.round(studied.length/skills.length*100);
+ const pct=Math.round(completed.size/skills.length*100);
  return <section className="skill-section" dir={rtl?"rtl":"ltr"}>
   <div className="skill-heading"><div><span className="eyebrow">{t.path}</span><h2>{t.title}</h2><p>{t.sub}</p></div>{appLang===undefined&&<div className="skill-language"><button className={lang==="en"?"chosen":""} onClick={()=>setLocalLang("en")}>EN</button><button className={lang==="ar"?"chosen":""} onClick={()=>setLocalLang("ar")}>عربي</button></div>}</div>
   <div className="skill-summary">
    <div className="skill-xp"><Star size={17}/><div><small>{t.xp}</small><b>{xp.toLocaleString(lang==="ar"?"ar":"en")} XP</b></div></div>
    <div className="skill-stat"><small>{t.studied}</small><b>{studied.length}/{skills.length}</b></div>
-   <div className="skill-stat"><small>{t.available}</small><b>{skills.filter(unlocked).length-studied.length}</b></div>
+   <div className="skill-stat"><small>{t.verified}</small><b>{verified.length}/{skills.length}</b></div>
+   <div className="skill-stat"><small>{t.available}</small><b>{skills.filter(s=>unlocked(s)&&!completed.has(s.id)).length}</b></div>
    <div className="skill-stat"><small>{t.locked}</small><b>{skills.filter(s=>!unlocked(s)).length}</b></div>
    <div className="skill-progress"><div><span>{pct}%</span><span>{t.level} 01</span></div><i><b style={{width:pct+"%"}}/></i></div>
   </div>
   <div className="skill-layout">
    <div className="skill-branches">{branchKeys.map(key=>{const info=branchInfo[key];const BranchIcon=info.icon;const list=skills.filter(s=>s.branch===key);return <article className={"skill-branch "+info.color} key={key}>
-    <header><span className="branch-icon"><BranchIcon size={18}/></span><div><h3>{rtl?info.ar:info.en}</h3><p>{rtl?info.descAr:info.descEn}</p></div><small>{list.filter(s=>studied.includes(s.id)).length}/{list.length}</small></header>
-    <div className="skill-nodes">{list.map((s,i)=>{const open=unlocked(s);const done=studied.includes(s.id);return <div className="skill-node-wrap" key={s.id}>
+    <header><span className="branch-icon"><BranchIcon size={18}/></span><div><h3>{rtl?info.ar:info.en}</h3><p>{rtl?info.descAr:info.descEn}</p></div><small>{list.filter(s=>completed.has(s.id)).length}/{list.length}</small></header>
+    <div className="skill-nodes">{list.map((s,i)=>{const open=unlocked(s);const done=completed.has(s.id);return <div className="skill-node-wrap" key={s.id}>
       {i>0&&<div className={"skill-connector "+(done||open?"active":"")}/>}
       <button className={"skill-node "+(done?"done":open?"open":"locked")+(selected===s.id?" selected":"")} onClick={()=>setSelected(s.id)} aria-pressed={selected===s.id} aria-label={rtl?s.ar:s.en}>
        <span className="node-level">{s.level}</span><span className="node-title">{rtl?s.ar:s.en}</span><span className="node-state">{done?<Check size={14}/>:open?<ChevronRight size={14}/>:<LockKeyhole size={13}/>}</span>
@@ -69,9 +82,10 @@ export default function SkillTree({lang:appLang}:{lang?:Lang}={}){
     <h3>{rtl?selectedSkill.ar:selectedSkill.en}</h3>
     <p>{rtl?selectedSkill.descAr:selectedSkill.descEn}</p>
     <div className="detail-xp"><Star size={15}/>{selectedSkill.xp} XP</div>
-    <div className="detail-prereq"><b>{rtl?"المتطلبات السابقة":"Prerequisites"}</b>{selectedSkill.prereq.length?selectedSkill.prereq.map(id=>{const p=skills.find(s=>s.id===id)!;return <span key={id} className={studied.includes(id)?"met":""}>{studied.includes(id)?"✓ ":""}{rtl?p.ar:p.en}</span>}):<span>{rtl?"لا توجد متطلبات سابقة":"No prerequisites"}</span>}</div>
-    {unlocked(selectedSkill)?<button className={"skill-action "+(studied.includes(selectedSkill.id)?"secondary":"")} onClick={()=>toggle(selectedSkill.id)}>{studied.includes(selectedSkill.id)?t.undo:t.study}</button>:<div className="skill-locked-note"><LockKeyhole size={14}/>{rtl?"أكمل المتطلبات السابقة لفتح هذه المهارة.":"Complete the prerequisites to unlock this skill."}</div>}
-    <small className="skill-note"><BookOpen size={13}/>{t.disclaimer}</small>
+    <div className="detail-prereq"><b>{rtl?"المتطلبات السابقة":"Prerequisites"}</b>{selectedSkill.prereq.length?selectedSkill.prereq.map(id=>{const p=skills.find(s=>s.id===id)!;return <span key={id} className={completed.has(id)?"met":""}>{completed.has(id)?"✓ ":""}{rtl?p.ar:p.en}</span>}):<span>{rtl?"لا توجد متطلبات سابقة":"No prerequisites"}</span>}</div>
+    {verified.includes(selectedSkill.id)?<div className="skill-verified-note"><Check size={14}/>{t.verifiedNote}</div>:unlocked(selectedSkill)?<button className={"skill-action "+(studied.includes(selectedSkill.id)?"secondary":"")} onClick={()=>toggle(selectedSkill.id)}>{studied.includes(selectedSkill.id)?t.undo:t.study}</button>:<div className="skill-locked-note"><LockKeyhole size={14}/>{rtl?"أكمل المتطلبات السابقة لفتح هذه المهارة.":"Complete the prerequisites to unlock this skill."}</div>}
+    {progressUnavailable&&<small className="skill-note">{t.syncNote}</small>}
+   <small className="skill-note"><BookOpen size={13}/>{t.disclaimer}</small>
    </aside>
   </div>
   <div className="skill-footer"><span>{t.disclaimer}</span><button onClick={()=>{if(window.confirm(rtl?"هل تريد حذف تقدم الدراسة؟":"Reset all study progress?"))setStudied([])}}>{t.reset}</button></div>
