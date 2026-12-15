@@ -56,6 +56,17 @@ def test_purple_validation_passes_only_when_evidence_detection_and_safe_retest_m
     assert repeated_closeout.json()["xp_awarded"] == 0
     assert client.get("/api/v1/progress").json()["purple_xp"] == 250
 
+    report = client.get(f"/api/v1/purple/scenarios/{SCENARIO_ID}/report")
+    assert report.status_code == 200
+    report_body = report.json()
+    assert report_body["simulation_only"] is True
+    assert report_body["report_status"] == "completed"
+    assert report_body["report_status_ar"] == "مكتمل"
+    assert report_body["xp_awarded"] == 250
+    assert [stage["stage"] for stage in report_body["timeline"]] == ["validation", "closeout"]
+    assert len(report_body["evidence_references"]) == 4
+    assert "not a live telemetry" in report_body["scope_note"]
+
     repeated = client.post(f"/api/v1/purple/scenarios/{SCENARIO_ID}/validate", json={
         "red_finding": "RED-TEST-014",
         "blue_detection": "NET-001",
