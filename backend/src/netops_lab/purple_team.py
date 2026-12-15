@@ -220,9 +220,7 @@ def purple_exercise_report(scenario_id: str):
 
     if validation is None:
         status = "not_started"
-    elif validation["status"] != "passed":
-        status = "needs_review"
-    elif closeout and closeout["status"] != "passed":
+    elif validation["status"] != "passed" or closeout and closeout["status"] != "passed":
         status = "needs_review"
     elif completed and closed_out:
         status = "completed"
