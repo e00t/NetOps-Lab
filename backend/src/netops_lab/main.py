@@ -16,7 +16,13 @@ from .models import FaultRequest, LabCommandRequest
 from .purple_team import purple_progress
 from .purple_team import router as purple_team_router
 from .simulator import LabSimulator
-from .state_store import COOKIE_MAX_AGE, COOKIE_NAME, get_or_create_session, get_profile_state, set_profile_state
+from .state_store import (
+    COOKIE_MAX_AGE,
+    COOKIE_NAME,
+    get_or_create_session,
+    get_profile_state,
+    set_profile_state,
+)
 
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
               description="Safe network operations training simulator with persistent browser-scoped learning progress.")
