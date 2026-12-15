@@ -45,10 +45,14 @@ export default function SkillTree({lang:appLang}:{lang?:Lang}={}){
  useEffect(()=>{try{localStorage.setItem("netops-skill-progress-v1",JSON.stringify(studied));}catch{/* Progress remains available in memory. */}},[studied]);
  useEffect(()=>{
   let active=true;
-  fetch("/api/v1/progress").then(response=>{if(!response.ok)throw new Error("progress");return response.json() as Promise<ProgressPayload>;})
-   .then(data=>{if(!active)return;setVerified(data.verified_skills.filter(id=>skills.some(skill=>skill.id===id)));setMissionXp(data.total_xp);setProgressUnavailable(false);})
-   .catch(()=>{if(active)setProgressUnavailable(true);});
-  return ()=>{active=false;};
+  const refreshProgress=()=>{
+   fetch("/api/v1/progress").then(response=>{if(!response.ok)throw new Error("progress");return response.json() as Promise<ProgressPayload>;})
+    .then(data=>{if(!active)return;setVerified(data.verified_skills.filter(id=>skills.some(skill=>skill.id===id)));setMissionXp(data.total_xp);setProgressUnavailable(false);})
+    .catch(()=>{if(active)setProgressUnavailable(true);});
+  };
+  refreshProgress();
+  window.addEventListener("netops-progress-updated",refreshProgress);
+  return ()=>{active=false;window.removeEventListener("netops-progress-updated",refreshProgress);};
  },[]);
  const completed=new Set([...studied,...verified]);
  const selectedSkill=skills.find(s=>s.id===selected)??skills[0];
