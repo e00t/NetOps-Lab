@@ -1,0 +1,65 @@
+{
+  "realm": "netops-lab",
+  "enabled": true,
+  "displayName": "NetOps Lab",
+  "displayNameHtml": "<strong>NetOps Lab</strong>",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "verifyEmail": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "failureFactor": 5,
+  "roles": {
+    "realm": [
+      {
+        "name": "learner",
+        "description": "Default learner role"
+      },
+      {
+        "name": "instructor",
+        "description": "Instructor role; grant only after review"
+      },
+      {
+        "name": "admin",
+        "description": "Platform administrator; grant only to trusted operators"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "netops-lab-web",
+      "name": "NetOps Lab Web",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "bearerOnly": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "rootUrl": "http://127.0.0.1:5173",
+      "baseUrl": "/",
+      "redirectUris": [
+        "http://127.0.0.1:5173/*",
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://127.0.0.1:5173",
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://127.0.0.1:5173/*##http://localhost:5173/*"
+      }
+    }
+  ]
+}
