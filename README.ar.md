@@ -11,8 +11,8 @@
 - [معمارية Cyber Range](docs/CYBER_RANGE_ARCHITECTURE.md)
 - [ضوابط الأمان والعزل](docs/CYBER_RANGE_SECURITY.md)
 - [سياسة دعم اللغات](docs/LOCALIZATION.md)
-- [مصفوفة جاهزية الإصدار ومعايير القبول](docs/RELEASE_READINESS.md)
-- [إعداد Keycloak المحلي للتطوير](identity/README.md)
+- [مصفوفة جاهزية الإصدار ومعايير القبول](docs/RELEASE_READINESS.ar.md) · [English release readiness](docs/RELEASE_READINESS.md)
+- [إعداد Keycloak المحلي للتطوير](identity/README.ar.md) · [English identity setup](identity/README.md)
 - [دليل المصطلحات والتدقيق اللغوي](docs/TERMINOLOGY.md)
 
 ![واجهة NetOps Lab](frontend/public/netops-lab-hero-ar.svg)
