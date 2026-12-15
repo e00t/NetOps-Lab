@@ -205,7 +205,7 @@ def test_mission_submission_rejects_unknown_fields():
 def test_network_dhcp_mission_is_available_and_awards_its_own_xp():
     catalog = client.get("/api/v1/missions").json()
     assert {item["id"] for item in catalog} == {
-        "soc-ssh-triage-001", "network-dhcp-triage-001"
+        "soc-ssh-triage-001", "network-dhcp-triage-001", "red-authorized-scope-001"
     }
     detail = client.get("/api/v1/missions/network-dhcp-triage-001")
     assert detail.status_code == 200
