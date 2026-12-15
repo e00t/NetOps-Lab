@@ -17,7 +17,7 @@ docker compose -f docker-compose.yml -f compose.identity.yml --profile identity 
 ```
 
 4. Open Keycloak at `http://127.0.0.1:8080`, sign in with the bootstrap admin credentials, and confirm that the `netops-lab` realm and `netops-lab-web` client were imported.
-5. The public web client uses Authorization Code Flow and requires PKCE S256. Direct Access Grants and implicit flow are disabled.
+5. The Keycloak sign-in realm defaults to Arabic and supports English. The public web client uses Authorization Code Flow and requires PKCE S256. Direct Access Grants and implicit flow are disabled.
 
 ## Required local environment
 
