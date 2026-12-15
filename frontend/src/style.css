@@ -342,3 +342,11 @@ html{scroll-behavior:smooth}
 @media(max-width:600px){.purple-panel{padding:13px}.purple-heading{align-items:flex-start;flex-wrap:wrap}.purple-xp{margin-inline-start:auto}.purple-heading>div:nth-child(2){flex-basis:calc(100% - 60px)}}
 
 .purple-closeout{display:grid;gap:10px;margin-top:16px;padding:13px;border:1px solid #315b61;border-radius:10px;background:#10212b}.purple-closeout>h4{margin:0;font-size:13px}.purple-closeout fieldset{min-width:0;margin:0;padding:10px;border:1px solid #2c4356;border-radius:9px;background:#0d1a28}.purple-closeout legend{padding:0 4px;font-size:11px;font-weight:750}.purple-closeout label{display:flex;align-items:flex-start;gap:7px;margin-top:6px;padding:8px;border:1px solid #2b4053;border-radius:7px;background:#122235;color:#b8c9d9;font-size:10px;line-height:1.55;cursor:pointer}.purple-closeout label.selected{border-color:#4d9e91;background:#15353a}.purple-closeout input{margin:2px 0 0;accent-color:#59b8a8;flex:none}
+
+
+/* Purple Team post-exercise report */
+.purple-report{display:grid;gap:12px;margin-top:18px;padding:16px;border:1px solid var(--border,#d8dee8);border-radius:14px;background:var(--surface-soft,#f7f9fc)}
+.purple-report h4,.purple-report h5{margin:0}
+.purple-report article{display:grid;gap:5px;padding:10px 12px;border:1px solid var(--border,#d8dee8);border-radius:10px;background:var(--surface,#fff)}
+.purple-report article span,.purple-report-note{font-size:.88rem;opacity:.82}
+.purple-report-note{line-height:1.6}
