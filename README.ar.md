@@ -96,6 +96,8 @@ docker compose up --build
 - `GET /api/v1/purple/scenarios` — قائمة السيناريوهات.
 - `GET /api/v1/purple/scenarios/{scenario_id}` — تفاصيل السيناريو والأدلة.
 - `POST /api/v1/purple/scenarios/{scenario_id}/validate` — التحقق من الإجابات.
+- `POST /api/v1/purple/scenarios/{scenario_id}/closeout` — تقييم الاحتواء والاستعادة والتقرير.
+- `GET /api/v1/purple/scenarios/{scenario_id}/report` — إنشاء تقرير ما بعد التمرين بالعربية والإنجليزية، مع النتائج والتوقيت ومراجع الأدلة والتوصيات.
 
 لا ينفذ التمرين فحصًا أو استغلالًا أو حظرًا أو تغييرًا على أنظمة حقيقية. لا تزال محاكاة الاحتواء التلقائي وتقارير ما بعد التمرين والتكامل متعدد السيناريوهات غير منفذة.
 
