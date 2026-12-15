@@ -61,5 +61,11 @@
         "post.logout.redirect.uris": "http://127.0.0.1:5173/*##http://localhost:5173/*"
       }
     }
-  ]
+  ],
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "ar",
+    "en"
+  ],
+  "defaultLocale": "ar"
 }
