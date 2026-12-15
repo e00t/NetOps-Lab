@@ -27,7 +27,7 @@ const labels = {
     submit: "Submit assessment", submitting: "Evaluating…", choose: "Select an answer",
     passed: "Assessment passed", failed: "Not passed — review the evidence and try another attempt.",
     score: "Score", awarded: "XP awarded", retry: "Start another attempt",
-    lockedNote: "This first mission is a deterministic assessment using a provided evidence set. It does not execute commands or connect to external systems.",
+    lockedNote: "Missions are deterministic assessments using provided evidence sets. They do not execute commands or connect to external systems.",
     error: "Unable to load the mission. Check that the API is running.",
     loadingCatalog: "Loading available missions…", available: "Available missions", network: "NETWORK OPERATIONS", blue: "BLUE TEAM / SOC",
   },
@@ -38,7 +38,7 @@ const labels = {
     submit: "إرسال التقييم", submitting: "جارٍ التقييم…", choose: "اختر إجابة",
     passed: "اجتزت التقييم", failed: "لم تجتز التقييم — راجع الأدلة وحاول مجددًا.",
     score: "النتيجة", awarded: "نقاط الخبرة المكتسبة", retry: "ابدأ محاولة أخرى",
-    lockedNote: "هذه أول مهمة متاحة، وهي تقييم محدد النتائج يعتمد على مجموعة أدلة جاهزة. لا تُنفّذ أوامر ولا تتصل بأنظمة خارجية.",
+    lockedNote: "تعتمد المهام على أدلة افتراضية وتقييمات محددة النتائج. لا تُنفّذ أوامر ولا تتصل بأنظمة خارجية.",
     error: "تعذر تحميل المهمة. تحقق من تشغيل واجهة API.",
     loadingCatalog: "جارٍ تحميل المهام المتاحة…", available: "المهام المتاحة", network: "تشغيل الشبكات", blue: "الفريق الدفاعي / مركز العمليات",
   },
@@ -115,7 +115,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
         </div>
       </article>)}
     </div> : <div className="mission-workspace">
-      <div className="mission-workspace-head"><div><span className="eyebrow">{rtl?"مركز العمليات / فرز الحوادث":"SOC / INCIDENT TRIAGE"}</span><h3>{rtl ? mission.title_ar : mission.title}</h3></div><span className="mission-xp">{mission.xp} XP</span></div>
+      <div className="mission-workspace-head"><div><span className="eyebrow">{mission.track === "network" ? (rtl ? "تشغيل الشبكات / تحليل الأعطال" : "NETWORK OPERATIONS / INCIDENT ANALYSIS") : (rtl ? "مركز العمليات / فرز الحوادث" : "SOC / INCIDENT TRIAGE")}</span><h3>{rtl ? mission.title_ar : mission.title}</h3></div><span className="mission-xp">{mission.xp} XP</span></div>
       <div className="mission-objectives"><b><ClipboardList size={14}/>{rtl ? "أهداف المهمة" : "Mission objectives"}</b>
         {(rtl ? mission.objectives_ar : mission.objectives).map((item, i) => <span key={i}>{i + 1}. {item}</span>)}
       </div>
