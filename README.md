@@ -19,7 +19,7 @@ The goal is simple: make technical learning approachable, practical, and measura
 
 The dashboard automatically selects matching English or Arabic illustrations when the learner changes the workspace language. The localized SVG artwork is maintained as editable source in `frontend/public/`.
 
-See the full [bilingual project overview](docs/PROJECT_OVERVIEW.md) for the learning philosophy, language-accessibility goals, and current implementation boundaries.
+See the full [bilingual project overview](docs/PROJECT_OVERVIEW.md) for the learning philosophy, language-accessibility goals, and current implementation boundaries. See the [terminology and editorial guide](docs/TERMINOLOGY.md) for consistent Arabic and English wording.
 
 
 ## Project visuals
