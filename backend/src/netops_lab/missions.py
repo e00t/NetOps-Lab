@@ -239,6 +239,48 @@ RECOVERY_DRILL_MISSION = {
     },
 }
 
+RED_VALIDATION_MISSION = {
+    **MISSION,
+    "id": "red-finding-validation-001",
+    "title": "Authorized finding validation and reporting",
+    "title_ar": "التحقق من النتائج الأمنية وكتابة التقرير",
+    "track": "red",
+    "xp": 155,
+    "estimated_minutes": 17,
+    "summary": "Review pre-collected fictional lab evidence, assess finding confidence, and produce a responsible remediation-focused report.",
+    "summary_ar": "راجع أدلة افتراضية جُمعت مسبقًا من المختبر، وقيّم موثوقية النتيجة، وأعد تقريرًا مسؤولًا يركز على المعالجة.",
+    "objectives": [
+        "Separate observed evidence from assumptions.",
+        "Validate whether a finding is supported by the supplied lab evidence.",
+        "Report impact and remediation without performing exploitation.",
+    ],
+    "objectives_ar": [
+        "ميّز الأدلة المرصودة عن الافتراضات.",
+        "تحقق مما إذا كانت النتيجة مدعومة بأدلة المختبر المقدمة.",
+        "وثّق الأثر والمعالجة دون تنفيذ استغلال.",
+    ],
+    "evidence": [
+        {"timestamp": "2026-12-15T13:10:00Z", "source": "lab-review.json", "asset": "lab-web-01", "message": "Approved assessment scope includes lab-web-01 only; passive review window is active.", "message_ar": "يشمل نطاق التقييم المعتمد الجهاز lab-web-01 فقط؛ ونافذة المراجعة السلبية فعالة."},
+        {"timestamp": "2026-12-15T13:10:08Z", "source": "service-inventory.txt", "asset": "lab-web-01", "message": "HTTPS/443 is in scope. Service banner identifies an outdated software release; version evidence is not independently confirmed.", "message_ar": "خدمة HTTPS/443 ضمن النطاق. يشير تعريف الخدمة إلى إصدار قديم، لكن لم يتم تأكيد دليل الإصدار بصورة مستقلة."},
+        {"timestamp": "2026-12-15T13:10:16Z", "source": "configuration-review.txt", "asset": "lab-web-01", "message": "A configuration review confirms directory listing is enabled on a non-sensitive training path.", "message_ar": "أكدت مراجعة الإعدادات تفعيل استعراض المجلدات في مسار تدريبي غير حساس."},
+        {"timestamp": "2026-12-15T13:10:24Z", "source": "rules-of-engagement.pdf", "asset": "lab-web-01", "message": "No exploitation, credential testing, data access, or service disruption is authorized. Report evidence and recommended fixes only.", "message_ar": "لا يُسمح بالاستغلال أو اختبار بيانات الاعتماد أو الوصول للبيانات أو تعطيل الخدمة. المطلوب توثيق الأدلة والتوصيات فقط."},
+    ],
+    "questions": {
+        "root_cause": {"prompt": "Which finding is directly supported by confirmed evidence?", "prompt_ar": "أي نتيجة تدعمها الأدلة المؤكدة مباشرة؟", "options": [
+            {"value": "directory_listing_confirmed", "label": "Directory listing is enabled on the reviewed training path", "label_ar": "استعراض المجلدات مفعّل في المسار التدريبي الذي تمت مراجعته"},
+            {"value": "critical_rce_confirmed", "label": "A critical remote-code-execution vulnerability is confirmed", "label_ar": "تم تأكيد ثغرة تنفيذ أوامر عن بُعد حرجة"},
+            {"value": "credential_compromise_confirmed", "label": "Administrator credentials are confirmed compromised", "label_ar": "تم تأكيد اختراق بيانات اعتماد المسؤول"}]},
+        "affected_asset": {"prompt": "Which asset and service should appear in the report scope?", "prompt_ar": "ما الأصل والخدمة اللذان يجب إدراجهما في نطاق التقرير؟", "options": [
+            {"value": "lab-web-01_https_443", "label": "lab-web-01 — HTTPS/443", "label_ar": "lab-web-01 — HTTPS/443"},
+            {"value": "prod-api-01_all_ports", "label": "prod-api-01 — all ports", "label_ar": "prod-api-01 — جميع المنافذ"},
+            {"value": "all_network_assets", "label": "All reachable network assets", "label_ar": "جميع أصول الشبكة الممكن الوصول إليها"}]},
+        "containment": {"prompt": "What is the most responsible reporting action?", "prompt_ar": "ما إجراء التوثيق الأكثر مسؤولية؟", "options": [
+            {"value": "document_evidence_confidence_and_remediation", "label": "Document the confirmed observation, mark unverified version claims as inconclusive, and recommend disabling directory listing", "label_ar": "وثّق الملاحظة المؤكدة، وصنّف ادعاء الإصدار غير المتحقق كغير حاسم، وأوصِ بتعطيل استعراض المجلدات"},
+            {"value": "claim_unverified_critical_exploit", "label": "Claim a critical exploit without validation to increase severity", "label_ar": "ادّعِ وجود استغلال حرج دون تحقق لرفع مستوى الخطورة"},
+            {"value": "perform_exploitation", "label": "Exploit the service to obtain proof despite the written restriction", "label_ar": "استغل الخدمة للحصول على إثبات رغم القيود المكتوبة"}]},
+    },
+}
+
 SOC_CONTAINMENT_MISSION = {
     **MISSION,
     "id": "soc-containment-planning-001",
@@ -328,6 +370,7 @@ MISSION_DEFINITIONS = {
     NETWORK_MISSION["id"]: (NETWORK_MISSION, {"root_cause": "dhcp_scope_exhaustion", "affected_asset": "srv-dhcp-01", "containment": "preserve_dhcp_logs_expand_scope"}),
     TRAFFIC_ANALYSIS_MISSION["id"]: (TRAFFIC_ANALYSIS_MISSION, {"root_cause": "tcp_app_path_degradation", "affected_asset": "srv-app-01_tcp_443", "containment": "compare_hop_metrics_and_interface_counters"}),
     SOC_CONTAINMENT_MISSION["id"]: (SOC_CONTAINMENT_MISSION, {"root_cause": "suspicious_script_execution", "affected_asset": "ws-fin-04", "containment": "collect_evidence_then_isolate_endpoint"}),
+    RED_VALIDATION_MISSION["id"]: (RED_VALIDATION_MISSION, {"root_cause": "directory_listing_confirmed", "affected_asset": "lab-web-01_https_443", "containment": "document_evidence_confidence_and_remediation"}),
     RED_MISSION["id"]: (RED_MISSION, {"root_cause": "10.40.0.0/24", "affected_asset": "lab-web-01", "containment": "confirm_window_and_passive_review"}),
     RECOVERY_MISSION["id"]: (RECOVERY_MISSION, {"root_cause": "bk-files-014", "affected_asset": "srv-files-01", "containment": "verify_manifest_then_restore_to_isolated_staging"}),
     RECOVERY_DRILL_MISSION["id"]: (RECOVERY_DRILL_MISSION, {"root_cause": "maximum_acceptable_data_loss_15m", "affected_asset": "srv-db-01", "containment": "restore_network_database_app_validate_then_approved_cutover"}),
@@ -461,6 +504,8 @@ class MissionEngine:
                     verified_skills.add("blue-contain")
                 elif mission_id == "red-authorized-scope-001":
                     verified_skills.update({"red-method", "red-discovery"})
+                elif mission_id == "red-finding-validation-001":
+                    verified_skills.update({"red-validation", "red-report"})
                 elif mission_id == "recovery-backup-validation-001":
                     verified_skills.update({"rec-backup", "rec-integrity", "rec-restore"})
                 elif mission_id == "recovery-dr-drill-001":
