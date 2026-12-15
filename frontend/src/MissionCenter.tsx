@@ -139,7 +139,8 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
         <button className="mission-primary" onClick={() => {setMission(null);setAttemptId("");setResult(null);setAnswers({});}}>{t.retry}</button>
       </div>}
     </div>}
-    <PurpleTeamPanel lang={lang}/>\n    {error && <p className="mission-error">{t.error}</p>}
+    <PurpleTeamPanel lang={lang}/>
+    {error && <p className="mission-error">{t.error}</p>}
     <div className="mission-safety"><ShieldAlert size={15}/><span>{t.lockedNote}</span></div>
   </section>;
 }
