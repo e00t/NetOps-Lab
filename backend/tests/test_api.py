@@ -228,6 +228,27 @@ def test_network_dhcp_mission_is_available_and_awards_its_own_xp():
     assert result.json()["feedback_ar"]["containment"].startswith("صحيح")
 
 
+def test_red_team_scope_assessment_only_verifies_authorization_and_recon_skills(monkeypatch):
+    monkeypatch.setattr(main_module, "missions", MissionEngine())
+    detail = client.get("/api/v1/missions/red-authorized-scope-001")
+    assert detail.status_code == 200
+    assert detail.json()["track"] == "red"
+    assert len(detail.json()["evidence"]) == 4
+    assert any("Explicit exclusion" in item["message"] for item in detail.json()["evidence"])
+
+    started = client.post("/api/v1/missions/red-authorized-scope-001/attempts").json()
+    result = client.post(f"/api/v1/attempts/{started['attempt_id']}/submit", json={
+        "root_cause": "10.40.0.0/24",
+        "affected_asset": "lab-web-01",
+        "containment": "confirm_window_and_passive_review",
+    })
+    assert result.status_code == 200
+    assert result.json()["status"] == "passed"
+    assert result.json()["xp_awarded"] == 110
+    progress = client.get("/api/v1/progress").json()
+    assert progress["verified_skills"] == ["red-discovery", "red-method"]
+
+
 def test_unknown_mission_and_attempt_return_404():
     assert client.get("/api/v1/missions/unknown").status_code == 404
     assert client.post("/api/v1/missions/unknown/attempts").status_code == 404
