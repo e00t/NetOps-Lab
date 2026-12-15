@@ -239,9 +239,52 @@ RECOVERY_DRILL_MISSION = {
     },
 }
 
+TRAFFIC_ANALYSIS_MISSION = {
+    **MISSION,
+    "id": "network-traffic-analysis-001",
+    "title": "Synthetic network flow analysis",
+    "title_ar": "تحليل تدفقات الشبكة الافتراضية",
+    "track": "network",
+    "xp": 140,
+    "estimated_minutes": 14,
+    "summary": "Correlate synthetic flow records, distinguish application symptoms from transport behavior, and choose a proportionate diagnostic next step.",
+    "summary_ar": "اربط سجلات تدفقات افتراضية، وميّز أعراض التطبيق عن سلوك النقل، واختر خطوة تشخيصية متناسبة.",
+    "objectives": [
+        "Compare flow latency and loss across the same service path.",
+        "Identify the affected protocol and destination service.",
+        "Select a diagnostic action that preserves evidence and avoids broad changes.",
+    ],
+    "objectives_ar": [
+        "قارن زمن الاستجابة وفقد الحزم عبر مسار الخدمة نفسه.",
+        "حدد البروتوكول والخدمة المتأثرة.",
+        "اختر إجراءً تشخيصيًا يحافظ على الأدلة ويتجنب التغييرات الواسعة.",
+    ],
+    "evidence": [
+        {"timestamp": "2026-12-15T11:20:01Z", "source": "flow-record-001", "asset": "ws-ops-02 → srv-dns-01", "message": "UDP/53; 42 packets; average latency 8 ms; packet loss 0%.", "message_ar": "UDP/53؛ عدد الحزم 42؛ متوسط التأخير 8 مللي ثانية؛ فقد الحزم 0%."},
+        {"timestamp": "2026-12-15T11:20:08Z", "source": "flow-record-002", "asset": "ws-ops-02 → srv-app-01", "message": "TCP/443; 180 packets; average latency 146 ms; packet loss 4.2%.", "message_ar": "TCP/443؛ عدد الحزم 180؛ متوسط التأخير 146 مللي ثانية؛ فقد الحزم 4.2%."},
+        {"timestamp": "2026-12-15T11:20:12Z", "source": "flow-record-003", "asset": "ws-fin-04 → srv-app-01", "message": "TCP/443; 165 packets; average latency 139 ms; packet loss 3.8%.", "message_ar": "TCP/443؛ عدد الحزم 165؛ متوسط التأخير 139 مللي ثانية؛ فقد الحزم 3.8%."},
+        {"timestamp": "2026-12-15T11:20:20Z", "source": "flow-record-004", "asset": "ws-ops-02 → srv-dns-01", "message": "UDP/53; 39 packets; average latency 9 ms; packet loss 0%. DNS path remains stable in this sample.", "message_ar": "UDP/53؛ عدد الحزم 39؛ متوسط التأخير 9 مللي ثانية؛ فقد الحزم 0%. مسار DNS مستقر في هذه العينة."},
+    ],
+    "questions": {
+        "root_cause": {"prompt": "Which finding best explains the user-facing degradation?", "prompt_ar": "أي نتيجة تفسر تدهور الخدمة الذي يلاحظه المستخدم؟", "options": [
+            {"value": "tcp_app_path_degradation", "label": "Elevated latency and packet loss on the TCP/443 application path", "label_ar": "ارتفاع التأخير وفقد الحزم في مسار التطبيق TCP/443"},
+            {"value": "dns_path_failure", "label": "DNS/UDP/53 is failing across the sample", "label_ar": "تعطل DNS/UDP/53 في جميع السجلات"},
+            {"value": "no_network_issue", "label": "All sampled paths are healthy", "label_ar": "جميع المسارات المفحوصة سليمة"}]},
+        "affected_asset": {"prompt": "Which service path should be investigated first?", "prompt_ar": "ما مسار الخدمة الذي ينبغي التحقيق فيه أولًا؟", "options": [
+            {"value": "srv-app-01_tcp_443", "label": "srv-app-01 — TCP/443", "label_ar": "srv-app-01 — TCP/443"},
+            {"value": "srv-dns-01_udp_53", "label": "srv-dns-01 — UDP/53", "label_ar": "srv-dns-01 — UDP/53"},
+            {"value": "ws-fin-04_only", "label": "ws-fin-04 only, without checking the shared destination", "label_ar": "الجهاز ws-fin-04 فقط دون فحص الوجهة المشتركة"}]},
+        "containment": {"prompt": "What is the most appropriate next diagnostic step?", "prompt_ar": "ما الخطوة التشخيصية التالية الأنسب؟", "options": [
+            {"value": "compare_hop_metrics_and_interface_counters", "label": "Compare path-hop metrics and interface counters, then preserve the flow sample", "label_ar": "قارن مؤشرات قفزات المسار وعدادات الواجهات ثم احتفظ بعينة التدفقات"},
+            {"value": "restart_all_network_devices", "label": "Restart every network device immediately", "label_ar": "أعد تشغيل جميع أجهزة الشبكة فورًا"},
+            {"value": "disable_dns", "label": "Disable DNS to isolate the application path", "label_ar": "عطّل DNS لعزل مسار التطبيق"}]},
+    },
+}
+
 MISSION_DEFINITIONS = {
     MISSION["id"]: (MISSION, ANSWER_KEY),
     NETWORK_MISSION["id"]: (NETWORK_MISSION, {"root_cause": "dhcp_scope_exhaustion", "affected_asset": "srv-dhcp-01", "containment": "preserve_dhcp_logs_expand_scope"}),
+    TRAFFIC_ANALYSIS_MISSION["id"]: (TRAFFIC_ANALYSIS_MISSION, {"root_cause": "tcp_app_path_degradation", "affected_asset": "srv-app-01_tcp_443", "containment": "compare_hop_metrics_and_interface_counters"}),
     RED_MISSION["id"]: (RED_MISSION, {"root_cause": "10.40.0.0/24", "affected_asset": "lab-web-01", "containment": "confirm_window_and_passive_review"}),
     RECOVERY_MISSION["id"]: (RECOVERY_MISSION, {"root_cause": "bk-files-014", "affected_asset": "srv-files-01", "containment": "verify_manifest_then_restore_to_isolated_staging"}),
     RECOVERY_DRILL_MISSION["id"]: (RECOVERY_DRILL_MISSION, {"root_cause": "maximum_acceptable_data_loss_15m", "affected_asset": "srv-db-01", "containment": "restore_network_database_app_validate_then_approved_cutover"}),
