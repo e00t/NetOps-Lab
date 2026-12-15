@@ -28,6 +28,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 
 export default function TrafficCenter({ lang }: Props) {
   const ar = lang === "ar";
+  const number = new Intl.NumberFormat(ar ? "ar-SA" : "en-US", { maximumFractionDigits: 2 });
   const [enabled, setEnabled] = useState(false);
   const [flows, setFlows] = useState<Flow[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
@@ -101,8 +102,8 @@ export default function TrafficCenter({ lang }: Props) {
     {error && <div className="traffic-error">{labels.error}</div>}
     <div className="traffic-metrics">
       <div><small>{labels.count}</small><strong>{metrics?.flow_count ?? 0}</strong></div>
-      <div><small>{labels.latency}</small><strong>{metrics?.average_latency_ms ?? 0}<em> ms</em></strong></div>
-      <div><small>{labels.loss}</small><strong>{metrics?.average_packet_loss_percent ?? 0}<em>%</em></strong></div>
+      <div><small>{labels.latency}</small><strong>{number.format(metrics?.average_latency_ms ?? 0)}<em> ms</em></strong></div>
+      <div><small>{labels.loss}</small><strong>{number.format(metrics?.average_packet_loss_percent ?? 0)}<em>%</em></strong></div>
       <div><small>{labels.protocol}</small><strong>{Object.keys(metrics?.protocol_counts ?? {}).length}</strong></div>
     </div>
     <div className="traffic-table-wrap">
@@ -111,8 +112,8 @@ export default function TrafficCenter({ lang }: Props) {
         <div className="traffic-table-head"><span>{labels.source}</span><span>{labels.destination}</span><span>{labels.traffic}</span><span>{labels.details}</span></div>
         {flows.slice(0, 8).map(flow => <div className="traffic-row" key={flow.id}>
           <b>{flow.source_asset}</b><b>{flow.destination_asset}</b>
-          <span>{flow.protocol}:{flow.destination_port} · {flow.packets} {ar?"حزمة":"packets"}</span>
-          <span>{flow.latency_ms} ms · {flow.packet_loss_percent}% {ar?"فقد":"loss"}</span>
+          <span>{flow.protocol}:{flow.destination_port} · {number.format(flow.packets)} {ar?"حزمة":"packets"}</span>
+          <span>{number.format(flow.latency_ms)} ms · {number.format(flow.packet_loss_percent)}% {ar?"فقد الحزم":"packet loss"}</span>
         </div>)}
       </div> : <div className="traffic-empty"><Activity size={18}/>{labels.empty}</div>}
     </div>
