@@ -49,6 +49,14 @@ jobs:
           python-version: "3.12"
       - run: pip install pytest -r labs/cyber-range/runner/requirements.txt
       - run: pytest labs/cyber-range/runner/tests
+      - name: Validate optional identity configuration
+        env:
+          KEYCLOAK_ADMIN_USERNAME: ci-admin
+          KEYCLOAK_ADMIN_PASSWORD: ci-only-placeholder-not-a-secret
+          KEYCLOAK_DB_PASSWORD: ci-only-placeholder-db-password
+        run: |
+          python -m json.tool identity/keycloak/realm-import/netops-lab-realm.json >/dev/null
+          docker compose -f docker-compose.yml -f compose.identity.yml --profile identity config --quiet
       - run: docker build -t netops-lab-runner ./labs/cyber-range/runner
       - name: Smoke test the hardened runner container
         run: |
