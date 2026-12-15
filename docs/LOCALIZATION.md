@@ -2,7 +2,7 @@
 
 ## English
 
-NetOps Lab provides a user-selectable English/Arabic workspace language.
+NetOps Lab provides a user-selectable Arabic/English workspace language. Arabic is the default for first-time visitors; a previously saved choice is respected.
 
 - The language selector is displayed directly below the hero illustration.
 - The selection is persisted in browser local storage under `netops-language-choice-v2`.
