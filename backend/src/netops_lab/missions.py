@@ -239,6 +239,48 @@ RECOVERY_DRILL_MISSION = {
     },
 }
 
+SOC_CONTAINMENT_MISSION = {
+    **MISSION,
+    "id": "soc-containment-planning-001",
+    "title": "SOC containment and evidence preservation",
+    "title_ar": "تخطيط الاحتواء وحفظ الأدلة الأمنية",
+    "track": "blue",
+    "xp": 150,
+    "estimated_minutes": 16,
+    "summary": "Assess a fictional endpoint alert, prioritize evidence preservation, and choose a narrow, reversible containment plan.",
+    "summary_ar": "قيّم تنبيهًا افتراضيًا على جهاز طرفي، وأعطِ الأولوية لحفظ الأدلة، واختر خطة احتواء محدودة وقابلة للتراجع.",
+    "objectives": [
+        "Correlate endpoint and identity evidence before taking action.",
+        "Identify the affected endpoint without assuming every peer is compromised.",
+        "Choose a proportionate containment action and preserve forensic evidence.",
+    ],
+    "objectives_ar": [
+        "اربط أدلة الجهاز الطرفي والهوية قبل اتخاذ الإجراء.",
+        "حدد الجهاز المتأثر دون افتراض إصابة جميع الأجهزة المرتبطة.",
+        "اختر إجراء احتواء متناسبًا مع حفظ الأدلة الجنائية الرقمية.",
+    ],
+    "evidence": [
+        {"timestamp": "2026-12-15T12:40:01Z", "source": "edr-alert.json", "asset": "ws-fin-04", "message": "Behavior alert: unsigned script launched from a user-writable temporary directory.", "message_ar": "تنبيه سلوكي: تشغيل نص برمجي غير موقّع من مجلد مؤقت قابل للكتابة من المستخدم."},
+        {"timestamp": "2026-12-15T12:40:08Z", "source": "process-tree.json", "asset": "ws-fin-04", "message": "Parent process: office application; child process: powershell.exe with encoded command-line indicator.", "message_ar": "العملية الأم: تطبيق مكتبي؛ العملية التابعة: powershell.exe مع مؤشر لسطر أوامر مشفر."},
+        {"timestamp": "2026-12-15T12:40:15Z", "source": "identity-audit.log", "asset": "user-fin-04", "message": "One unusual sign-in was recorded for the same user; no confirmed lateral movement evidence is present.", "message_ar": "سُجل دخول غير معتاد واحد للمستخدم نفسه؛ ولا توجد أدلة مؤكدة على حركة جانبية."},
+        {"timestamp": "2026-12-15T12:40:22Z", "source": "edr-inventory.json", "asset": "ws-fin-04", "message": "Endpoint is managed and supports network isolation through the approved EDR console; forensic collection is available.", "message_ar": "الجهاز مُدار ويدعم العزل الشبكي عبر منصة EDR المعتمدة، مع توفر جمع الأدلة الجنائية."},
+    ],
+    "questions": {
+        "root_cause": {"prompt": "Which conclusion is best supported by the evidence?", "prompt_ar": "ما الاستنتاج الذي تدعمه الأدلة بشكل أفضل؟", "options": [
+            {"value": "suspicious_script_execution", "label": "Suspicious script execution on ws-fin-04 requires investigation", "label_ar": "تشغيل نص برمجي مريب على ws-fin-04 ويتطلب التحقيق"},
+            {"value": "confirmed_lateral_movement", "label": "Lateral movement across the entire network is confirmed", "label_ar": "تأكدت الحركة الجانبية عبر الشبكة بالكامل"},
+            {"value": "false_positive_no_review", "label": "The alert is definitely a false positive and needs no review", "label_ar": "التنبيه إيجابي كاذب بالتأكيد ولا يحتاج إلى مراجعة"}]},
+        "affected_asset": {"prompt": "Which asset should be prioritized for investigation?", "prompt_ar": "ما الأصل الذي ينبغي إعطاؤه الأولوية في التحقيق؟", "options": [
+            {"value": "ws-fin-04", "label": "ws-fin-04 — the endpoint with correlated evidence", "label_ar": "ws-fin-04 — الجهاز الطرفي المرتبط بالأدلة"},
+            {"value": "all_endpoints", "label": "Every endpoint in the organization", "label_ar": "جميع الأجهزة الطرفية في المؤسسة"},
+            {"value": "srv-dns-01", "label": "srv-dns-01 — DNS server without related evidence", "label_ar": "srv-dns-01 — خادم DNS دون أدلة مرتبطة"}]},
+        "containment": {"prompt": "What is the most appropriate initial containment plan?", "prompt_ar": "ما خطة الاحتواء الأولية الأنسب؟", "options": [
+            {"value": "collect_evidence_then_isolate_endpoint", "label": "Preserve relevant logs and forensic evidence, then isolate the affected endpoint using the approved EDR control", "label_ar": "احفظ السجلات والأدلة الجنائية ذات الصلة، ثم اعزل الجهاز المتأثر عبر أداة EDR المعتمدة"},
+            {"value": "wipe_endpoint_immediately", "label": "Wipe the endpoint immediately before collecting evidence", "label_ar": "امسح الجهاز فورًا قبل جمع الأدلة"},
+            {"value": "isolate_entire_network", "label": "Disconnect the entire network without validating scope", "label_ar": "افصل الشبكة بالكامل دون التحقق من النطاق"}]},
+    },
+}
+
 TRAFFIC_ANALYSIS_MISSION = {
     **MISSION,
     "id": "network-traffic-analysis-001",
@@ -285,6 +327,7 @@ MISSION_DEFINITIONS = {
     MISSION["id"]: (MISSION, ANSWER_KEY),
     NETWORK_MISSION["id"]: (NETWORK_MISSION, {"root_cause": "dhcp_scope_exhaustion", "affected_asset": "srv-dhcp-01", "containment": "preserve_dhcp_logs_expand_scope"}),
     TRAFFIC_ANALYSIS_MISSION["id"]: (TRAFFIC_ANALYSIS_MISSION, {"root_cause": "tcp_app_path_degradation", "affected_asset": "srv-app-01_tcp_443", "containment": "compare_hop_metrics_and_interface_counters"}),
+    SOC_CONTAINMENT_MISSION["id"]: (SOC_CONTAINMENT_MISSION, {"root_cause": "suspicious_script_execution", "affected_asset": "ws-fin-04", "containment": "collect_evidence_then_isolate_endpoint"}),
     RED_MISSION["id"]: (RED_MISSION, {"root_cause": "10.40.0.0/24", "affected_asset": "lab-web-01", "containment": "confirm_window_and_passive_review"}),
     RECOVERY_MISSION["id"]: (RECOVERY_MISSION, {"root_cause": "bk-files-014", "affected_asset": "srv-files-01", "containment": "verify_manifest_then_restore_to_isolated_staging"}),
     RECOVERY_DRILL_MISSION["id"]: (RECOVERY_DRILL_MISSION, {"root_cause": "maximum_acceptable_data_loss_15m", "affected_asset": "srv-db-01", "containment": "restore_network_database_app_validate_then_approved_cutover"}),
@@ -414,6 +457,8 @@ class MissionEngine:
                     verified_skills.add("net-packet")
                 elif mission_id == "soc-ssh-triage-001":
                     verified_skills.update({"blue-logs", "blue-detect", "blue-investigate"})
+                elif mission_id == "soc-containment-planning-001":
+                    verified_skills.add("blue-contain")
                 elif mission_id == "red-authorized-scope-001":
                     verified_skills.update({"red-method", "red-discovery"})
                 elif mission_id == "recovery-backup-validation-001":
