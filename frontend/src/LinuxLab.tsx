@@ -100,6 +100,7 @@ export default function LinuxLab({ lang = "en" }: { lang?: Language }) {
       const data = await response.json();
       if (!response.ok) throw new Error(t.unavailable);
       setVerification(data as VerificationResult);
+      if ((data as VerificationResult).passed) window.dispatchEvent(new Event("netops-progress-updated"));
     } catch (e) {
       setError("unavailable");
     } finally {
