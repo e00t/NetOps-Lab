@@ -50,7 +50,7 @@ The social preview file is SVG source artwork. GitHub repository social-preview 
 
 ## Bilingual hands-on lab library
 
-The `labs/` directory contains guided exercises in Arabic and English. Labs 01–04 document verified simulator endpoints for topology inspection, simulated fault injection, event triage, and safe API automation. Labs 05–06 are explicitly marked as planned because executable Red Team playbooks and an integrated Purple Team scenario API are not implemented.
+The `labs/` directory contains guided exercises in Arabic and English. Labs 01–04 document verified simulator endpoints for topology inspection, simulated fault injection, event triage, and safe API automation. Lab 05 remains planned because executable Red Team playbooks are not implemented. Lab 06 now includes one bilingual Purple Team validation scenario; see [the Lab 06 guide](labs/06-purple-response/).
 
 - [Browse all labs](labs/README.md)
 - Mobile project banners: [English](assets/hero-mobile.svg) · [العربية](assets/hero-mobile-ar.svg)
@@ -104,7 +104,7 @@ The dashboard, device metadata, skill tree, Mission Center, and Linux practice t
 
 ## Cyber range direction
 
-A stateless Purple Team validation scenario is available through `/api/v1/purple/scenarios`; it correlates a fictional authorized Red Team test with a synthetic Blue Team detection and validates a safe isolated retest. It does not run attacks, block traffic, modify production, or award persistent skill progress.\n\nThe project is being prepared for a fuller isolated cyber range covering Red Team, Blue Team/SOC, incident response, and system recovery. Deterministic SOC and network assessments plus a Red Team authorization/scope review are implemented. The Linux command runner is isolated and allowlisted, but **multi-host cyber-range execution, live attack simulation, integrated Purple Team workflows, and production SIEM agents are not implemented**. Mission attempts and assessment XP are held in server memory and reset on restart; user accounts, durable profiles, and cross-session progress are not implemented.
+One bilingual Purple Team validation scenario is available in the workspace through `/api/v1/purple/scenarios`. It correlates a fictional authorized Red Team test with a synthetic Blue Team detection, validates a safe isolated retest, and awards 175 XP on first pass. Progress is held in server memory and resets on restart. It does not run attacks, block traffic, or modify production.\n\nThe project is being prepared for a fuller isolated cyber range covering Red Team, Blue Team/SOC, incident response, and system recovery. Deterministic SOC and network assessments plus a Red Team authorization/scope review are implemented. The Linux command runner is isolated and allowlisted, but **multi-host cyber-range execution, live attack simulation, multi-stage Purple Team workflows, and production SIEM agents are not implemented**. Mission attempts and assessment XP are held in server memory and reset on restart; user accounts, durable profiles, and cross-session progress are not implemented.
 
 - [Cyber range architecture and delivery plan](docs/CYBER_RANGE_ARCHITECTURE.md)
 - [Cyber range security model and release gates](docs/CYBER_RANGE_SECURITY.md)
