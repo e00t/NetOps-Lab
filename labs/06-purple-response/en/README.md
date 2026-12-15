@@ -19,6 +19,8 @@ Correlate a fictional authorized Red Team test record with a Blue Team alert, ma
 - `GET /api/v1/purple/scenarios` — list scenarios.
 - `GET /api/v1/purple/scenarios/purple-ssh-detection-validation-001` — retrieve scenario details and evidence.
 - `POST /api/v1/purple/scenarios/purple-ssh-detection-validation-001/validate` — submit and validate answers.
+- `POST /api/v1/purple/scenarios/purple-ssh-detection-validation-001/closeout` — assess containment, recovery, and reporting.
+- `GET /api/v1/purple/scenarios/purple-ssh-detection-validation-001/report` — generate the post-exercise report.
 
 Correct submission example:
 
