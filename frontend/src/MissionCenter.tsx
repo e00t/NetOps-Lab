@@ -42,7 +42,7 @@ const labels = {
 };
 
 export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
-  const [localLang,setLocalLang] = useState<Language>("en");
+  const [localLang,setLocalLang] = useState<Language>("ar");
   const lang=appLang??localLang;
   const [mission, setMission] = useState<Mission | null>(null);
   const [attemptId, setAttemptId] = useState("");
