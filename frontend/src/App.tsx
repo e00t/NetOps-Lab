@@ -86,8 +86,8 @@ export default function App(){
         <div className="language-choice-copy"><span className="eyebrow">{lang===null?"SELECT YOUR LANGUAGE / حدد لغتك":rtl?"إعدادات اللغة":"WORKSPACE LANGUAGE"}</span><h2>{lang===null?"Choose your project language / اختر لغة المشروع":rtl?"اختر لغة المشروع":"Choose your project language"}</h2><p>{lang===null?"The entire workspace will open in your selected language. / ستُفتح مساحة العمل كاملة باللغة التي تختارها.":rtl?"سيتم تطبيق اختيارك على جميع صفحات وأقسام المشروع.":"Your choice applies to every page and section across the project."}</p></div>
         <div className="language-picker" role="group" aria-label="Project language / لغة المشروع">
           <Languages size={18}/>
-          <button type="button" className={lang==="en"?"selected":""} onClick={()=>setLang("en")} aria-pressed={lang==="en"}>English</button>
           <button type="button" className={lang==="ar"?"selected":""} onClick={()=>setLang("ar")} aria-pressed={lang==="ar"}>العربية</button>
+          <button type="button" className={lang==="en"?"selected":""} onClick={()=>setLang("en")} aria-pressed={lang==="en"}>English</button>
         </div>
       </section>
       {lang===null?<section className="language-gate" aria-live="polite"><b>Choose a language to enter the workspace / اختر اللغة للدخول إلى مساحة العمل</b><span>All navigation, tools, lessons, missions, messages and illustrations will follow your choice. / ستتبع القوائم والأدوات والدروس والمهام والرسومات اختيارك.</span></section>:<>
