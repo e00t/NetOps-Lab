@@ -19,6 +19,8 @@
 - `GET /api/v1/purple/scenarios` — قائمة السيناريوهات.
 - `GET /api/v1/purple/scenarios/purple-ssh-detection-validation-001` — تفاصيل السيناريو والأدلة.
 - `POST /api/v1/purple/scenarios/purple-ssh-detection-validation-001/validate` — إرسال الإجابات والتحقق منها.
+- `POST /api/v1/purple/scenarios/purple-ssh-detection-validation-001/closeout` — تقييم الاحتواء والاستعادة والتقرير.
+- `GET /api/v1/purple/scenarios/purple-ssh-detection-validation-001/report` — إنشاء تقرير ما بعد التمرين وعرضه.
 
 مثال للإجابة الصحيحة:
 
