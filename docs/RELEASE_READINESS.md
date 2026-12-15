@@ -20,7 +20,7 @@ This document separates working features from remaining release blockers. A pass
 
 ## Release blockers for a production multi-user service
 
-1. **Registered identity:** choose and configure an OpenID Connect provider, implement secure login/logout and server-side identity validation, and test authorization and account recovery.
+1. **Registered identity:** decision selected: self-hosted Keycloak (no third-party identity subscription required). Still to implement: Keycloak + PostgreSQL deployment, Authorization Code + PKCE client, server-side JWT/JWKS validation, secure session lifecycle, roles, account recovery policy, and consent-based anonymous-progress migration. No login is available merely because this decision is documented.
 2. **Per-attempt isolation:** replace the shared runner model with a controller that provisions a separate environment for each learner attempt. Prove filesystem, process, network, and evidence separation under concurrent use.
 3. **Authorization:** enforce learner ownership on every attempt, command, verification, reset, report, and instructor operation.
 4. **Instructor workspace:** implement and test instructor/admin roles, learner rosters, progress review, scenario assignment, and audit history. No such dashboard should be represented as available until implemented.
@@ -29,11 +29,13 @@ This document separates working features from remaining release blockers. A pass
 7. **Bilingual acceptance:** human proofreading of every visible string, plus RTL/LTR visual checks on desktop and mobile for all states.
 8. **End-to-end release validation:** test the deployed environment, not only local CI; verify migrations, restart behavior, recovery, performance, accessibility, and rollback.
 
-## External configuration required
+## Deployment configuration required
 
-Production identity cannot be completed by inventing provider credentials. The deployment owner must select an OIDC provider and supply its issuer, client ID, redirect URI, and secret through a secure deployment configuration. Secrets must never be committed to the repository.
+**Identity provider decision:** use self-hosted Keycloak backed by PostgreSQL. This avoids depending on a third-party identity provider, but it still requires a persistent server or VM, a stable HTTPS hostname, TLS, backups, and secure bootstrap/admin credentials supplied through deployment secrets. The current repository does not yet contain a wired Keycloak deployment or application login flow. Do not treat this decision as a completed authentication feature.
 
-Production per-attempt environments also require an explicit hosting and orchestration decision. The application must not be given unrestricted Docker socket access as a shortcut.
+The deployment owner must supply the public hostname, TLS termination, secure initial administrator credentials, and the final redirect/origin configuration. Secrets must never be committed to the repository.
+
+Production per-attempt environments require an isolated execution platform (for example, a separately managed Kubernetes cluster with restricted namespaces and a narrowly scoped provisioning service). The current shared Docker Compose runner is not a multi-tenant isolation solution. The application must not be given unrestricted Docker socket access as a shortcut.
 
 ## Acceptance rule
 
