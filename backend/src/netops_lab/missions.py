@@ -283,6 +283,8 @@ class MissionEngine:
                     verified_skills.update({"net-basics", "net-ops"})
                 elif mission_id == "soc-ssh-triage-001":
                     verified_skills.update({"blue-logs", "blue-detect", "blue-investigate"})
+                elif mission_id == "red-authorized-scope-001":
+                    verified_skills.update({"red-method", "red-discovery"})
             linux_xp = 180 if self._linux_hardening_awarded else 0
             mission_xp = sum(MISSION_DEFINITIONS[item][0]["xp"] for item in completed)
             if self._linux_hardening_awarded:
