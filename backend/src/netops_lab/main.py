@@ -13,7 +13,8 @@ from .containerlab import ContainerlabClient
 from .integrations import INTEGRATIONS
 from .missions import MissionEngine, MissionSubmission
 from .models import FaultRequest, LabCommandRequest
-from .purple_team import purple_progress\nfrom .purple_team import router as purple_team_router
+from .purple_team import purple_progress
+from .purple_team import router as purple_team_router
 from .simulator import LabSimulator
 
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
