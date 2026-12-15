@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+from fastapi import APIRouter
+from pydantic import BaseModel, ConfigDict, Field
+
+router = APIRouter(prefix="/api/v1/purple", tags=["Purple Team"])
+
+SCENARIO = {
+    "id": "purple-ssh-detection-validation-001",
+    "title": "Purple Team: validate SSH detection coverage",
+    "title_ar": "الفريق البنفسجي: التحقق من تغطية كشف SSH",
+    "simulation_only": True,
+    "summary": "Correlate a fictional authorized test record with a defensive alert, then choose a measurable validation step.",
+    "summary_ar": "اربط سجل اختبار افتراضيًا ومصرحًا به بتنبيه دفاعي، ثم اختر خطوة تحقق قابلة للقياس.",
+    "evidence": [
+        {"id": "RED-TEST-014", "source": "red-team-exercise", "asset": "lab-linux-01", "message": "Approved SSH authentication test recorded in the isolated training range; no password was accepted.", "message_ar": "سُجل اختبار مصادقة SSH معتمد داخل المختبر المعزول؛ لم تُقبل أي كلمة مرور."},
+        {"id": "BLUE-ALERT-021", "source": "mini-siem", "asset": "lab-linux-01", "message": "Rule NET-001 generated a medium-severity alert for a synthetic TCP flow targeting SSH/22.", "message_ar": "أنشأت القاعدة NET-001 تنبيهًا متوسط الخطورة لتدفق TCP اصطناعي يستهدف SSH/22."},
+        {"id": "CONTROL-SSH-003", "source": "control-register", "asset": "lab-linux-01", "message": "SSH password authentication is disabled; key-based administration remains approved for the exercise.", "message_ar": "مصادقة SSH بكلمة المرور معطلة؛ وتظل الإدارة بالمفاتيح معتمدة لهذا التمرين."},
+        {"id": "CHANGE-REQ-008", "source": "change-record", "asset": "training-range", "message": "The exercise permits evidence review and configuration validation only. No live blocking or production changes are authorized.", "message_ar": "يسمح التمرين بمراجعة الأدلة والتحقق من الإعدادات فقط؛ ولا يسمح بالحظر المباشر أو تعديل الإنتاج."},
+    ],
+    "questions": {
+        "red_finding": {
+            "prompt": "Which Red Team record should be correlated with the alert?",
+            "prompt_ar": "أي سجل من الفريق الأحمر ينبغي ربطه بالتنبيه؟",
+            "options": [
+                {"value": "RED-TEST-014", "label": "RED-TEST-014 — approved isolated SSH test", "label_ar": "RED-TEST-014 — اختبار SSH معتمد ومعزول"},
+                {"value": "CHANGE-REQ-008", "label": "CHANGE-REQ-008 — change authorization", "label_ar": "CHANGE-REQ-008 — تفويض التغيير"},
+                {"value": "CONTROL-SSH-003", "label": "CONTROL-SSH-003 — SSH control register", "label_ar": "CONTROL-SSH-003 — سجل ضوابط SSH"},
+            ],
+        },
+        "blue_detection": {
+            "prompt": "Which defensive rule detected the synthetic SSH activity?",
+            "prompt_ar": "أي قاعدة دفاعية كشفت نشاط SSH الاصطناعي؟",
+            "options": [
+                {"value": "NET-001", "label": "NET-001 — synthetic TCP to SSH/22", "label_ar": "NET-001 — تدفق TCP اصطناعي إلى SSH/22"},
+                {"value": "NET-002", "label": "NET-002 — latency or packet loss threshold", "label_ar": "NET-002 — حد التأخير أو فقد الحزم"},
+                {"value": "NET-003", "label": "NET-003 — multi-asset reach", "label_ar": "NET-003 — الوصول إلى عدة أصول"},
+            ],
+        },
+        "validation_action": {
+            "prompt": "What is the safest way to close the Purple Team validation loop?",
+            "prompt_ar": "ما الطريقة الأكثر أمانًا لإغلاق حلقة التحقق للفريق البنفسجي؟",
+            "options": [
+                {"value": "correlate_evidence_and_retest_in_isolated_range", "label": "Correlate both records, document coverage, and repeat the approved test in isolation", "label_ar": "اربط السجلين ووثق التغطية وكرر الاختبار المعتمد داخل البيئة المعزولة"},
+                {"value": "block_source_in_production", "label": "Block the source in production immediately", "label_ar": "احظر المصدر في بيئة الإنتاج فورًا"},
+                {"value": "disable_detection_rule", "label": "Disable the detection rule to remove the alert", "label_ar": "عطّل قاعدة الكشف لإزالة التنبيه"},
+            ],
+        },
+    },
+}
+
+ANSWER_KEY = {
+    "red_finding": "RED-TEST-014",
+    "blue_detection": "NET-001",
+    "validation_action": "correlate_evidence_and_retest_in_isolated_range",
+}
+
+
+class PurpleSubmission(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    red_finding: str = Field(min_length=1, max_length=80)
+    blue_detection: str = Field(min_length=1, max_length=80)
+    validation_action: str = Field(min_length=1, max_length=80)
+
+
+@router.get("/scenarios")
+def list_purple_scenarios():
+    return {"simulation_only": True, "scenarios": [{
+        "id": SCENARIO["id"],
+        "title": SCENARIO["title"],
+        "title_ar": SCENARIO["title_ar"],
+        "summary": SCENARIO["summary"],
+        "summary_ar": SCENARIO["summary_ar"],
+    }]}
+
+
+@router.get("/scenarios/{scenario_id}")
+def get_purple_scenario(scenario_id: str):
+    if scenario_id != SCENARIO["id"]:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
+    return SCENARIO
+
+
+@router.post("/scenarios/{scenario_id}/validate")
+def validate_purple_scenario(scenario_id: str, submission: PurpleSubmission):
+    if scenario_id != SCENARIO["id"]:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
+    checks = {
+        key: getattr(submission, key) == expected
+        for key, expected in ANSWER_KEY.items()
+    }
+    score = round(sum(checks.values()) / len(checks) * 100)
+    passed = score == 100
+    return {
+        "scenario_id": scenario_id,
+        "simulation_only": True,
+        "status": "passed" if passed else "needs_review",
+        "score": score,
+        "checks": checks,
+        "feedback": {
+            "red_finding": "Correlated the authorized Red Team evidence." if checks["red_finding"] else "Use the approved exercise record, not the change or control register.",
+            "blue_detection": "Matched the SSH activity to NET-001." if checks["blue_detection"] else "Review the detection rule descriptions and destination service.",
+            "validation_action": "The validation remains isolated, evidence-led, and measurable." if checks["validation_action"] else "Do not change production or disable defensive controls; validate only in the isolated range.",
+        },
+        "feedback_ar": {
+            "red_finding": "تم ربط دليل الفريق الأحمر المعتمد." if checks["red_finding"] else "استخدم سجل الاختبار المعتمد، وليس سجل التغيير أو الضوابط.",
+            "blue_detection": "تمت مطابقة نشاط SSH مع القاعدة NET-001." if checks["blue_detection"] else "راجع أوصاف قواعد الكشف والخدمة المستهدفة.",
+            "validation_action": "ظل التحقق معزولًا ومعتمدًا على الأدلة وقابلًا للقياس." if checks["validation_action"] else "لا تعدّل الإنتاج ولا تعطّل الضوابط؛ نفّذ التحقق داخل المختبر المعزول فقط.",
+        },
+    }
