@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, CheckCircle2, ClipboardList, Play, ShieldAlert } from "lucide-react";
 
 type Language = "en" | "ar";
@@ -16,6 +16,7 @@ type AttemptResult = {
   xp_awarded: number; feedback: Record<string, string> | null; feedback_ar?: Record<string, string> | null;
 };
 type StartResponse = { attempt_id: string; mission: Mission; status: string };
+type MissionSummary = Pick<Mission, "id" | "title" | "title_ar" | "track" | "difficulty" | "xp" | "estimated_minutes" | "summary" | "summary_ar" | "objectives" | "objectives_ar">;
 
 const API = "/api/v1";
 const labels = {
@@ -28,6 +29,7 @@ const labels = {
     score: "Score", awarded: "XP awarded", retry: "Start another attempt",
     lockedNote: "This first mission is a deterministic assessment using a provided evidence set. It does not execute commands or connect to external systems.",
     error: "Unable to load the mission. Check that the API is running.",
+    loadingCatalog: "Loading available missions…", available: "Available missions", network: "NETWORK OPERATIONS", blue: "BLUE TEAM / SOC",
   },
   ar: {
     eyebrow: "تقييمات عملية", title: "مركز المهام",
@@ -38,6 +40,7 @@ const labels = {
     score: "النتيجة", awarded: "نقاط الخبرة المكتسبة", retry: "ابدأ محاولة أخرى",
     lockedNote: "هذه أول مهمة متاحة، وهي تقييم محدد النتائج يعتمد على مجموعة أدلة جاهزة. لا تُنفّذ أوامر ولا تتصل بأنظمة خارجية.",
     error: "تعذر تحميل المهمة. تحقق من تشغيل واجهة API.",
+    loadingCatalog: "جارٍ تحميل المهام المتاحة…", available: "المهام المتاحة", network: "تشغيل الشبكات", blue: "الفريق الدفاعي / مركز العمليات",
   },
 };
 
@@ -45,6 +48,8 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
   const [localLang,setLocalLang] = useState<Language>("ar");
   const lang=appLang??localLang;
   const [mission, setMission] = useState<Mission | null>(null);
+  const [catalog, setCatalog] = useState<MissionSummary[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [attemptId, setAttemptId] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AttemptResult | null>(null);
@@ -53,10 +58,21 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
   const t = labels[lang];
   const rtl = lang === "ar";
 
-  async function startMission() {
+  useEffect(() => {
+    let active = true;
+    fetch(`${API}/missions`).then(response => {
+      if (!response.ok) throw new Error("catalog");
+      return response.json() as Promise<MissionSummary[]>;
+    }).then(items => { if (active) setCatalog(items); })
+      .catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setCatalogLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  async function startMission(missionId: string) {
     setBusy(true); setError(false); setResult(null); setAnswers({});
     try {
-      const response = await fetch(`${API}/missions/soc-ssh-triage-001/attempts`, { method: "POST" });
+      const response = await fetch(`${API}/missions/${missionId}/attempts`, { method: "POST" });
       if (!response.ok) throw new Error(t.error);
       const data = await response.json() as StartResponse;
       setMission(data.mission); setAttemptId(data.attempt_id);
@@ -87,15 +103,18 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
       <div><span className="eyebrow">{t.eyebrow}</span><h2>{t.title}</h2><p>{t.subtitle}</p></div>
       {appLang===undefined&&<div className="mission-language"><button className={lang === "en" ? "chosen" : ""} onClick={() => setLocalLang("en")}>EN</button><button className={lang === "ar" ? "chosen" : ""} onClick={() => setLocalLang("ar")}>عربي</button></div>}
     </div>
-    {!mission ? <article className="mission-card">
-      <div className="mission-card-icon"><ShieldAlert size={22}/></div>
-      <div className="mission-card-body">
-        <div className="mission-meta"><span>{rtl?"الفريق الدفاعي / مركز العمليات":"BLUE TEAM / SOC"}</span><span>{rtl?"مبتدئ":"BEGINNER"}</span><span>{rtl?"١٥ دقيقة":"15 MIN"}</span><span>120 XP</span></div>
-        <h3>{rtl ? "فرز حادثة محاولات مصادقة SSH" : "SSH authentication incident triage"}</h3>
-        <p>{rtl ? "حلل سجلات المصادقة لاكتشاف نمط تخمين كلمات المرور، وحدد الخادم المتأثر، واختر إجراء الاحتواء المناسب." : "Analyze authentication logs to detect password guessing, identify the affected server, and select a proportionate containment action."}</p>
-        <button className="mission-primary" disabled={busy} onClick={() => void startMission()}><Play size={14}/>{busy ? t.starting : t.start}</button>
-      </div>
-    </article> : <div className="mission-workspace">
+    {!mission ? <div className="mission-catalog">
+      <div className="mission-catalog-heading"><b>{t.available}</b><span>{catalog.length} {rtl ? "مهام" : "missions"}</span></div>
+      {catalogLoading ? <p className="mission-loading">{t.loadingCatalog}</p> : catalog.map(item => <article className="mission-card" key={item.id}>
+        <div className="mission-card-icon"><ShieldAlert size={22}/></div>
+        <div className="mission-card-body">
+          <div className="mission-meta"><span>{item.track === "network" ? t.network : t.blue}</span><span>{rtl ? (item.difficulty === "beginner" ? "مبتدئ" : item.difficulty) : item.difficulty.toUpperCase()}</span><span>{item.estimated_minutes} {rtl ? "دقيقة" : "MIN"}</span><span>{item.xp} XP</span></div>
+          <h3>{rtl ? item.title_ar : item.title}</h3>
+          <p>{rtl ? item.summary_ar : item.summary}</p>
+          <button className="mission-primary" disabled={busy} onClick={() => void startMission(item.id)}><Play size={14}/>{busy ? t.starting : t.start}</button>
+        </div>
+      </article>)}
+    </div> <div className="mission-workspace">
       <div className="mission-workspace-head"><div><span className="eyebrow">{rtl?"مركز العمليات / فرز الحوادث":"SOC / INCIDENT TRIAGE"}</span><h3>{rtl ? mission.title_ar : mission.title}</h3></div><span className="mission-xp">{mission.xp} XP</span></div>
       <div className="mission-objectives"><b><ClipboardList size={14}/>{rtl ? "أهداف المهمة" : "Mission objectives"}</b>
         {(rtl ? mission.objectives_ar : mission.objectives).map((item, i) => <span key={i}>{i + 1}. {item}</span>)}
