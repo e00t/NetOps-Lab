@@ -567,3 +567,37 @@ def test_disaster_recovery_drill_assesses_rto_rpo_dependencies_and_cutover(monke
     assert result.json()["score"] == 100
     assert result.json()["xp_awarded"] == 160
     assert client.get("/api/v1/progress").json()["verified_skills"] == ["rec-drill"]
+
+
+
+def test_anonymous_browser_profile_persists_mission_progress_and_isolates_other_browsers():
+    profile = client.get("/api/v1/profile")
+    assert profile.status_code == 200
+    assert profile.json()["profile_type"] == "anonymous_browser"
+    cookie = client.cookies.get("netops_session")
+    assert cookie
+    assert "httponly" in profile.headers.get("set-cookie", "").lower()
+    assert "samesite=strict" in profile.headers.get("set-cookie", "").lower()
+
+    started = client.post("/api/v1/missions/network-dhcp-triage-001/attempts").json()
+    result = client.post(f"/api/v1/attempts/{started['attempt_id']}/submit", json={
+        "root_cause": "dhcp_scope_exhaustion",
+        "affected_asset": "srv-dhcp-01",
+        "containment": "preserve_dhcp_logs_expand_scope",
+    })
+    assert result.json()["status"] == "passed"
+    assert client.get("/api/v1/progress").json()["mission_xp"] == 100
+
+    # Simulate a fresh API process: discard only the in-process engine cache.
+    main_module._mission_engines.clear()
+    client.cookies.clear()
+    client.cookies.set("netops_session", cookie)
+    restored = client.get("/api/v1/progress").json()
+    assert restored["completed_missions"] == ["network-dhcp-triage-001"]
+    assert restored["mission_xp"] == 100
+
+    # A second browser receives a separate profile with no inherited progress.
+    client.cookies.clear()
+    other_profile = client.get("/api/v1/profile")
+    assert other_profile.status_code == 200
+    assert client.get("/api/v1/progress").json()["mission_xp"] == 0
