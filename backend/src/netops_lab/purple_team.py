@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 router = APIRouter(prefix="/api/v1/purple", tags=["Purple Team"])
@@ -77,7 +77,6 @@ def list_purple_scenarios():
 @router.get("/scenarios/{scenario_id}")
 def get_purple_scenario(scenario_id: str):
     if scenario_id != SCENARIO["id"]:
-        from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
     return SCENARIO
 
