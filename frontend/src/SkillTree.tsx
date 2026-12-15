@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BookOpen, Check, ChevronRight, LockKeyhole, Shield, Swords, Network, RotateCcw, Star, Target } from "lucide-react";
 
 type Lang = "en" | "ar";
-type ProgressPayload = { completed_missions: string[]; verified_skills: string[]; mission_xp: number; linux_lab_xp: number; total_xp: number; assessments_passed: number; progress_scope: "in_memory" };
+type ProgressPayload = { completed_missions: string[]; verified_skills: string[]; mission_xp: number; linux_lab_xp: number; total_xp: number; assessments_passed: number; progress_scope: "persistent_browser_profile" };
 type Skill = { id:string; branch:string; level:number; en:string; ar:string; descEn:string; descAr:string; xp:number; prereq:string[]; };
 const skills:Skill[] = [
  {id:"net-basics",branch:"network",level:1,en:"Network Foundations",ar:"أساسيات الشبكات",descEn:"Understand addressing, subnetting, routing, switching, and common network services.",descAr:"فهم العنونة وتقسيم الشبكات والتوجيه والتحويل وخدمات الشبكة الأساسية.",xp:100,prereq:[]},
