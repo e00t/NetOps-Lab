@@ -206,7 +206,7 @@ def test_network_dhcp_mission_is_available_and_awards_its_own_xp():
     catalog = client.get("/api/v1/missions").json()
     assert {item["id"] for item in catalog} == {
         "soc-ssh-triage-001", "network-dhcp-triage-001", "red-authorized-scope-001",
-        "recovery-backup-validation-001"
+        "recovery-backup-validation-001", "recovery-dr-drill-001"
     }
     detail = client.get("/api/v1/missions/network-dhcp-triage-001")
     assert detail.status_code == 200
@@ -473,3 +473,24 @@ def test_recovery_assessment_requires_verified_backup_and_staged_restore(monkeyp
     assert result.json()["xp_awarded"] == 130
     progress = client.get("/api/v1/progress").json()
     assert progress["verified_skills"] == ["rec-backup", "rec-integrity", "rec-restore"]
+
+
+def test_disaster_recovery_drill_assesses_rto_rpo_dependencies_and_cutover(monkeypatch):
+    monkeypatch.setattr(main_module, "missions", MissionEngine())
+    detail = client.get("/api/v1/missions/recovery-dr-drill-001")
+    assert detail.status_code == 200
+    assert detail.json()["track"] == "recovery"
+    assert len(detail.json()["evidence"]) == 4
+    assert any("RTO 60 minutes; RPO 15 minutes" in item["message"] for item in detail.json()["evidence"])
+
+    started = client.post("/api/v1/missions/recovery-dr-drill-001/attempts").json()
+    result = client.post(f"/api/v1/attempts/{started['attempt_id']}/submit", json={
+        "root_cause": "maximum_acceptable_data_loss_15m",
+        "affected_asset": "srv-db-01",
+        "containment": "restore_network_database_app_validate_then_approved_cutover",
+    })
+    assert result.status_code == 200
+    assert result.json()["status"] == "passed"
+    assert result.json()["score"] == 100
+    assert result.json()["xp_awarded"] == 160
+    assert client.get("/api/v1/progress").json()["verified_skills"] == ["rec-drill"]
