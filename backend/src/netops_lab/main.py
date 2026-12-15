@@ -1,7 +1,7 @@
 import json
 import os
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request as URLRequest, urlopen
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -307,7 +307,7 @@ def _lab_runner_request(path: str, payload: dict | None = None):
     if not LAB_RUNNER_URL:
         raise HTTPException(status_code=503, detail="The isolated Linux lab is not configured.")
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    request = Request(
+    request = URLRequest(
         f"{LAB_RUNNER_URL}{path}",
         data=data,
         headers={"Content-Type": "application/json"} if data is not None else {},
