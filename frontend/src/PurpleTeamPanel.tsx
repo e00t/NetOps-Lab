@@ -183,7 +183,7 @@ export default function PurpleTeamPanel({ lang }: { lang: Lang }) {
                 <p><b>{rtl ? "وقت الإنشاء" : "Generated"}:</b> <time dateTime={report.generated_at}>{new Date(report.generated_at).toLocaleString(rtl ? "ar-SA" : "en-US")}</time></p>
                 <p><b>{rtl ? "مراجع الأدلة" : "Evidence references"}:</b> {report.evidence_references.join(" · ")}</p>
                 <h5>{t.reportTimeline}</h5>
-                {report.timeline.map((stage, index) => <article key={stage.stage}>
+                {report.timeline.map(stage => <article key={stage.stage}>
                   <b>{rtl ? stage.stage_ar : stage.stage}</b>
                   <span>{new Date(stage.completed_at).toLocaleString(rtl ? "ar-SA" : "en-US")} · {stage.score}%</span>
                   <span>{Object.entries(stage.checks).map(([key, passed]) => `${key}: ${passed ? "✓" : "✕"}`).join(" · ")}</span>
