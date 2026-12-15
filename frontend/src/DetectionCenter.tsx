@@ -26,6 +26,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export default function DetectionCenter({ lang }: Props) {
   const ar = lang === "ar";
+  const number = new Intl.NumberFormat(ar ? "ar-SA" : "en-US");
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [busy, setBusy] = useState(false);
@@ -103,10 +104,10 @@ export default function DetectionCenter({ lang }: Props) {
     </div>
     {error && <div className="traffic-error">{labels.error}</div>}
     <div className="detection-metrics">
-      <div><small>{labels.total}</small><strong>{metrics?.total_alerts ?? 0}</strong></div>
-      <div><small>{labels.new}</small><strong>{metrics?.status_counts.new ?? 0}</strong></div>
-      <div><small>{labels.investigating}</small><strong>{metrics?.status_counts.investigating ?? 0}</strong></div>
-      <div><small>{labels.analyses}</small><strong>{metrics?.analyses ?? 0}</strong></div>
+      <div><small>{labels.total}</small><strong>{number.format(metrics?.total_alerts ?? 0)}</strong></div>
+      <div><small>{labels.new}</small><strong>{number.format(metrics?.status_counts.new ?? 0)}</strong></div>
+      <div><small>{labels.investigating}</small><strong>{number.format(metrics?.status_counts.investigating ?? 0)}</strong></div>
+      <div><small>{labels.analyses}</small><strong>{number.format(metrics?.analyses ?? 0)}</strong></div>
     </div>
     <div className="detection-list-head">
       <b>{labels.alerts}</b>
@@ -133,6 +134,6 @@ export default function DetectionCenter({ lang }: Props) {
         </div>}
       </article>)}
     </div> : <div className="traffic-empty"><ShieldCheck size={18}/>{labels.empty}</div>}
-    <div className="detection-rule-foot"><span>{labels.rules}: NET-001 · NET-002 · NET-003</span><span>{labels.resolved}: {metrics?.status_counts.resolved ?? 0}</span></div>
+    <div className="detection-rule-foot"><span>{labels.rules}: NET-001 · NET-002 · NET-003</span><span>{labels.resolved}: {number.format(metrics?.status_counts.resolved ?? 0)}</span></div>
   </section>;
 }
