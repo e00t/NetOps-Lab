@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, CheckCircle2, ClipboardList, Play, ShieldAlert } from "lucide-react";
+import { BookOpen, CheckCircle2, ClipboardList, Play, ShieldAlert } from "lucide-react";\nimport PurpleTeamPanel from "./PurpleTeamPanel";
 
 type Language = "en" | "ar";
 type Option = { value: string; label: string; label_ar: string };
@@ -138,7 +138,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
         <button className="mission-primary" onClick={() => {setMission(null);setAttemptId("");setResult(null);setAnswers({});}}>{t.retry}</button>
       </div>}
     </div>}
-    {error && <p className="mission-error">{t.error}</p>}
+    <PurpleTeamPanel lang={lang}/>\n    {error && <p className="mission-error">{t.error}</p>}
     <div className="mission-safety"><ShieldAlert size={15}/><span>{t.lockedNote}</span></div>
   </section>;
 }
