@@ -205,7 +205,8 @@ def test_mission_submission_rejects_unknown_fields():
 def test_network_dhcp_mission_is_available_and_awards_its_own_xp():
     catalog = client.get("/api/v1/missions").json()
     assert {item["id"] for item in catalog} == {
-        "soc-ssh-triage-001", "network-dhcp-triage-001", "red-authorized-scope-001"
+        "soc-ssh-triage-001", "network-dhcp-triage-001", "red-authorized-scope-001",
+        "recovery-backup-validation-001"
     }
     detail = client.get("/api/v1/missions/network-dhcp-triage-001")
     assert detail.status_code == 200
@@ -451,3 +452,24 @@ def test_detection_alert_lifecycle_and_invalid_status():
     metrics = client.get("/api/v1/detection/metrics").json()
     assert metrics["simulation_only"] is True
     assert metrics["status_counts"]["investigating"] == 1
+
+
+def test_recovery_assessment_requires_verified_backup_and_staged_restore(monkeypatch):
+    monkeypatch.setattr(main_module, "missions", MissionEngine())
+    detail = client.get("/api/v1/missions/recovery-backup-validation-001")
+    assert detail.status_code == 200
+    assert detail.json()["track"] == "recovery"
+    assert len(detail.json()["evidence"]) == 4
+    assert any("integrity status is UNKNOWN" in item["message"] for item in detail.json()["evidence"])
+
+    started = client.post("/api/v1/missions/recovery-backup-validation-001/attempts").json()
+    result = client.post(f"/api/v1/attempts/{started['attempt_id']}/submit", json={
+        "root_cause": "bk-files-014",
+        "affected_asset": "srv-files-01",
+        "containment": "verify_manifest_then_restore_to_isolated_staging",
+    })
+    assert result.status_code == 200
+    assert result.json()["status"] == "passed"
+    assert result.json()["xp_awarded"] == 130
+    progress = client.get("/api/v1/progress").json()
+    assert progress["verified_skills"] == ["rec-backup", "rec-integrity", "rec-restore"]
