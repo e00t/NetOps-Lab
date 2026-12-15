@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from threading import RLock
 
 from fastapi import APIRouter, HTTPException
@@ -56,6 +57,12 @@ PURPLE_CLOSEOUT_XP = 75
 _progress_lock = RLock()
 _completed = False
 _closed_out = False
+_validation_report: dict | None = None
+_closeout_report: dict | None = None
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 def purple_progress() -> dict:
@@ -111,12 +118,15 @@ def validate_purple_scenario(scenario_id: str, submission: PurpleSubmission):
     score = round(sum(checks.values()) / len(checks) * 100)
     passed = score == 100
     xp_awarded = 0
-    global _completed
-    if passed:
-        with _progress_lock:
-            if not _completed:
-                _completed = True
-                xp_awarded = PURPLE_XP
+    global _completed, _validation_report
+    with _progress_lock:
+        _validation_report = {
+            "completed_at": _utc_now(), "status": "passed" if passed else "needs_review",
+            "score": score, "checks": checks,
+        }
+        if passed and not _completed:
+            _completed = True
+            xp_awarded = PURPLE_XP
     return {
         "scenario_id": scenario_id,
         "simulation_only": True,
@@ -155,20 +165,24 @@ class PurpleCloseoutSubmission(BaseModel):
 def closeout_purple_scenario(scenario_id: str, submission: PurpleCloseoutSubmission):
     if scenario_id != SCENARIO["id"]:
         raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
-    if not _completed:
-        raise HTTPException(status_code=409, detail="Complete the validation stage first.")
+    with _progress_lock:
+        if not _completed:
+            raise HTTPException(status_code=409, detail="Complete the validation stage first.")
     checks = {
         key: getattr(submission, key) == expected
         for key, expected in CLOSEOUT_ANSWER_KEY.items()
     }
     score = round(sum(checks.values()) / len(checks) * 100)
     xp_awarded = 0
-    global _closed_out
-    if score == 100:
-        with _progress_lock:
-            if not _closed_out:
-                _closed_out = True
-                xp_awarded = PURPLE_CLOSEOUT_XP
+    global _closed_out, _closeout_report
+    with _progress_lock:
+        _closeout_report = {
+            "completed_at": _utc_now(), "status": "passed" if score == 100 else "needs_review",
+            "score": score, "checks": checks,
+        }
+        if score == 100 and not _closed_out:
+            _closed_out = True
+            xp_awarded = PURPLE_CLOSEOUT_XP
     feedback = {
         "containment": "Preserve evidence before isolating the affected training asset." if checks["containment"] else "Preserve relevant evidence first; any isolation remains inside the lab.",
         "recovery_check": "Verify service health and repeat the detection test in isolation." if checks["recovery_check"] else "Confirm service health and repeat the approved detection test before closure.",
@@ -189,4 +203,70 @@ def closeout_purple_scenario(scenario_id: str, submission: PurpleCloseoutSubmiss
         "feedback": feedback,
         "feedback_ar": feedback_ar,
         "closeout_completed": _closed_out,
+    }
+
+
+
+@router.get("/scenarios/{scenario_id}/report")
+def purple_exercise_report(scenario_id: str):
+    """Build a bilingual report from the scenario's in-memory assessment results only."""
+    if scenario_id != SCENARIO["id"]:
+        raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
+    with _progress_lock:
+        validation = dict(_validation_report) if _validation_report else None
+        closeout = dict(_closeout_report) if _closeout_report else None
+        completed = _completed
+        closed_out = _closed_out
+
+    if validation is None:
+        status = "not_started"
+    elif completed and closed_out:
+        status = "completed"
+    elif completed:
+        status = "awaiting_closeout"
+    else:
+        status = "needs_review"
+
+    recommendations = []
+    recommendations_ar = []
+    if validation is None:
+        recommendations.append("Run the validation stage to create an assessment record.")
+        recommendations_ar.append("نفّذ مرحلة التحقق لإنشاء سجل تقييم.")
+    elif not completed:
+        recommendations.append("Review failed validation checks and repeat the approved isolated exercise.")
+        recommendations_ar.append("راجع نقاط التحقق غير المجتازة وأعد التمرين المعتمد داخل البيئة المعزولة.")
+    elif not closed_out:
+        recommendations.append("Complete containment, recovery verification, and evidence-based reporting.")
+        recommendations_ar.append("أكمل الاحتواء والتحقق من الاستعادة وإعداد التقرير المستند إلى الأدلة.")
+    else:
+        recommendations.append("Retain the evidence references and repeat the isolated detection test after relevant control changes.")
+        recommendations_ar.append("احتفظ بمراجع الأدلة وكرر اختبار الكشف المعزول بعد أي تغيير ذي صلة بالضوابط.")
+
+    timeline = []
+    if validation:
+        timeline.append({"stage": "validation", "stage_ar": "التحقق", **validation})
+    if closeout:
+        timeline.append({"stage": "closeout", "stage_ar": "الإغلاق", **closeout})
+
+    return {
+        "scenario_id": scenario_id,
+        "title": SCENARIO["title"],
+        "title_ar": SCENARIO["title_ar"],
+        "simulation_only": True,
+        "report_status": status,
+        "report_status_ar": {
+            "not_started": "لم يبدأ", "needs_review": "يتطلب المراجعة",
+            "awaiting_closeout": "بانتظار إكمال الإغلاق", "completed": "مكتمل",
+        }[status],
+        "generated_at": _utc_now(),
+        "persistence": "in_memory_until_server_restart",
+        "persistence_ar": "محفوظ في ذاكرة الخادم حتى إعادة تشغيله",
+        "evidence_references": [item["id"] for item in SCENARIO["evidence"]],
+        "evidence_references_ar": [item["id"] for item in SCENARIO["evidence"]],
+        "timeline": timeline,
+        "xp_awarded": (PURPLE_XP if completed else 0) + (PURPLE_CLOSEOUT_XP if closed_out else 0),
+        "recommendations": recommendations,
+        "recommendations_ar": recommendations_ar,
+        "scope_note": "This report contains assessment answers and timestamps only; it is not a live telemetry, SIEM, or production incident report.",
+        "scope_note_ar": "يعرض هذا التقرير نتائج التقييم وتوقيتها فقط؛ ولا يمثل قياسات تشغيل حية أو تقرير SIEM أو حادث إنتاج.",
     }
