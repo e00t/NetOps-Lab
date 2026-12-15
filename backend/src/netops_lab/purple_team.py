@@ -52,16 +52,19 @@ SCENARIO = {
 }
 
 PURPLE_XP = 175
+PURPLE_CLOSEOUT_XP = 75
 _progress_lock = RLock()
 _completed = False
+_closed_out = False
 
 
 def purple_progress() -> dict:
     with _progress_lock:
         return {
             "completed_scenarios": [SCENARIO["id"]] if _completed else [],
-            "purple_xp": PURPLE_XP if _completed else 0,
-            "assessments_passed": int(_completed),
+            "purple_xp": (PURPLE_XP if _completed else 0) + (PURPLE_CLOSEOUT_XP if _closed_out else 0),
+            "assessments_passed": int(_completed) + int(_closed_out),
+            "purple_closeout_completed": _closed_out,
         }
 
 
@@ -131,4 +134,59 @@ def validate_purple_scenario(scenario_id: str, submission: PurpleSubmission):
             "blue_detection": "تمت مطابقة نشاط SSH مع القاعدة NET-001." if checks["blue_detection"] else "راجع أوصاف قواعد الكشف والخدمة المستهدفة.",
             "validation_action": "ظل التحقق معزولًا ومعتمدًا على الأدلة وقابلًا للقياس." if checks["validation_action"] else "لا تعدّل الإنتاج ولا تعطّل الضوابط؛ نفّذ التحقق داخل المختبر المعزول فقط.",
         },
+    }
+
+ 
+CLOSEOUT_ANSWER_KEY = {
+    "containment": "preserve_evidence_then_isolate_in_lab",
+    "recovery_check": "verify_service_health_and_detection_retest",
+    "report_status": "document_timeline_evidence_and_residual_risk",
+}
+
+
+class PurpleCloseoutSubmission(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    containment: str = Field(min_length=1, max_length=80)
+    recovery_check: str = Field(min_length=1, max_length=80)
+    report_status: str = Field(min_length=1, max_length=80)
+
+
+@router.post("/scenarios/{scenario_id}/closeout")
+def closeout_purple_scenario(scenario_id: str, submission: PurpleCloseoutSubmission):
+    if scenario_id != SCENARIO["id"]:
+        raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
+    if not _completed:
+        raise HTTPException(status_code=409, detail="Complete the validation stage first.")
+    checks = {
+        key: getattr(submission, key) == expected
+        for key, expected in CLOSEOUT_ANSWER_KEY.items()
+    }
+    score = round(sum(checks.values()) / len(checks) * 100)
+    xp_awarded = 0
+    global _closed_out
+    if score == 100:
+        with _progress_lock:
+            if not _closed_out:
+                _closed_out = True
+                xp_awarded = PURPLE_CLOSEOUT_XP
+    feedback = {
+        "containment": "Preserve evidence before isolating the affected training asset." if checks["containment"] else "Preserve relevant evidence first; any isolation remains inside the lab.",
+        "recovery_check": "Verify service health and repeat the detection test in isolation." if checks["recovery_check"] else "Confirm service health and repeat the approved detection test before closure.",
+        "report_status": "The report captures timeline, evidence, actions, and residual risk." if checks["report_status"] else "Record the timeline, evidence, decisions, and any residual risk.",
+    }
+    feedback_ar = {
+        "containment": "احفظ الأدلة أولًا ثم اعزل الأصل التدريبي المتأثر." if checks["containment"] else "احفظ الأدلة ذات الصلة أولًا، واجعل العزل داخل المختبر فقط.",
+        "recovery_check": "تحقق من سلامة الخدمة وأعد اختبار الكشف داخل البيئة المعزولة." if checks["recovery_check"] else "تحقق من سلامة الخدمة وكرر اختبار الكشف المعتمد قبل الإغلاق.",
+        "report_status": "يوثق التقرير التسلسل الزمني والأدلة والإجراءات والمخاطر المتبقية." if checks["report_status"] else "وثّق التسلسل الزمني والأدلة والقرارات وأي مخاطر متبقية.",
+    }
+    return {
+        "scenario_id": scenario_id,
+        "simulation_only": True,
+        "status": "passed" if score == 100 else "needs_review",
+        "score": score,
+        "xp_awarded": xp_awarded,
+        "checks": checks,
+        "feedback": feedback,
+        "feedback_ar": feedback_ar,
+        "closeout_completed": _closed_out,
     }
