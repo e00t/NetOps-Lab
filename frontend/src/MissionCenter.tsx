@@ -29,7 +29,7 @@ const labels = {
     score: "Score", awarded: "XP awarded", retry: "Start another attempt",
     lockedNote: "Missions are deterministic assessments using provided evidence sets. They do not execute commands or connect to external systems.",
     error: "Unable to load the mission. Check that the API is running.",
-    loadingCatalog: "Loading available missions…", available: "Available missions", network: "NETWORK OPERATIONS", blue: "BLUE TEAM / SOC",
+    loadingCatalog: "Loading available missions…", available: "Available missions", network: "NETWORK OPERATIONS", blue: "BLUE TEAM / SOC", red: "RED TEAM / AUTHORIZATION",
   },
   ar: {
     eyebrow: "تقييمات عملية", title: "مركز المهام",
@@ -40,7 +40,7 @@ const labels = {
     score: "النتيجة", awarded: "نقاط الخبرة المكتسبة", retry: "ابدأ محاولة أخرى",
     lockedNote: "تعتمد المهام على أدلة افتراضية وتقييمات محددة النتائج. لا تُنفّذ أوامر ولا تتصل بأنظمة خارجية.",
     error: "تعذر تحميل المهمة. تحقق من تشغيل واجهة API.",
-    loadingCatalog: "جارٍ تحميل المهام المتاحة…", available: "المهام المتاحة", network: "تشغيل الشبكات", blue: "الفريق الدفاعي / مركز العمليات",
+    loadingCatalog: "جارٍ تحميل المهام المتاحة…", available: "المهام المتاحة", network: "تشغيل الشبكات", blue: "الفريق الدفاعي / مركز العمليات", red: "الفريق الهجومي / التفويض والنطاق",
   },
 };
 
@@ -109,14 +109,14 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
       {catalogLoading ? <p className="mission-loading">{t.loadingCatalog}</p> : catalog.map(item => <article className="mission-card" key={item.id}>
         <div className="mission-card-icon"><ShieldAlert size={22}/></div>
         <div className="mission-card-body">
-          <div className="mission-meta"><span>{item.track === "network" ? t.network : t.blue}</span><span>{rtl ? (item.difficulty === "beginner" ? "مبتدئ" : item.difficulty) : item.difficulty.toUpperCase()}</span><span>{item.estimated_minutes} {rtl ? "دقيقة" : "MIN"}</span><span>{item.xp} XP</span></div>
+          <div className="mission-meta"><span>{item.track === "network" ? t.network : item.track === "red" ? t.red : t.blue}</span><span>{rtl ? (item.difficulty === "beginner" ? "مبتدئ" : item.difficulty) : item.difficulty.toUpperCase()}</span><span>{item.estimated_minutes} {rtl ? "دقيقة" : "MIN"}</span><span>{item.xp} XP</span></div>
           <h3>{rtl ? item.title_ar : item.title}</h3>
           <p>{rtl ? item.summary_ar : item.summary}</p>
           <button className="mission-primary" disabled={busy} onClick={() => void startMission(item.id)}><Play size={14}/>{busy ? t.starting : t.start}</button>
         </div>
       </article>)}
     </div> : <div className="mission-workspace">
-      <div className="mission-workspace-head"><div><span className="eyebrow">{mission.track === "network" ? (rtl ? "تشغيل الشبكات / تحليل الأعطال" : "NETWORK OPERATIONS / INCIDENT ANALYSIS") : (rtl ? "مركز العمليات / فرز الحوادث" : "SOC / INCIDENT TRIAGE")}</span><h3>{rtl ? mission.title_ar : mission.title}</h3></div><span className="mission-xp">{mission.xp} XP</span></div>
+      <div className="mission-workspace-head"><div><span className="eyebrow">{mission.track === "network" ? (rtl ? "تشغيل الشبكات / تحليل الأعطال" : "NETWORK OPERATIONS / INCIDENT ANALYSIS") : mission.track === "red" ? (rtl ? "الفريق الهجومي / مراجعة التفويض" : "RED TEAM / SCOPE REVIEW") : (rtl ? "مركز العمليات / فرز الحوادث" : "SOC / INCIDENT TRIAGE")}</span><h3>{rtl ? mission.title_ar : mission.title}</h3></div><span className="mission-xp">{mission.xp} XP</span></div>
       <div className="mission-objectives"><b><ClipboardList size={14}/>{rtl ? "أهداف المهمة" : "Mission objectives"}</b>
         {(rtl ? mission.objectives_ar : mission.objectives).map((item, i) => <span key={i}>{i + 1}. {item}</span>)}
       </div>
