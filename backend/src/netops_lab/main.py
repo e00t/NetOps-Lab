@@ -197,7 +197,13 @@ def reset_lab():
 @app.get("/api/v1/progress")
 def learning_progress():
     """Return server-process assessment progress; it is not user-account persistence."""
-    progress = missions.progress()\n    purple = purple_progress()\n    progress["completed_scenarios"] = purple["completed_scenarios"]\n    progress["total_xp"] += purple["purple_xp"]\n    progress["assessments_passed"] += purple["assessments_passed"]\n    progress["purple_xp"] = purple["purple_xp"]\n    return progress
+    progress = missions.progress()
+    purple = purple_progress()
+    progress["completed_scenarios"] = purple["completed_scenarios"]
+    progress["total_xp"] += purple["purple_xp"]
+    progress["assessments_passed"] += purple["assessments_passed"]
+    progress["purple_xp"] = purple["purple_xp"]
+    return progress
 
 
 @app.get("/api/v1/missions")
