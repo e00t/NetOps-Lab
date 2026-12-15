@@ -90,6 +90,30 @@ def test_containerlab_read_only_inventory(monkeypatch):
     assert calls[1][3] == "temporary-test-token"
 
 
+def test_assessment_progress_endpoint_reports_verified_skills(monkeypatch):
+    monkeypatch.setattr(main_module, "missions", MissionEngine())
+    initial = client.get("/api/v1/progress")
+    assert initial.status_code == 200
+    assert initial.json()["verified_skills"] == []
+    assert initial.json()["total_xp"] == 0
+    assert initial.json()["progress_scope"] == "in_memory"
+
+    started = client.post("/api/v1/missions/network-dhcp-triage-001/attempts").json()
+    passed = client.post(f"/api/v1/attempts/{started['attempt_id']}/submit", json={
+        "root_cause": "dhcp_scope_exhaustion",
+        "affected_asset": "srv-dhcp-01",
+        "containment": "preserve_dhcp_logs_expand_scope",
+    })
+    assert passed.json()["status"] == "passed"
+
+    progress = client.get("/api/v1/progress").json()
+    assert progress["completed_missions"] == ["network-dhcp-triage-001"]
+    assert progress["verified_skills"] == ["net-basics", "net-ops"]
+    assert progress["assessments_passed"] == 1
+    assert progress["mission_xp"] == 100
+    assert progress["total_xp"] == 100
+
+
 def test_mission_catalog_and_detail():
     catalog = client.get("/api/v1/missions")
     assert catalog.status_code == 200
