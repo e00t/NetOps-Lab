@@ -13,7 +13,7 @@ from .containerlab import ContainerlabClient
 from .integrations import INTEGRATIONS
 from .missions import MissionEngine, MissionSubmission
 from .models import FaultRequest, LabCommandRequest
-from .purple_team import router as purple_team_router
+from .purple_team import purple_progress, router as purple_team_router
 from .simulator import LabSimulator
 
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
@@ -197,7 +197,7 @@ def reset_lab():
 @app.get("/api/v1/progress")
 def learning_progress():
     """Return server-process assessment progress; it is not user-account persistence."""
-    return missions.progress()
+    progress = missions.progress()\n    purple = purple_progress()\n    progress["completed_missions"] = sorted(set(progress["completed_missions"] + purple["completed_scenarios"]))\n    progress["mission_xp"] += purple["purple_xp"]\n    progress["total_xp"] += purple["purple_xp"]\n    progress["assessments_passed"] += purple["assessments_passed"]\n    progress["purple_xp"] = purple["purple_xp"]\n    return progress
 
 
 @app.get("/api/v1/missions")
