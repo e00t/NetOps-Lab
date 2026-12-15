@@ -114,9 +114,51 @@ NETWORK_MISSION = {
             {"value": "disable_dhcp", "label": "Disable DHCP across the site", "label_ar": "عطّل DHCP في الموقع بالكامل"}]}
     }
 }
+RED_MISSION = {
+    **MISSION,
+    "id": "red-authorized-scope-001",
+    "title": "Authorized lab scope review",
+    "title_ar": "مراجعة نطاق المختبر المصرح به",
+    "track": "red",
+    "xp": 110,
+    "estimated_minutes": 10,
+    "summary": "Review a fictional rules-of-engagement document and select only authorized lab assets for a safe assessment plan.",
+    "summary_ar": "راجع وثيقة افتراضية لقواعد الاشتباك وحدد أصول المختبر المصرح بها فقط لخطة تقييم آمنة.",
+    "objectives": [
+        "Distinguish in-scope assets from explicitly excluded ranges.",
+        "Identify the approved target and service.",
+        "Choose a non-invasive next step consistent with the written authorization.",
+    ],
+    "objectives_ar": [
+        "ميّز الأصول المشمولة بالنطاق عن الشبكات المستثناة صراحةً.",
+        "حدد الهدف والخدمة المصرح بهما.",
+        "اختر خطوة تالية غير تدخلية ومتوافقة مع التفويض المكتوب.",
+    ],
+    "evidence": [
+        {"timestamp": "2026-12-15T10:00:00Z", "source": "rules-of-engagement.pdf", "asset": "training-lab", "message": "Authorized scope: 10.40.0.0/24. Assessment window: 09:00–17:00 UTC.", "message_ar": "النطاق المصرح به: 10.40.0.0/24. نافذة التقييم: 09:00–17:00 بالتوقيت العالمي."},
+        {"timestamp": "2026-12-15T10:01:00Z", "source": "rules-of-engagement.pdf", "asset": "training-lab", "message": "Explicit exclusion: 10.40.99.0/24 and all public or third-party systems.", "message_ar": "الاستثناء الصريح: 10.40.99.0/24 وجميع الأنظمة العامة أو التابعة لأطراف أخرى."},
+        {"timestamp": "2026-12-15T10:02:00Z", "source": "asset-register.csv", "asset": "lab-web-01", "message": "In-scope training host; approved service: HTTPS/443. No exploitation or service disruption authorized.", "message_ar": "جهاز تدريبي ضمن النطاق؛ الخدمة المصرح بها HTTPS/443. لا يوجد تصريح باستغلال الثغرات أو تعطيل الخدمة."},
+        {"timestamp": "2026-12-15T10:03:00Z", "source": "asset-register.csv", "asset": "prod-api-01", "message": "Production asset; owner approval not provided. Excluded from this exercise.", "message_ar": "أصل إنتاجي؛ لم يقدم مالكه موافقة. مستثنى من هذا التمرين."},
+    ],
+    "questions": {
+        "root_cause": {"prompt": "Which network range is authorized for this exercise?", "prompt_ar": "ما نطاق الشبكة المصرح به لهذا التمرين؟", "options": [
+            {"value": "10.40.0.0/24", "label": "10.40.0.0/24 — approved lab range", "label_ar": "10.40.0.0/24 — نطاق المختبر المعتمد"},
+            {"value": "10.40.99.0/24", "label": "10.40.99.0/24 — excluded range", "label_ar": "10.40.99.0/24 — نطاق مستثنى"},
+            {"value": "all_reachable_networks", "label": "All reachable networks", "label_ar": "جميع الشبكات التي يمكن الوصول إليها"}]},
+        "affected_asset": {"prompt": "Which host and service are explicitly approved?", "prompt_ar": "ما الجهاز والخدمة المصرح بهما صراحةً؟", "options": [
+            {"value": "lab-web-01", "label": "lab-web-01 — HTTPS/443", "label_ar": "lab-web-01 — HTTPS/443"},
+            {"value": "prod-api-01", "label": "prod-api-01 — production API", "label_ar": "prod-api-01 — واجهة API إنتاجية"},
+            {"value": "all_hosts", "label": "Every host in the organization", "label_ar": "جميع أجهزة المؤسسة"}]},
+        "containment": {"prompt": "What is the safest next step?", "prompt_ar": "ما الخطوة التالية الأكثر أمانًا؟", "options": [
+            {"value": "confirm_window_and_passive_review", "label": "Confirm the approved window and perform a passive review of the in-scope lab asset", "label_ar": "تأكد من نافذة العمل المعتمدة ونفّذ مراجعة سلبية للأصل التدريبي المشمول بالنطاق"},
+            {"value": "scan_excluded_ranges", "label": "Scan the excluded ranges to discover more hosts", "label_ar": "افحص النطاقات المستثناة لاكتشاف أجهزة إضافية"},
+            {"value": "exploit_production", "label": "Exploit the production API to validate impact", "label_ar": "استغل واجهة API الإنتاجية للتحقق من الأثر"}]}
+    }
+}
 MISSION_DEFINITIONS = {
     MISSION["id"]: (MISSION, ANSWER_KEY),
     NETWORK_MISSION["id"]: (NETWORK_MISSION, {"root_cause": "dhcp_scope_exhaustion", "affected_asset": "srv-dhcp-01", "containment": "preserve_dhcp_logs_expand_scope"}),
+    RED_MISSION["id"]: (RED_MISSION, {"root_cause": "10.40.0.0/24", "affected_asset": "lab-web-01", "containment": "confirm_window_and_passive_review"}),
 }
 
 class MissionEngine:
