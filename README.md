@@ -48,6 +48,10 @@ A set of reusable SVG symbols is available in [assets/icons](assets/icons/): rou
 The social preview file is SVG source artwork. GitHub repository social-preview settings may require exporting it to PNG or JPG before upload.
 
 
+## Self-hosted identity development setup
+
+An optional local Keycloak + PostgreSQL overlay is available for identity-provider evaluation. It is development-only infrastructure; the application does not yet authenticate against Keycloak or enforce account roles. See [identity setup and security boundaries](identity/README.md). Never use the development profile as an internet-facing deployment.
+
 ## Bilingual hands-on lab library
 
 The `labs/` directory contains guided exercises in Arabic and English. Labs 01–04 document verified simulator endpoints for topology inspection, simulated fault injection, event triage, and safe API automation. Lab 05 remains planned because executable Red Team playbooks are not implemented. Lab 06 now includes one bilingual Purple Team validation scenario; see [the Lab 06 guide](labs/06-purple-response/).
