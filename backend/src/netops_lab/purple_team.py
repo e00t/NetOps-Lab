@@ -3,8 +3,10 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from threading import RLock
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
+
+from .state_store import get_profile_state, set_profile_state
 
 router = APIRouter(prefix="/api/v1/purple", tags=["Purple Team"])
 
@@ -55,24 +57,29 @@ SCENARIO = {
 PURPLE_XP = 175
 PURPLE_CLOSEOUT_XP = 75
 _progress_lock = RLock()
-_completed = False
-_closed_out = False
-_validation_report: dict | None = None
-_closeout_report: dict | None = None
 
 
 def _utc_now() -> str:
     return datetime.now(UTC).isoformat()
 
 
-def purple_progress() -> dict:
-    with _progress_lock:
-        return {
-            "completed_scenarios": [SCENARIO["id"]] if _completed else [],
-            "purple_xp": (PURPLE_XP if _completed else 0) + (PURPLE_CLOSEOUT_XP if _closed_out else 0),
-            "assessments_passed": int(_completed) + int(_closed_out),
-            "purple_closeout_completed": _closed_out,
-        }
+def _load_profile_progress(session_hash: str) -> dict:
+    return get_profile_state(session_hash, "purple_team") or {
+        "completed": False, "closed_out": False,
+        "validation_report": None, "closeout_report": None,
+    }
+
+
+def purple_progress(session_hash: str) -> dict:
+    state = _load_profile_progress(session_hash)
+    completed = bool(state["completed"])
+    closed_out = bool(state["closed_out"])
+    return {
+        "completed_scenarios": [SCENARIO["id"]] if completed else [],
+        "purple_xp": (PURPLE_XP if completed else 0) + (PURPLE_CLOSEOUT_XP if closed_out else 0),
+        "assessments_passed": int(completed) + int(closed_out),
+        "purple_closeout_completed": closed_out,
+    }
 
 
 ANSWER_KEY = {
@@ -108,7 +115,7 @@ def get_purple_scenario(scenario_id: str):
 
 
 @router.post("/scenarios/{scenario_id}/validate")
-def validate_purple_scenario(scenario_id: str, submission: PurpleSubmission):
+def validate_purple_scenario(scenario_id: str, submission: PurpleSubmission, request: Request):
     if scenario_id != SCENARIO["id"]:
         raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
     checks = {
@@ -118,15 +125,17 @@ def validate_purple_scenario(scenario_id: str, submission: PurpleSubmission):
     score = round(sum(checks.values()) / len(checks) * 100)
     passed = score == 100
     xp_awarded = 0
-    global _completed, _validation_report
+    session_hash = request.state.session_hash
     with _progress_lock:
-        _validation_report = {
+        state = _load_profile_progress(session_hash)
+        state["validation_report"] = {
             "completed_at": _utc_now(), "status": "passed" if passed else "needs_review",
             "score": score, "checks": checks,
         }
-        if passed and not _completed:
-            _completed = True
+        if passed and not state["completed"]:
+            state["completed"] = True
             xp_awarded = PURPLE_XP
+        set_profile_state(session_hash, "purple_team", state)
     return {
         "scenario_id": scenario_id,
         "simulation_only": True,
@@ -162,11 +171,13 @@ class PurpleCloseoutSubmission(BaseModel):
 
 
 @router.post("/scenarios/{scenario_id}/closeout")
-def closeout_purple_scenario(scenario_id: str, submission: PurpleCloseoutSubmission):
+def closeout_purple_scenario(scenario_id: str, submission: PurpleCloseoutSubmission, request: Request):
     if scenario_id != SCENARIO["id"]:
         raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
+    session_hash = request.state.session_hash
     with _progress_lock:
-        if not _completed:
+        state = _load_profile_progress(session_hash)
+        if not state["completed"]:
             raise HTTPException(status_code=409, detail="Complete the validation stage first.")
     checks = {
         key: getattr(submission, key) == expected
@@ -174,15 +185,16 @@ def closeout_purple_scenario(scenario_id: str, submission: PurpleCloseoutSubmiss
     }
     score = round(sum(checks.values()) / len(checks) * 100)
     xp_awarded = 0
-    global _closed_out, _closeout_report
     with _progress_lock:
-        _closeout_report = {
+        state = _load_profile_progress(session_hash)
+        state["closeout_report"] = {
             "completed_at": _utc_now(), "status": "passed" if score == 100 else "needs_review",
             "score": score, "checks": checks,
         }
-        if score == 100 and not _closed_out:
-            _closed_out = True
+        if score == 100 and not state["closed_out"]:
+            state["closed_out"] = True
             xp_awarded = PURPLE_CLOSEOUT_XP
+        set_profile_state(session_hash, "purple_team", state)
     feedback = {
         "containment": "Preserve evidence before isolating the affected training asset." if checks["containment"] else "Preserve relevant evidence first; any isolation remains inside the lab.",
         "recovery_check": "Verify service health and repeat the detection test in isolation." if checks["recovery_check"] else "Confirm service health and repeat the approved detection test before closure.",
@@ -202,21 +214,22 @@ def closeout_purple_scenario(scenario_id: str, submission: PurpleCloseoutSubmiss
         "checks": checks,
         "feedback": feedback,
         "feedback_ar": feedback_ar,
-        "closeout_completed": _closed_out,
+        "closeout_completed": state["closed_out"],
     }
 
 
 
 @router.get("/scenarios/{scenario_id}/report")
-def purple_exercise_report(scenario_id: str):
+def purple_exercise_report(scenario_id: str, request: Request):
     """Build a bilingual report from the scenario's in-memory assessment results only."""
     if scenario_id != SCENARIO["id"]:
         raise HTTPException(status_code=404, detail="Purple Team scenario not found.")
     with _progress_lock:
-        validation = dict(_validation_report) if _validation_report else None
-        closeout = dict(_closeout_report) if _closeout_report else None
-        completed = _completed
-        closed_out = _closed_out
+        state = _load_profile_progress(request.state.session_hash)
+        validation = dict(state["validation_report"]) if state["validation_report"] else None
+        closeout = dict(state["closeout_report"]) if state["closeout_report"] else None
+        completed = bool(state["completed"])
+        closed_out = bool(state["closed_out"])
 
     if validation is None:
         status = "not_started"
@@ -264,8 +277,8 @@ def purple_exercise_report(scenario_id: str):
             "awaiting_closeout": "بانتظار إكمال الإغلاق", "completed": "مكتمل",
         }[status],
         "generated_at": _utc_now(),
-        "persistence": "in_memory_until_server_restart",
-        "persistence_ar": "محفوظ في ذاكرة الخادم حتى إعادة تشغيله",
+        "persistence": "sqlite_browser_profile",
+        "persistence_ar": "محفوظ في قاعدة SQLite ضمن ملف المتصفح المجهول",
         "evidence_references": [item["id"] for item in SCENARIO["evidence"]],
         "evidence_references_ar": [item["id"] for item in SCENARIO["evidence"]],
         "timeline": timeline,
