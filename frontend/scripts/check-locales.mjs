@@ -98,7 +98,9 @@ function inspect(node, file) {
   if (ts.isConditionalExpression(node) &&
       /\bar\b/.test(node.condition.getText()) &&
       ts.isObjectLiteralExpression(node.whenTrue) &&
-      ts.isObjectLiteralExpression(node.whenFalse)) {
+      ts.isObjectLiteralExpression(node.whenFalse) &&
+      objectKeys(node.whenTrue).size > 0 &&
+      objectKeys(node.whenFalse).size > 0) {
     validatePair(node.whenTrue, node.whenFalse, file, "Arabic/English conditional labels");
   }
 
