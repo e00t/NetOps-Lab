@@ -30,7 +30,7 @@ Correct submission example:
 }
 ```
 
-The first successful completion awards 175 XP. Progress is held in API process memory and resets when the server restarts.
+The exercise has two stages: correlate Red Team evidence with the detection rule and validate a safe retest (175 XP), then choose safe containment, verify recovery, and complete the report (75 XP). The closeout stage is available only after passing stage one. Progress is held in API process memory and resets when the server restarts.
 
 ## Safety and implementation boundaries
 
