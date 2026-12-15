@@ -32,7 +32,7 @@ Correct submission example:
 }
 ```
 
-The exercise has two stages: correlate Red Team evidence with the detection rule and validate a safe retest (175 XP), then choose safe containment, verify recovery, and complete the report (75 XP). The closeout stage is available only after passing stage one. Progress is held in API process memory and resets when the server restarts.
+The exercise has two stages: correlate Red Team evidence with the detection rule and validate a safe retest (175 XP), then choose safe containment, verify recovery, and complete the report (75 XP). The closeout stage is available only after passing stage one. Assessment results and reports are stored in SQLite under an anonymous browser profile and survive API restarts. Clearing the browser cookie loses access to that profile; there is no login or cross-device recovery.
 
 ## Safety and implementation boundaries
 
