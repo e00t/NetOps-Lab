@@ -114,7 +114,7 @@ export default function MissionCenter({lang:appLang}:{lang?:Language}={}) {
           <button className="mission-primary" disabled={busy} onClick={() => void startMission(item.id)}><Play size={14}/>{busy ? t.starting : t.start}</button>
         </div>
       </article>)}
-    </div> <div className="mission-workspace">
+    </div> : <div className="mission-workspace">
       <div className="mission-workspace-head"><div><span className="eyebrow">{rtl?"مركز العمليات / فرز الحوادث":"SOC / INCIDENT TRIAGE"}</span><h3>{rtl ? mission.title_ar : mission.title}</h3></div><span className="mission-xp">{mission.xp} XP</span></div>
       <div className="mission-objectives"><b><ClipboardList size={14}/>{rtl ? "أهداف المهمة" : "Mission objectives"}</b>
         {(rtl ? mission.objectives_ar : mission.objectives).map((item, i) => <span key={i}>{i + 1}. {item}</span>)}
