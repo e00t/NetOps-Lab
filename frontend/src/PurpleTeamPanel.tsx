@@ -12,6 +12,12 @@ type PurpleScenario = {
 };
 type PurpleResult = { status: string; score: number; xp_awarded: number; checks: Record<string, boolean>; feedback: Record<string, string>; feedback_ar: Record<string, string> };
 type CloseoutResult = PurpleResult & { closeout_completed: boolean };
+type ExerciseReport = {
+  report_status: string; report_status_ar: string; generated_at: string;
+  xp_awarded: number; persistence_ar: string; evidence_references: string[];
+  timeline: { stage: string; stage_ar: string; completed_at: string; score: number; status: string; checks: Record<string, boolean> }[];
+  recommendations: string[]; recommendations_ar: string[]; scope_note: string; scope_note_ar: string;
+};
 const scenarioId = "purple-ssh-detection-validation-001";
 const copy = {
   ar: {
@@ -23,6 +29,8 @@ const copy = {
     error: "تعذر تحميل السيناريو أو إرسال الإجابات. تحقق من تشغيل API.",
     questions: { red_finding: "دليل الفريق الأحمر", blue_detection: "قاعدة الكشف الدفاعية", validation_action: "خطوة التحقق الآمنة" },
     closeout: "مرحلة الاحتواء والاستعادة والتقرير", closeoutSubmit: "اعتماد الإغلاق", closeoutDone: "اكتمل التمرين والتقرير",
+    reportTitle: "تقرير ما بعد التمرين", viewReport: "إنشاء وعرض التقرير", downloadReport: "تنزيل التقرير بصيغة JSON",
+    reportStatus: "حالة التقرير", reportTimeline: "التسلسل الزمني", recommendations: "التوصيات",
   },
   en: {
     eyebrow: "PURPLE TEAM · INTEGRATED EXERCISE", title: "Cross-team validation",
@@ -33,6 +41,8 @@ const copy = {
     error: "Unable to load the scenario or submit answers. Check that the API is running.",
     questions: { red_finding: "Red Team evidence", blue_detection: "Blue Team detection rule", validation_action: "Safe validation step" },
     closeout: "Containment, recovery & reporting", closeoutSubmit: "Submit closeout", closeoutDone: "Exercise and report completed",
+    reportTitle: "Post-exercise report", viewReport: "Generate and view report", downloadReport: "Download JSON report",
+    reportStatus: "Report status", reportTimeline: "Timeline", recommendations: "Recommendations",
   },
 };
 export default function PurpleTeamPanel({ lang }: { lang: Lang }) {
@@ -43,6 +53,8 @@ export default function PurpleTeamPanel({ lang }: { lang: Lang }) {
   const [result, setResult] = useState<PurpleResult | null>(null);
   const [closeoutAnswers, setCloseoutAnswers] = useState<Record<string, string>>({});
   const [closeoutResult, setCloseoutResult] = useState<CloseoutResult | null>(null);
+  const [report, setReport] = useState<ExerciseReport | null>(null);
+  const [reportBusy, setReportBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
@@ -80,6 +92,26 @@ export default function PurpleTeamPanel({ lang }: { lang: Lang }) {
       setCloseoutResult(data);
       if (data.status === "passed") window.dispatchEvent(new Event("netops-progress-updated"));
     } catch { setError(true); } finally { setBusy(false); }
+  }
+
+  async function loadReport() {
+    setReportBusy(true); setError(false);
+    try {
+      const response = await fetch(`/api/v1/purple/scenarios/${scenarioId}/report`);
+      if (!response.ok) throw new Error("report");
+      setReport(await response.json() as ExerciseReport);
+    } catch { setError(true); } finally { setReportBusy(false); }
+  }
+
+  function downloadReport() {
+    if (!report) return;
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "netops-lab-purple-exercise-report.json";
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   const closeoutQuestions = [
@@ -143,6 +175,26 @@ export default function PurpleTeamPanel({ lang }: { lang: Lang }) {
             <h4>{closeoutResult.status === "passed" ? t.closeoutDone : t.review}</h4>
             <div className="purple-result-stats"><span>{t.score}<b>{closeoutResult.score}%</b></span><span>{t.xp}<b>{closeoutResult.xp_awarded} XP</b></span></div>
             {Object.entries(rtl ? closeoutResult.feedback_ar : closeoutResult.feedback).map(([key, value]) => <p key={key}><b>{key}:</b> {value}</p>)}
+            {closeoutResult.status === "passed" && <div className="purple-report">
+              <h4>{t.reportTitle}</h4>
+              <button className="mission-primary" disabled={reportBusy} onClick={() => void loadReport()}>{reportBusy ? t.submitting : t.viewReport}</button>
+              {report && <>
+                <p><b>{t.reportStatus}:</b> {rtl ? report.report_status_ar : report.report_status}</p>
+                <p><b>{rtl ? "وقت الإنشاء" : "Generated"}:</b> <time dateTime={report.generated_at}>{new Date(report.generated_at).toLocaleString(rtl ? "ar-SA" : "en-US")}</time></p>
+                <p><b>{rtl ? "مراجع الأدلة" : "Evidence references"}:</b> {report.evidence_references.join(" · ")}</p>
+                <h5>{t.reportTimeline}</h5>
+                {report.timeline.map((stage, index) => <article key={stage.stage}>
+                  <b>{rtl ? stage.stage_ar : stage.stage}</b>
+                  <span>{new Date(stage.completed_at).toLocaleString(rtl ? "ar-SA" : "en-US")} · {stage.score}%</span>
+                  <span>{Object.entries(stage.checks).map(([key, passed]) => `${key}: ${passed ? "✓" : "✕"}`).join(" · ")}</span>
+                </article>)}
+                <h5>{t.recommendations}</h5>
+                {(rtl ? report.recommendations_ar : report.recommendations).map(item => <p key={item}>{item}</p>)}
+                <p className="purple-report-note">{rtl ? report.scope_note_ar : report.scope_note}</p>
+                <p className="purple-report-note">{report.persistence_ar}</p>
+                <button className="mission-primary" onClick={downloadReport}>{t.downloadReport}</button>
+              </>}
+            </div>}
           </div>}
         </div>}
       </div>}
