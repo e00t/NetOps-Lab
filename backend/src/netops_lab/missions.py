@@ -377,7 +377,7 @@ MISSION_DEFINITIONS = {
 }
 
 class MissionEngine:
-    """In-memory, deterministic assessment engine; it does not execute system commands."""
+    """Deterministic assessment engine restored from a browser profile; it executes no system commands."""
 
     def __init__(self) -> None:
         self._lock = RLock()
