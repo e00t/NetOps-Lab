@@ -205,7 +205,7 @@ def test_mission_submission_rejects_unknown_fields():
 def test_network_dhcp_mission_is_available_and_awards_its_own_xp():
     catalog = client.get("/api/v1/missions").json()
     assert {item["id"] for item in catalog} == {
-        "soc-ssh-triage-001", "network-dhcp-triage-001", "network-traffic-analysis-001", "red-authorized-scope-001",
+        "soc-ssh-triage-001", "soc-containment-planning-001", "network-dhcp-triage-001", "network-traffic-analysis-001", "red-authorized-scope-001",
         "recovery-backup-validation-001", "recovery-dr-drill-001"
     }
     detail = client.get("/api/v1/missions/network-dhcp-triage-001")
@@ -452,6 +452,30 @@ def test_detection_alert_lifecycle_and_invalid_status():
     metrics = client.get("/api/v1/detection/metrics").json()
     assert metrics["simulation_only"] is True
     assert metrics["status_counts"]["investigating"] == 1
+
+
+def test_soc_containment_assessment_preserves_evidence_and_verifies_skill(monkeypatch):
+    monkeypatch.setattr(main_module, "missions", MissionEngine())
+    detail = client.get("/api/v1/missions/soc-containment-planning-001")
+    assert detail.status_code == 200
+    assert detail.json()["track"] == "blue"
+    assert len(detail.json()["evidence"]) == 4
+    assert all(item.get("message_ar") for item in detail.json()["evidence"])
+    assert any("forensic" in item["message"].lower() for item in detail.json()["evidence"])
+
+    started = client.post("/api/v1/missions/soc-containment-planning-001/attempts").json()
+    result = client.post(f"/api/v1/attempts/{started['attempt_id']}/submit", json={
+        "root_cause": "suspicious_script_execution",
+        "affected_asset": "ws-fin-04",
+        "containment": "collect_evidence_then_isolate_endpoint",
+    })
+    assert result.status_code == 200
+    assert result.json()["status"] == "passed"
+    assert result.json()["score"] == 100
+    assert result.json()["xp_awarded"] == 150
+    progress = client.get("/api/v1/progress").json()
+    assert progress["verified_skills"] == ["blue-contain"]
+    assert progress["mission_xp"] == 150
 
 
 def test_synthetic_traffic_analysis_assesses_tcp_path_and_verifies_packet_skill(monkeypatch):
