@@ -79,6 +79,7 @@ def test_backup_api_exports_and_restores_current_browser_profile(monkeypatch, tm
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("NETOPS_DB_PATH", str(tmp_path / "api-backup.sqlite3"))
+    state_store.initialize_store()
     from netops_lab.main import app
 
     with TestClient(app) as client:
