@@ -23,6 +23,8 @@ from .state_store import (
     get_or_create_session,
     get_profile_state,
     set_profile_state,
+    export_profile_data,
+    import_profile_data,
 )
 
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
@@ -84,6 +86,23 @@ async def browser_profile_session(request: Request, call_next):
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "netops-lab-api"}
+
+
+@app.get("/api/v1/backup")
+def export_backup(request: Request):
+    """Export this browser profile's saved progress without session credentials."""
+    return export_profile_data(request.state.session_hash)
+
+
+@app.post("/api/v1/backup/restore")
+def restore_backup(payload: dict, request: Request):
+    """Restore a validated personal backup into the current browser profile."""
+    try:
+        restored_namespaces = import_profile_data(request.state.session_hash, payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _mission_engines.pop(request.state.session_hash, None)
+    return {"status": "restored", "namespaces": restored_namespaces}
 
 
 @app.get("/api/v1/profile")
