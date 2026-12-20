@@ -25,7 +25,7 @@ NetOps Lab is not currently intended to be a hosted multi-user service. Register
 
 1. **Bilingual quality pass:** proofread every visible Arabic and English string, unify technical terminology, and check RTL/LTR layouts on mobile and desktop.
 2. **Linux lab reliability:** test start, command allowlist, verification, reset, unavailable-runner handling, and persistence/restart behavior on a clean machine.
-3. **Learning coverage:** review the 16 skill definitions against the available assessments; clearly label skills that are self-study only and add assessments only where they improve learning.
+3. **Learning coverage:** use the [skill-to-assessment map](SKILL_COVERAGE.md) to verify that each skill's awarded status remains accurate; add a dedicated assessment only when it measures a distinct outcome.
 4. **UX and accessibility:** verify language selector placement, keyboard navigation, focus states, responsive layouts, empty/loading/error/success states, and readable charts.
 5. **Documentation and clean setup:** ensure a fresh clone can be started using the documented commands, with no account setup, provider credentials, or optional identity profile required.
 6. **Final regression:** run backend tests, Ruff, frontend translation check, TypeScript build, runner tests, and Docker Compose end-to-end smoke test; record the exact successful commit and run.
