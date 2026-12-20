@@ -350,3 +350,11 @@ html{scroll-behavior:smooth}
 .purple-report article{display:grid;gap:5px;padding:10px 12px;border:1px solid var(--border,#d8dee8);border-radius:10px;background:var(--surface,#fff)}
 .purple-report article span,.purple-report-note{font-size:.88rem;opacity:.82}
 .purple-report-note{line-height:1.6}
+
+.personal-backup{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:15px 17px;border:1px solid #294258;border-radius:10px;background:#0d1b29;color:#dce8f2}
+.personal-backup>div:first-child{min-width:0}.personal-backup b{font-size:12px}.personal-backup p{margin:5px 0 0;color:#91a7ba;font-size:10px;line-height:1.7}
+.personal-backup-actions{display:flex;gap:8px;flex:none}.personal-backup-actions button,.personal-backup-actions label{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 11px;border:1px solid #347b79;border-radius:7px;background:#153b3c;color:#c7f5ec;font-size:10px;font-weight:700;cursor:pointer}
+.personal-backup-actions label{border-color:#40566b;background:#182b3e;color:#c3d4e2}.personal-backup-actions input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.personal-backup-actions button:disabled,.personal-backup-actions label.disabled{opacity:.5;pointer-events:none}.personal-backup>small{color:#9ee2c0;font-size:10px}
+.shell[dir=rtl] .personal-backup{text-align:right;direction:rtl}
+@media(max-width:700px){.personal-backup{align-items:stretch;flex-direction:column}.personal-backup-actions{display:grid;grid-template-columns:1fr 1fr}.personal-backup-actions button,.personal-backup-actions label{width:100%;min-height:42px}}
