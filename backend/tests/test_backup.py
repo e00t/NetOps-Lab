@@ -73,3 +73,32 @@ def test_backup_size_limit_is_enforced(monkeypatch, tmp_path):
             "format": "netops-lab-profile", "version": 1,
             "state": {"missions": {"blob": "x" * (5 * 1024 * 1024)}},
         })
+
+
+def test_backup_api_exports_and_restores_current_browser_profile(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setenv("NETOPS_DB_PATH", str(tmp_path / "api-backup.sqlite3"))
+    from netops_lab.main import app
+
+    with TestClient(app) as client:
+        exported = client.get("/api/v1/backup")
+        assert exported.status_code == 200
+        assert exported.json()["format"] == "netops-lab-profile"
+        assert "netops_session" in client.cookies
+
+        payload = {
+            "format": "netops-lab-profile",
+            "version": 1,
+            "state": {"missions": {"total_xp": 250}},
+        }
+        restored = client.post("/api/v1/backup/restore", json=payload)
+        assert restored.status_code == 200
+        assert restored.json() == {"status": "restored", "namespaces": 1}
+        assert client.get("/api/v1/backup").json()["state"] == payload["state"]
+
+        invalid = client.post("/api/v1/backup/restore", json={
+            "format": "unknown", "version": 1, "state": {}
+        })
+        assert invalid.status_code == 422
+        assert client.get("/api/v1/backup").json()["state"] == payload["state"]
