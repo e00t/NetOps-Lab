@@ -50,7 +50,7 @@ The social preview file is SVG source artwork. GitHub repository social-preview 
 
 ## Personal single-user scope
 
-NetOps Lab is designed as a local personal learning workspace. No account, login provider, instructor role, or multi-user setup is required. The optional Keycloak + PostgreSQL files are retained only for possible future experimentation and are not part of normal setup. Use the standard Docker Compose command below.
+NetOps Lab is designed as a local personal learning workspace. No account, login provider, instructor role, or multi-user setup is required. The optional Keycloak + PostgreSQL files are retained only for possible future experimentation and are not part of normal setup. Use the standard Docker Compose command below. Personal progress can be exported and restored using the in-app backup controls; see [Personal Backup and Restore](docs/PERSONAL_BACKUP.md) or [النسخ الاحتياطي والاستعادة](docs/PERSONAL_BACKUP.ar.md).
 
 ## Bilingual hands-on lab library
 
