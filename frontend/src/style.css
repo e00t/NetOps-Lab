@@ -358,3 +358,9 @@ html{scroll-behavior:smooth}
 .personal-backup-actions button:disabled,.personal-backup-actions label.disabled{opacity:.5;pointer-events:none}.personal-backup>small{color:#9ee2c0;font-size:10px}
 .shell[dir=rtl] .personal-backup{text-align:right;direction:rtl}
 @media(max-width:700px){.personal-backup{align-items:stretch;flex-direction:column}.personal-backup-actions{display:grid;grid-template-columns:1fr 1fr}.personal-backup-actions button,.personal-backup-actions label{width:100%;min-height:42px}}
+
+
+/* Consistent keyboard focus for every interactive control, not only primary navigation. */
+:where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible{outline:2px solid #75e0d2;outline-offset:3px}
+/* Respect reduced-motion preferences without removing state or interaction feedback. */
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
