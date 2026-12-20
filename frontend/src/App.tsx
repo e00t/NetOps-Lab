@@ -148,10 +148,54 @@ export default function App(){
       <section className="panel incident-panel" id="incidents"><PanelHead title={t.queue} subtitle={t.queueSub} tag={`${activeIncidents.length} ${t.active}`}/>
         {activeIncidents.length?<div className="incident-table"><div className="incident-head"><span>{t.incident}</span><span>{t.asset}</span><span>{t.severity}</span><span>{t.status}</span></div>{activeIncidents.map(i=><div className="incident-row" key={i.id}><b>{rtl?(i.title_ar||i.title):i.title}</b><span>{i.device_id}</span><Status status={i.severity} lang={activeLang}/><Status status={i.status} lang={activeLang}/></div>)}</div>:<div className="clear"><CheckCircle2 size={19}/>{t.clear}</div>}
       </section>
+      <PersonalBackup lang={activeLang}/>
       <footer>NETOPS LAB <span>{t.footer}</span><button disabled={busy} onClick={()=>void run(()=>request(`${API}/lab/reset`,{method:"POST"}))}>{t.reset}</button></footer>
       </>}
     </main>
   </div>;
+}
+
+
+function PersonalBackup({lang}:{lang:"en"|"ar"}){
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState("");
+  const rtl=lang==="ar";
+  const labels=rtl
+    ?{title:"النسخ الاحتياطي الشخصي",description:"احفظ تقدمك أو استعده من ملف JSON. الاستعادة تستبدل البيانات الحالية.",export:"تصدير نسخة احتياطية",restore:"استعادة من ملف",working:"جارٍ التنفيذ…",success:"تمت الاستعادة بنجاح.",failed:"تعذرت العملية. تحقق من الملف واتصال API.",confirm:"ستستبدل الاستعادة التقدم المحفوظ في ملف المتصفح الحالي. هل تريد المتابعة؟"}
+    :{title:"Personal backup",description:"Export your progress or restore it from a JSON file. Restore replaces current saved progress.",export:"Export backup",restore:"Restore from file",working:"Working…",success:"Backup restored successfully.",failed:"The operation failed. Check the file and API connection.",confirm:"Restore will replace saved progress for this browser profile. Continue?"};
+  async function exportBackup(){
+    setBusy(true);setMessage("");
+    try{
+      const response=await fetch("/api/v1/backup");
+      if(!response.ok)throw new Error("Export failed");
+      const data=await response.blob();
+      const url=URL.createObjectURL(data);
+      const link=document.createElement("a");link.href=url;link.download="netops-lab-backup.json";link.click();
+      URL.revokeObjectURL(url);
+    }catch{setMessage(labels.failed);}finally{setBusy(false);}
+  }
+  async function restoreBackup(event:React.ChangeEvent<HTMLInputElement>){
+    const file=event.target.files?.[0];event.target.value="";
+    if(!file)return;
+    if(!window.confirm(labels.confirm))return;
+    setBusy(true);setMessage("");
+    try{
+      if(file.size>5*1024*1024)throw new Error("File too large");
+      const payload=JSON.parse(await file.text());
+      const response=await fetch("/api/v1/backup/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      if(!response.ok)throw new Error("Restore failed");
+      setMessage(labels.success);
+      window.location.reload();
+    }catch{setMessage(labels.failed);}finally{setBusy(false);}
+  }
+  return <section className="personal-backup" aria-label={labels.title}>
+    <div><b>{labels.title}</b><p>{labels.description}</p></div>
+    <div className="personal-backup-actions">
+      <button type="button" disabled={busy} onClick={()=>void exportBackup()}>{busy?labels.working:labels.export}</button>
+      <label className={busy?"disabled":""}>{labels.restore}<input type="file" accept="application/json,.json" disabled={busy} onChange={restoreBackup}/></label>
+    </div>
+    {message&&<small role="status">{message}</small>}
+  </section>;
 }
 
 function NetworkMap({devices,links,selected,onSelect,lang="en"}:{devices:Device[];links:Link[];selected:string;onSelect:(id:string)=>void;lang?:"en"|"ar"}){
