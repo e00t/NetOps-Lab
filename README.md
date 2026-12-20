@@ -54,7 +54,7 @@ NetOps Lab is designed as a local personal learning workspace. No account, login
 
 ## Bilingual hands-on lab library
 
-The `labs/` directory contains guided exercises in Arabic and English. Labs 01–04 document verified simulator endpoints for topology inspection, simulated fault injection, event triage, and safe API automation. Lab 05 remains planned because executable Red Team playbooks are not implemented. Lab 06 now includes one bilingual Purple Team validation scenario; see [the Lab 06 guide](labs/06-purple-response/).
+The `labs/` directory contains guided exercises in Arabic and English. Labs 01–04 document verified simulator endpoints for topology inspection, simulated fault injection, event triage, and safe API automation. Lab 05 now provides safe guided assessments for authorized-scope review and evidence-based finding reports; it does not execute scans or exploits. Lab 06 now includes one bilingual Purple Team validation scenario; see [the Lab 06 guide](labs/06-purple-response/).
 
 - [Browse all labs](labs/README.md)
 - Mobile project banners: [English](assets/hero-mobile.svg) · [العربية](assets/hero-mobile-ar.svg)
