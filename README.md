@@ -22,6 +22,17 @@ The dashboard automatically selects matching English or Arabic illustrations whe
 See the full [bilingual project overview](docs/PROJECT_OVERVIEW.md) for the learning philosophy, language-accessibility goals, and current implementation boundaries. See the [terminology and editorial guide](docs/TERMINOLOGY.md) for consistent Arabic and English wording.
 
 
+## Generated interface concepts
+
+The following original visual concepts illustrate the intended presentation direction. They are design previews, **not live screenshots or telemetry**; the running dashboard below remains interactive and uses the project's actual simulated data.
+
+| Workspace concept | Network operations dashboard concept |
+|---|---|
+| ![NetOps Lab bilingual workspace design concept](assets/generated/workspace-overview.svg) | ![NetOps Lab network operations dashboard design concept](assets/generated/network-dashboard.svg) |
+
+The frontend also received an additive visual refresh: refined navigation, responsive mobile navigation, updated cards and panels, clearer focus states, and improved contrast. Existing simulator, training, backup, and bilingual behavior is preserved.
+
+
 ## Project visuals
 
 The repository includes a small, self-contained SVG visual system for documentation and project sharing. These diagrams describe the **current implementation boundaries** rather than planned integrations.
