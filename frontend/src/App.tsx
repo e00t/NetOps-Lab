@@ -168,7 +168,14 @@ function PersonalBackup({lang}:{lang:"en"|"ar"}){
     try{
       const response=await fetch("/api/v1/backup");
       if(!response.ok)throw new Error("Export failed");
-      const data=await response.blob();
+      const backup=await response.json() as {format:string;version:number;state:Record<string,unknown>};
+      let skillProgress:string[]=[];
+      try{
+        const parsed=JSON.parse(window.localStorage.getItem("netops-skill-progress-v1")||"[]");
+        if(Array.isArray(parsed))skillProgress=parsed.filter((id):id is string=>typeof id==="string");
+      }catch{/* Keep an empty browser-local study record if local storage is malformed. */}
+      const completeBackup={...backup,browser:{language:window.localStorage.getItem("netops-language-choice-v2")==="en"?"en":"ar",skill_progress:skillProgress}};
+      const data=new Blob([JSON.stringify(completeBackup,null,2)],{type:"application/json"});
       const url=URL.createObjectURL(data);
       const link=document.createElement("a");link.href=url;link.download="netops-lab-backup.json";link.click();
       URL.revokeObjectURL(url);
@@ -182,8 +189,17 @@ function PersonalBackup({lang}:{lang:"en"|"ar"}){
     try{
       if(file.size>5*1024*1024)throw new Error("File too large");
       const payload=JSON.parse(await file.text());
-      const response=await fetch("/api/v1/backup/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      if(!payload||typeof payload!=="object"||Array.isArray(payload))throw new Error("Invalid backup");
+      const {browser,...serverBackup}=payload as {browser?:{language?:string;skill_progress?:unknown};[key:string]:unknown};
+      if(browser!==undefined){
+        if(!browser||typeof browser!=="object"||!["ar","en"].includes(browser.language||"")||!Array.isArray(browser.skill_progress)||browser.skill_progress.some(id=>typeof id!=="string"))throw new Error("Invalid browser settings");
+      }
+      const response=await fetch("/api/v1/backup/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(serverBackup)});
       if(!response.ok)throw new Error("Restore failed");
+      if(browser){
+        window.localStorage.setItem("netops-language-choice-v2",browser.language!);
+        window.localStorage.setItem("netops-skill-progress-v1",JSON.stringify(browser.skill_progress));
+      }
       setMessage(labels.success);
       window.location.reload();
     }catch{setMessage(labels.failed);}finally{setBusy(false);}
