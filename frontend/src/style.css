@@ -453,3 +453,22 @@ body{background:radial-gradient(ellipse at 76% -18%,#16395a 0,transparent 43%),r
   .incident-panel{overflow:hidden}
 }
 @media(max-width:380px){.sidebar .nav{padding:0 8px;font-size:9px}.brand small{display:none}.metric{gap:7px}.metric strong{font-size:19px}}
+
+/* Live dashboard pulse — additive, data-bound summary cards. */
+.lab-pulse{margin:0 0 18px;padding:17px 18px 18px;border:1px solid #25465d;border-radius:14px;background:linear-gradient(125deg,#10263a 0%,#0d1c2d 60%,#102b32 100%);box-shadow:0 14px 34px #02091442}
+.lab-pulse-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:13px}
+.lab-pulse-heading p{margin:5px 0 0;color:#829bb2;font-size:10px}
+.pulse-live{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #24564c;border-radius:999px;background:#102b29;color:#73dcb4;font:9px ui-monospace,monospace;white-space:nowrap}
+.pulse-live i{width:6px;height:6px;border-radius:50%;background:#61e1ac;box-shadow:0 0 10px #61e1ac}
+.pulse-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pulse-card{min-width:0;min-height:104px;padding:13px 14px;border:1px solid #263f56;border-radius:10px;background:linear-gradient(145deg,#142b40,#0d1b2a)}
+.pulse-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#8ca7bd;font-size:10px}
+.pulse-card-top svg{flex:none;color:#59cfc1}
+.pulse-card strong{display:block;margin:9px 0 5px;color:#e7f4fb;font-size:25px;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.pulse-card small{display:block;overflow:hidden;color:#728ba3;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.health-card strong{color:#78e0c0}
+.pulse-track{height:5px;margin:0 0 6px;overflow:hidden;border-radius:8px;background:#263f53}
+.pulse-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#138c9b,#6de0bd);transition:width .35s ease}
+@media(max-width:900px){.pulse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.lab-pulse{padding:13px;margin-bottom:12px}.pulse-grid{gap:8px}.pulse-card{min-height:92px;padding:10px}.pulse-card strong{font-size:22px}.lab-pulse-heading p{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.pulse-track i{transition:none}}
