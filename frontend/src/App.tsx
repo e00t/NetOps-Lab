@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 import SkillTree from "./SkillTree";
 import MissionCenter from "./MissionCenter";
 import LinuxLab from "./LinuxLab";
@@ -174,7 +174,7 @@ function PersonalBackup({lang}:{lang:"en"|"ar"}){
       URL.revokeObjectURL(url);
     }catch{setMessage(labels.failed);}finally{setBusy(false);}
   }
-  async function restoreBackup(event:React.ChangeEvent<HTMLInputElement>){
+  async function restoreBackup(event:ChangeEvent<HTMLInputElement>){
     const file=event.target.files?.[0];event.target.value="";
     if(!file)return;
     if(!window.confirm(labels.confirm))return;
