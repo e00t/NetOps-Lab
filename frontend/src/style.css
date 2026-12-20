@@ -364,3 +364,7 @@ html{scroll-behavior:smooth}
 :where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible{outline:2px solid #75e0d2;outline-offset:3px}
 /* Respect reduced-motion preferences without removing state or interaction feedback. */
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Keep the RTL content column aligned with the responsive sidebar width. */
+@media(max-width:1100px){.shell[dir="rtl"] .main{margin-right:195px}}
+@media(max-width:700px){.shell[dir="rtl"] .main{margin-right:0}}
