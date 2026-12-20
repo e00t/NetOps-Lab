@@ -1,8 +1,9 @@
 # Release Readiness and Acceptance Matrix
 
-**Status:** Engineering acceptance checklist; not a production approval.
+**Product scope:** single-user personal learning workspace, intended to run locally.
+**Status:** engineering checklist; not a production security certification.
 
-This document separates working features from remaining release blockers. A passing CI build is necessary but does not establish production readiness, security certification, or complete bilingual proofreading.
+NetOps Lab is not currently intended to be a hosted multi-user service. Registered accounts, external identity providers, instructor/admin roles, learner rosters, cross-device account sync, and per-learner isolation are **out of scope** for the personal release. The optional Keycloak overlay is retained only as a future experiment; it is not required to build or run the application and is not connected to application authentication.
 
 ## Implemented and covered by repository CI
 
@@ -11,32 +12,38 @@ This document separates working features from remaining release blockers. A pass
 | Network simulator | Implemented | Virtual topology, device state, simulated faults, events, incidents, and reset |
 | Mission Center | Implemented | Eight deterministic assessments with attempt and progress persistence |
 | Skill Tree | Implemented | Four learning tracks; self-study marks are distinct from assessment-verified skills |
-| Linux practice | Implemented with limits | Fixed command allowlist in one hardened shared local runner; not per-learner isolation |
+| Linux practice | Implemented with limits | Fixed command allowlist in one hardened local runner; shared runner is acceptable for the single-user scope |
 | Synthetic traffic | Implemented | In-memory flow records only; no packets or external network connections |
 | Detection engine | Implemented | Deterministic rules over synthetic flows; not a production SIEM |
-| Purple Team | Partial but usable | One two-stage validation scenario; not a multi-scenario orchestration platform |
+| Purple Team | Partial but usable | One two-stage validation scenario; more scenarios are an enhancement |
 | Arabic / English UI | Implemented in first-party modules | Arabic-first language choice and RTL/LTR direction; still requires human visual proofreading |
-| CI | Passing at the last verified commits | Backend lint/tests, frontend build, runner tests, hardened-container smoke test, and Docker Compose smoke test |
+| CI | Verified on previously recorded runs | Backend lint/tests, frontend build, runner tests, hardened-container smoke test, and Docker Compose smoke test; check latest run before release |
 
-## Release blockers for a production multi-user service
+## Remaining work for the personal release
 
-1. **Registered identity:** a development-only self-hosted Keycloak + PostgreSQL overlay, PKCE realm/client import, and private API-to-Keycloak network path have been added. Still to implement: application OIDC login/logout, server-side JWT/JWKS validation, secure session lifecycle, roles and endpoint authorization, account recovery policy, and consent-based anonymous-progress migration. The app does not yet authenticate users.
-2. **Per-attempt isolation:** replace the shared runner model with a controller that provisions a separate environment for each learner attempt. Prove filesystem, process, network, and evidence separation under concurrent use.
-3. **Authorization:** enforce learner ownership on every attempt, command, verification, reset, report, and instructor operation.
-4. **Instructor workspace:** implement and test instructor/admin roles, learner rosters, progress review, scenario assignment, and audit history. No such dashboard should be represented as available until implemented.
-5. **Persistence operations:** define retention and deletion, backup schedules, restore drills, concurrency strategy, and operational monitoring.
-6. **Security review:** threat model, dependency and image review, secrets/configuration review, rate limits, abuse controls, incident runbook, and external security testing appropriate to deployment.
-7. **Bilingual acceptance:** human proofreading of every visible string, plus RTL/LTR visual checks on desktop and mobile for all states.
-8. **End-to-end release validation:** test the deployed environment, not only local CI; verify migrations, restart behavior, recovery, performance, accessibility, and rollback.
+1. **Bilingual quality pass:** proofread every visible Arabic and English string, unify technical terminology, and check RTL/LTR layouts on mobile and desktop.
+2. **Personal data safety:** add a clear local backup/export and restore/import workflow for SQLite progress and settings, with validation and a safe overwrite/merge policy.
+3. **Linux lab reliability:** test start, command allowlist, verification, reset, unavailable-runner handling, and persistence/restart behavior on a clean machine.
+4. **Learning coverage:** review the 16 skill definitions against the available assessments; clearly label skills that are self-study only and add assessments only where they improve learning.
+5. **Training content:** expand the Red Team learning path with safe, authorized, simulated exercises; add more Purple Team scenarios only after the existing scenario is thoroughly tested.
+6. **UX and accessibility:** verify language selector placement, keyboard navigation, focus states, responsive layouts, empty/loading/error/success states, and readable charts.
+7. **Documentation and clean setup:** ensure a fresh clone can be started using the documented commands, with no account setup, provider credentials, or optional identity profile required.
+8. **Final regression:** run backend tests, Ruff, frontend translation check, TypeScript build, runner tests, and Docker Compose end-to-end smoke test; record the exact successful commit and run.
 
-## Deployment configuration required
+## Explicitly deferred (not release blockers)
 
-**Identity provider decision:** use self-hosted Keycloak backed by PostgreSQL. This avoids depending on a third-party identity provider, but it still requires a persistent server or VM, a stable HTTPS hostname, TLS, backups, and secure bootstrap/admin credentials supplied through deployment secrets. The current repository does not yet contain a wired Keycloak deployment or application login flow. Do not treat this decision as a completed authentication feature.
+- Registered accounts, Keycloak/OIDC login, account recovery, and role-based multi-user access.
+- Instructor/admin dashboards, learner rosters, and cross-device account synchronization.
+- Per-learner/per-attempt runner orchestration and multi-tenant isolation.
+- Hosted production deployment, public hostname, TLS operations, and external security certification.
+- Live packet capture, external SIEM ingestion, automated blocking/containment, and real network control.
 
-The deployment owner must supply the public hostname, TLS termination, secure initial administrator credentials, and the final redirect/origin configuration. Secrets must never be committed to the repository.
+The optional files `compose.identity.yml` and `identity/` are future-development material only. Do not start them for normal personal use. The normal command remains:
 
-Production per-attempt environments require an isolated execution platform (for example, a separately managed Kubernetes cluster with restricted namespaces and a narrowly scoped provisioning service). The current shared Docker Compose runner is not a multi-tenant isolation solution. The application must not be given unrestricted Docker socket access as a shortcut.
+```bash
+docker compose up --build
+```
 
 ## Acceptance rule
 
-A row may be marked complete only when the implementation exists, tests exercise the required behavior, and the deployment configuration has been verified. Documentation of a design is not implementation. A green CI run is not a substitute for a production deployment review.
+A feature is complete only when its implementation exists and relevant tests exercise it. Documentation of a design is not implementation. A green CI run does not replace visual review on the target device. Personal-use readiness does not imply production or multi-user security approval.
