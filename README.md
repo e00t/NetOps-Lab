@@ -48,9 +48,9 @@ A set of reusable SVG symbols is available in [assets/icons](assets/icons/): rou
 The social preview file is SVG source artwork. GitHub repository social-preview settings may require exporting it to PNG or JPG before upload.
 
 
-## Self-hosted identity development setup
+## Personal single-user scope
 
-An optional local Keycloak + PostgreSQL overlay is available for identity-provider evaluation. It is development-only infrastructure; the application does not yet authenticate against Keycloak or enforce account roles. See [identity setup and security boundaries](identity/README.md) or [دليل إعداد الهوية بالعربية](identity/README.ar.md). Never use the development profile as an internet-facing deployment.
+NetOps Lab is designed as a local personal learning workspace. No account, login provider, instructor role, or multi-user setup is required. The optional Keycloak + PostgreSQL files are retained only for possible future experimentation and are not part of normal setup. Use the standard Docker Compose command below.
 
 ## Bilingual hands-on lab library
 
@@ -112,11 +112,10 @@ One bilingual Purple Team validation scenario is available in the workspace thro
 
 - [Cyber range architecture and delivery plan](docs/CYBER_RANGE_ARCHITECTURE.md)
 - [Cyber range security model and release gates](docs/CYBER_RANGE_SECURITY.md)
-- [Identity and per-attempt lab isolation design](docs/IDENTITY_AND_LAB_ISOLATION_DESIGN.md)
 - [Release readiness and acceptance matrix](docs/RELEASE_READINESS.md) · [جاهزية الإصدار بالعربية](docs/RELEASE_READINESS.ar.md)
 - [Cyber range lab workspace status](labs/cyber-range/README.md)
 
-The first Linux command-execution slice is available locally. Broader exercises will not be enabled until per-attempt isolation, learner identity, evidence isolation, lifecycle cleanup, and additional isolation tests are implemented.
+The current Linux command-execution exercise is available locally in a restricted shared runner. Per-user identity and multi-tenant isolation are future options, not requirements for this single-user personal project.
 
 ## Quick start (Docker)
 
