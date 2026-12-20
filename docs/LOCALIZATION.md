@@ -6,10 +6,10 @@ NetOps Lab is Arabic-first and supports English as a complete alternate workspac
 
 - The language selector is displayed directly below the hero illustration.
 - The choice is stored in browser local storage under `netops-language-choice-v2`.
-- A first-time visitor is asked to choose a language before entering the workspace.
+- First-time visitors enter in Arabic by default and can switch to English using the selector below the hero illustration; returning visitors keep their saved choice.
 - The selected language updates the document language, page direction, title, and description.
 - The application shell passes the selected language to the dashboard, Skill Tree, Mission Center, Linux Lab, Traffic Center, and Detection Center.
-- Language-specific illustrations are used where artwork contains embedded text; neutral artwork is used before a choice is made.
+- Language-specific illustrations follow the active language where artwork contains embedded text.
 - Learning guides under `labs/` provide Arabic and English versions.
 
 ## العربية
@@ -20,10 +20,10 @@ NetOps Lab is Arabic-first and supports English as a complete alternate workspac
 
 - يظهر محدد اللغة مباشرة أسفل الصورة الرئيسية.
 - يُحفظ الاختيار في التخزين المحلي للمتصفح بالمفتاح `netops-language-choice-v2`.
-- يُطلب من الزائر الجديد اختيار اللغة قبل الدخول إلى مساحة العمل.
+- تظهر مساحة العمل بالعربية افتراضيًا للزائر الجديد، ويمكنه التبديل إلى الإنجليزية من المحدد أسفل الصورة الرئيسية؛ ويُحترم اختيار الزائر العائد المحفوظ.
 - يحدّث الاختيار لغة المستند واتجاه الصفحة والعنوان والوصف.
 - يمرر التطبيق اللغة المختارة إلى لوحة التحكم وشجرة المهارات ومركز المهام ومختبر Linux ومركز حركة الشبكة ومركز الكشف.
-- تستخدم الرسومات نسخًا لغوية عندما تتضمن نصوصًا مدمجة، وتظهر الرسومات المحايدة قبل اختيار اللغة.
+- تتبع الرسومات اللغة النشطة عندما تحتوي على نصوص مدمجة.
 - تتوفر أدلة التعلم داخل `labs/` بنسختين منفصلتين: عربية وإنجليزية.
 
 ## Technical language boundaries
