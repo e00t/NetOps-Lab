@@ -16,19 +16,19 @@ NetOps Lab is not currently intended to be a hosted multi-user service. Register
 | Synthetic traffic | Implemented | In-memory flow records only; no packets or external network connections |
 | Detection engine | Implemented | Deterministic rules over synthetic flows; not a production SIEM |
 | Purple Team | Partial but usable | One two-stage validation scenario; more scenarios are an enhancement |
+| Red Team guided lab | Available | Two existing assessments for authorized scope and evidence-based reporting; no scanning or exploitation |
+| Personal backup | Implemented | In-app JSON export/restore covers SQLite profile state, self-study marks, and language preference; restore replaces current saved state |
 | Arabic / English UI | Implemented in first-party modules | Arabic-first language choice and RTL/LTR direction; still requires human visual proofreading |
 | CI | Verified on previously recorded runs | Backend lint/tests, frontend build, runner tests, hardened-container smoke test, and Docker Compose smoke test; check latest run before release |
 
 ## Remaining work for the personal release
 
 1. **Bilingual quality pass:** proofread every visible Arabic and English string, unify technical terminology, and check RTL/LTR layouts on mobile and desktop.
-2. **Personal data safety:** add a clear local backup/export and restore/import workflow for SQLite progress and settings, with validation and a safe overwrite/merge policy.
-3. **Linux lab reliability:** test start, command allowlist, verification, reset, unavailable-runner handling, and persistence/restart behavior on a clean machine.
-4. **Learning coverage:** review the 16 skill definitions against the available assessments; clearly label skills that are self-study only and add assessments only where they improve learning.
-5. **Training content:** expand the Red Team learning path with safe, authorized, simulated exercises; add more Purple Team scenarios only after the existing scenario is thoroughly tested.
-6. **UX and accessibility:** verify language selector placement, keyboard navigation, focus states, responsive layouts, empty/loading/error/success states, and readable charts.
-7. **Documentation and clean setup:** ensure a fresh clone can be started using the documented commands, with no account setup, provider credentials, or optional identity profile required.
-8. **Final regression:** run backend tests, Ruff, frontend translation check, TypeScript build, runner tests, and Docker Compose end-to-end smoke test; record the exact successful commit and run.
+2. **Linux lab reliability:** test start, command allowlist, verification, reset, unavailable-runner handling, and persistence/restart behavior on a clean machine.
+3. **Learning coverage:** review the 16 skill definitions against the available assessments; clearly label skills that are self-study only and add assessments only where they improve learning.
+4. **UX and accessibility:** verify language selector placement, keyboard navigation, focus states, responsive layouts, empty/loading/error/success states, and readable charts.
+5. **Documentation and clean setup:** ensure a fresh clone can be started using the documented commands, with no account setup, provider credentials, or optional identity profile required.
+6. **Final regression:** run backend tests, Ruff, frontend translation check, TypeScript build, runner tests, and Docker Compose end-to-end smoke test; record the exact successful commit and run.
 
 ## Explicitly deferred (not release blockers)
 
