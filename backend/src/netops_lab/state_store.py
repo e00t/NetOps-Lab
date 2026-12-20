@@ -101,6 +101,69 @@ def set_profile_state(session_hash: str, namespace: str, payload: dict) -> None:
         )
 
 
+_BACKUP_FORMAT = "netops-lab-profile"
+_BACKUP_VERSION = 1
+_MAX_BACKUP_BYTES = 5 * 1024 * 1024
+_NAMESPACE_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+
+
+def export_profile_data(session_hash: str) -> dict:
+    """Export only application state for one browser profile; never export its cookie/token."""
+    with _connect() as connection:
+        rows = connection.execute(
+            "SELECT namespace, payload FROM profile_state WHERE session_hash=? ORDER BY namespace",
+            (session_hash,),
+        ).fetchall()
+    state = {row["namespace"]: json.loads(row["payload"]) for row in rows}
+    return {
+        "format": _BACKUP_FORMAT,
+        "version": _BACKUP_VERSION,
+        "state": state,
+    }
+
+
+def import_profile_data(session_hash: str, backup: dict) -> int:
+    """Validate a versioned backup, then atomically replace this profile's saved namespaces."""
+    if not isinstance(backup, dict) or set(backup) != {"format", "version", "state"}:
+        raise ValueError("Invalid backup structure.")
+    if backup["format"] != _BACKUP_FORMAT or backup["version"] != _BACKUP_VERSION:
+        raise ValueError("Unsupported backup format or version.")
+    state = backup["state"]
+    if not isinstance(state, dict) or len(state) > 32:
+        raise ValueError("Backup state must be an object with at most 32 namespaces.")
+    try:
+        encoded = json.dumps(backup, ensure_ascii=False, separators=(",", ":"))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Backup contains unsupported data.") from exc
+    if len(encoded.encode("utf-8")) > _MAX_BACKUP_BYTES:
+        raise ValueError("Backup exceeds the 5 MiB size limit.")
+    for namespace, payload in state.items():
+        if not isinstance(namespace, str) or not _NAMESPACE_PATTERN.fullmatch(namespace):
+            raise ValueError("Backup contains an invalid namespace.")
+        if not isinstance(payload, dict):
+            raise ValueError("Each saved namespace must contain an object.")
+    with _connect() as connection:
+        exists = connection.execute(
+            "SELECT 1 FROM browser_profiles WHERE session_hash=?", (session_hash,)
+        ).fetchone()
+        if not exists:
+            raise ValueError("The current browser profile does not exist.")
+        connection.execute("DELETE FROM profile_state WHERE session_hash=?", (session_hash,))
+        connection.executemany(
+            """INSERT INTO profile_state(session_hash, namespace, payload)
+               VALUES (?, ?, ?)""",
+            [
+                (
+                    session_hash,
+                    namespace,
+                    json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+                )
+                for namespace, payload in state.items()
+            ],
+        )
+    return len(state)
+
+
 def clear_profile_state(session_hash: str) -> None:
     with _connect() as connection:
         connection.execute("DELETE FROM profile_state WHERE session_hash=?", (session_hash,))
