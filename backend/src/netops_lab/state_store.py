@@ -141,7 +141,7 @@ def import_profile_data(session_hash: str, backup: dict) -> int:
         if not isinstance(namespace, str) or not _NAMESPACE_PATTERN.fullmatch(namespace):
             raise ValueError("Backup contains an invalid namespace.")
         if not isinstance(payload, dict):
-            raise ValueError("Each saved namespace must contain an object.")
+            raise TypeError("Each saved namespace must contain an object.")
     with _connect() as connection:
         exists = connection.execute(
             "SELECT 1 FROM browser_profiles WHERE session_hash=?", (session_hash,)
