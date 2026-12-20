@@ -472,3 +472,21 @@ body{background:radial-gradient(ellipse at 76% -18%,#16395a 0,transparent 43%),r
 @media(max-width:900px){.pulse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.lab-pulse{padding:13px;margin-bottom:12px}.pulse-grid{gap:8px}.pulse-card{min-height:92px;padding:10px}.pulse-card strong{font-size:22px}.lab-pulse-heading p{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.pulse-track i{transition:none}}
+/* Selected-device link health detail and adaptive topology layout. */
+.link-health{margin:2px 0 15px;padding:11px 12px;border:1px solid #263f56;border-radius:9px;background:linear-gradient(120deg,#10283a,#0e1c2c)}
+.link-health-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.link-health-heading b{font-size:9px;color:#a9bfd0}
+.link-health-heading span{font:8px ui-monospace,monospace;color:#6bd4c1}
+.link-health-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.link-health-grid>div{padding:8px 9px;border-radius:7px;background:#142b3d;border:1px solid #203e54}
+.link-health-grid small{display:block;color:#819bb1;font-size:8px;margin-bottom:5px}
+.link-health-grid strong{font:700 16px ui-monospace,monospace;color:#e3f1f8}
+.link-health-grid strong i{font-size:9px;font-style:normal;color:#83a6ba;margin-inline-start:3px}
+.link-health .empty{margin:0;font-size:9px}
+.network-map{isolation:isolate}
+.network-edges{z-index:0}
+.map-node{z-index:1;max-width:42%;}
+.map-node-copy{min-width:0}
+.map-node-copy b{max-width:100%}
+.map-hint{z-index:2}
+@media(max-width:700px){.link-health{padding:9px;margin-bottom:12px}.link-health-grid>div{padding:7px}.link-health-grid strong{font-size:14px}}
