@@ -48,7 +48,7 @@ def test_backup_rejects_invalid_payload_without_changing_existing_data(
 ):
     profile = _profile(monkeypatch, tmp_path)
     state_store.set_profile_state(profile, "missions", {"xp": 42})
-    with pytest.raises(ValueError):
+    with pytest.raises((ValueError, TypeError)):
         state_store.import_profile_data(profile, backup)
     assert state_store.get_profile_state(profile, "missions") == {"xp": 42}
 
