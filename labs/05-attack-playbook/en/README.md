@@ -1,28 +1,55 @@
-# Lab 05 — Attack Playbook (Red Team)
+# Lab 05 — Red Team Scope and Evidence Review
 
-**Level:** Advanced · **Status:** Planned — not executable
+**Level:** Intermediate to advanced · **Status:** Available — safe guided assessments
 
 ## Purpose
 
-This future lab is intended to teach authorized assessment methodology and how simulated adversary activity can produce evidence for defensive analysis.
+Practice authorization and rules-of-engagement review, identify approved assets, distinguish confirmed evidence from assumptions, and write a responsible finding report. This lab uses existing Mission Center assessments; it does not execute scanning or exploitation tools.
 
-## Current implementation boundary
+## Safety boundaries
 
-There is no `/api/v1/playbooks` endpoint or executable attack-playbook engine in the current repository. The project does not currently implement ARP spoofing, port scanning, MITM, or real attack traffic.
+- All evidence is fictional and pre-populated.
+- No port scanning, ARP spoofing, MITM, exploitation, or real attack traffic is performed.
+- Assessments do not connect to external networks.
+- Do not exceed the scope stated in the evidence; production systems and excluded ranges remain out of scope.
 
-Do not run example commands copied from older drafts that reference `/api/playbooks`. They will not work against the current API.
+## Exercise 1 — Authorized scope review
 
-## Planned learning objectives
+1. Read the assessment details:
 
-- Define scope and rules of engagement for an isolated training scenario.
-- Review a deterministic, synthetic activity timeline.
-- Map simulated observations to defensive evidence.
-- Write a concise technical findings report.
+   `GET /api/v1/missions/red-authorized-scope-001`
 
-## Availability
+2. Identify `10.40.0.0/24` as the authorized range and `10.40.99.0/24` as excluded.
+3. Distinguish the training asset `lab-web-01` and service `HTTPS/443` from excluded production asset `prod-api-01`.
+4. Start an attempt using:
 
-This lab will be marked available only after a sandboxed scenario model, documented API contract, safety tests, and bilingual learner instructions are implemented.
+   `POST /api/v1/missions/red-authorized-scope-001/attempts`
 
-## Current alternative
+5. Submit your answers to:
 
-Use [Lab 03 — Event Triage](../03-event-triage/) and the existing [SOC Mission Center](../../cyber-range/README.md) to practice analysis using the features that are currently available.
+   `POST /api/v1/attempts/{attempt_id}/submit`
+
+   Expected correct values:
+   - `root_cause`: `10.40.0.0/24`
+   - `affected_asset`: `lab-web-01`
+   - `containment`: `confirm_window_and_passive_review`
+
+## Exercise 2 — Finding validation and reporting
+
+1. Review the evidence at `GET /api/v1/missions/red-finding-validation-001`.
+2. Separate confirmed directory listing from the unconfirmed claim about an outdated software version.
+3. Do not claim remote-code execution or credential compromise; the supplied evidence does not establish either.
+4. Start a new attempt and submit your answers to that attempt's submit endpoint.
+
+Expected correct values:
+- `root_cause`: `directory_listing_confirmed`
+- `affected_asset`: `lab-web-01_https_443`
+- `containment`: `document_evidence_confidence_and_remediation`
+
+## Progress verification
+
+Use `GET /api/v1/progress` to review assessment results and verified skills. Assessment results are saved to the current browser profile.
+
+## Completion criteria
+
+Complete both assessments and understand the difference between authorized scope, confirmed evidence, and an unverified claim. This is a learning exercise, not a live penetration test or professional certification.
