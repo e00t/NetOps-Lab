@@ -6,20 +6,20 @@
 |---|---|---|
 | `net-basics` | أساسيات الشبكات | `network-dhcp-triage-001` |
 | `net-ops` | تشغيل الشبكات | `network-dhcp-triage-001` |
-| `net-packet` | تحليل حركة الشبكة | `network-traffic-analysis-001` |
-| `net-defense` | تحصين الشبكات | التحقق من تحصين SSH في مختبر Linux |
+| `net-packet` | تحليل تدفقات الشبكة | `network-traffic-analysis-001` |
+| `net-defense` | تحصين SSH | التحقق من تحصين SSH في مختبر Linux |
 | `red-method` | منهجية التقييم الأمني | `red-authorized-scope-001` |
-| `red-discovery` | الاستكشاف داخل المختبر | `red-authorized-scope-001` |
-| `red-validation` | التحقق من الثغرات | `red-finding-validation-001` |
+| `red-discovery` | مراجعة الأصول المصرح بها | `red-authorized-scope-001` |
+| `red-validation` | التحقق من النتائج بالاستناد إلى الأدلة | `red-finding-validation-001` |
 | `red-report` | التقرير الفني | `red-finding-validation-001` |
 | `blue-logs` | أساسيات السجلات | `soc-ssh-triage-001` |
 | `blue-detect` | الكشف وفرز التنبيهات | `soc-ssh-triage-001` |
 | `blue-investigate` | التحقيق في الحوادث | `soc-ssh-triage-001` |
-| `blue-contain` | الاحتواء والمعالجة | `soc-containment-planning-001` |
+| `blue-contain` | تخطيط الاحتواء | `soc-containment-planning-001` |
 | `rec-backup` | مبادئ النسخ الاحتياطي | `recovery-backup-validation-001` |
 | `rec-integrity` | التحقق من سلامة البيانات | `recovery-backup-validation-001` |
-| `rec-restore` | استعادة الخدمات | `recovery-backup-validation-001` |
-| `rec-drill` | تمرين التعافي من الكوارث | `recovery-dr-drill-001` |
+| `rec-restore` | جاهزية الاستعادة | `recovery-backup-validation-001` |
+| `rec-drill` | تخطيط التعافي من الكوارث | `recovery-dr-drill-001` |
 
 ## كيفية قراءة الجدول
 
@@ -27,7 +27,7 @@
 - تشترك بعض المهارات في تقييم واحد أوسع؛ لأن التمرين يقيس خطوات مترابطة ضمن سير عمل واحد.
 - تتيح شجرة المهارات أيضًا تسجيل الدراسة الذاتية محليًا. هذه العلامات ذاتية ولا تُعد تحققًا بالتقييم.
 - يضيف الفريق البنفسجي نقاط خبرة وإكمال سيناريو على نحو مستقل، لكنه لا يضيف معرّف مهارة جديدًا إلى شجرة المهارات.
-- تعتمد التمارين على أدلة اصطناعية وسلوك المختبر المحلي؛ ولا تمنح شهادة مهنية أو تثبت الكفاءة على شبكات الإنتاج.
+- تعتمد التمارين على أدلة اصطناعية وسيناريوهات إرشادية؛ ويعني اجتيازها التحقق من فهم قرارات السيناريو، لا إثبات تنفيذ عمليات مباشرة على أنظمة حقيقية. لا تمنح هذه التمارين شهادة مهنية ولا تثبت الكفاءة على شبكات الإنتاج.
 
 ## تحسينات مستقبلية
 
