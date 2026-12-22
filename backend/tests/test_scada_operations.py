@@ -181,3 +181,24 @@ def test_sqlite_store_can_persist_records_when_a_local_path_is_supplied(tmp_path
     reopened = SCADAStore(database)
     assert CommandAudit(reopened).list_entries()[0]["command"] == "simulation.start"
     reopened.close()
+
+
+
+def test_historian_retains_last_known_value_with_bad_quality_when_rtu_is_offline():
+    store = SCADAStore()
+    grid = PowerGridModel()
+    historian = Historian(store)
+    snapshot = grid.snapshot()
+    target_id = "BUS-MADINAH-33"
+    first = next(item["voltage_pu"] for item in snapshot["buses"] if item["id"] == target_id)
+    historian.record_snapshot(snapshot)
+    snapshot["buses"] = [
+        {**item, "voltage_pu": 0.5 if item["id"] == target_id else item["voltage_pu"]}
+        for item in snapshot["buses"]
+    ]
+    historian.record_snapshot(snapshot, quality_by_target={target_id: "BAD"})
+    series = historian.get_series(target_id, "voltage_pu")
+    assert len(series) == 2
+    assert series[-1]["value"] == first
+    assert series[-1]["quality"] == "BAD"
+    store.close()
