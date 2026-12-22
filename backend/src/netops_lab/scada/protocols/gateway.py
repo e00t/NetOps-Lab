@@ -23,12 +23,21 @@ LOG = logging.getLogger("netops_lab.scada.protocols")
 
 
 def measurement_registers(snapshot: dict[str, Any]) -> list[float]:
-    """Return a stable register order: bus voltage, line loading, transformer loading."""
+    """Return values ordered as bus voltage, line loading, transformer loading."""
     values: list[float] = []
     values.extend(float(item["voltage_pu"]) for item in snapshot["buses"])
     values.extend(float(item["loading_percent"]) for item in snapshot["lines"])
     values.extend(float(item["loading_percent"]) for item in snapshot["transformers"])
     return values
+
+
+def measurement_register_scales(snapshot: dict[str, Any]) -> list[int]:
+    """Preserve 0.0001 p.u. voltage and 0.1% equipment-loading resolution."""
+    return (
+        [10000] * len(snapshot["buses"])
+        + [10] * len(snapshot["lines"])
+        + [10] * len(snapshot["transformers"])
+    )
 
 
 async def run_opcua(state: dict[str, Any], stop: asyncio.Event) -> None:
@@ -100,7 +109,7 @@ async def main() -> None:
     client.loop_start()
 
     state: dict[str, Any] = {"snapshot": grid.snapshot()}
-    bank.update(measurement_registers(state["snapshot"]))
+    bank.update(measurement_registers(state["snapshot"]), measurement_register_scales(state["snapshot"]))
     modbus_server = await asyncio.start_server(
         lambda reader, writer: handle_client(reader, writer, bank), host, port
     )
@@ -110,7 +119,7 @@ async def main() -> None:
         while not stop.is_set():
             snapshot = grid.snapshot()
             state["snapshot"] = snapshot
-            bank.update(measurement_registers(snapshot))
+            bank.update(measurement_registers(snapshot), measurement_register_scales(snapshot))
             payload = {
                 "simulation_only": True,
                 "topology_profile": snapshot["topology_profile"],
