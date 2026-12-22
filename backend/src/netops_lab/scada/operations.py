@@ -141,30 +141,55 @@ class Historian:
     def __init__(self, store: SCADAStore) -> None:
         self.store = store
 
-    def record_snapshot(self, snapshot: dict[str, Any]) -> dict[str, Any]:
-        """Record actual numeric measurements from one converged grid snapshot."""
+    def record_snapshot(
+        self,
+        snapshot: dict[str, Any],
+        *,
+        quality_by_target: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        """Record measurements, retaining last-known values when a source is offline.
+
+        GOOD and UNCERTAIN samples use the current solved value. BAD samples reuse
+        the last recorded value for that tag and are omitted until a first value
+        has been observed; this prevents disconnected RTUs from inventing updates.
+        """
         if not snapshot.get("solver", {}).get("converged", False):
             raise ValueError("Historian accepts only converged grid snapshots.")
 
+        quality_by_target = quality_by_target or {}
         timestamp = _utc_now()
-        samples: list[tuple[str, str, str, float, str, str]] = []
-        for collection, field, unit, target_type in self._FIELDS:
-            for item in snapshot.get(collection, []):
-                if field not in item or item.get("id") is None:
-                    continue
-                value = float(item[field])
-                if not math.isfinite(value):
-                    raise ValueError(f"Non-finite measurement: {item['id']} / {field}")
-                samples.append(
-                    (timestamp, target_type, str(item["id"]), field, value, unit)
-                )
-
+        samples: list[tuple[str, str, str, float, str, str, str]] = []
         with self.store.lock:
+            for collection, field, unit, target_type in self._FIELDS:
+                for item in snapshot.get(collection, []):
+                    if field not in item or item.get("id") is None:
+                        continue
+                    target_id = str(item["id"])
+                    quality = quality_by_target.get(target_id, "GOOD")
+                    if quality not in {"GOOD", "UNCERTAIN", "BAD"}:
+                        quality = "BAD"
+                    value = float(item[field])
+                    if not math.isfinite(value):
+                        raise ValueError(f"Non-finite measurement: {target_id} / {field}")
+                    if quality == "BAD":
+                        previous = self.store.connection.execute(
+                            """SELECT value FROM historian_samples
+                               WHERE target_id=? AND measurement=?
+                               ORDER BY sample_id DESC LIMIT 1""",
+                            (target_id, field),
+                        ).fetchone()
+                        if previous is None:
+                            continue
+                        value = float(previous["value"])
+                    samples.append(
+                        (timestamp, target_type, target_id, field, value, unit, quality)
+                    )
+
             self.store.connection.executemany(
                 """
                 INSERT INTO historian_samples
                     (recorded_at, target_type, target_id, measurement, value, unit, quality)
-                VALUES (?, ?, ?, ?, ?, ?, 'GOOD')
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 samples,
             )
