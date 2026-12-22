@@ -6,7 +6,7 @@ No sockets, field devices, or external services are contacted by this module.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
 import pandapower as pp
 
@@ -25,7 +25,7 @@ class PowerGridModel:
 
     nominal_frequency_hz = 60.0
 
-    CITIES = {
+    CITIES: ClassVar[dict[str, dict[str, str]]] = {
         "yanbu": {"name": "Yanbu", "name_ar": "ينبع"},
         "rabigh": {"name": "Rabigh", "name_ar": "رابغ"},
         "jeddah": {"name": "Jeddah", "name_ar": "جدة"},
