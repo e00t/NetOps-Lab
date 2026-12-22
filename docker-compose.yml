@@ -56,12 +56,45 @@ services:
         condition: service_healthy
 
 
+
   scada-protocols:
     build:
       context: ./backend
       dockerfile: Dockerfile.scada-protocols
     depends_on:
       mqtt-broker:
+        condition: service_healthy
+    networks:
+      - scada-net
+    ports:
+      - "127.0.0.1:15020:5020"
+      - "127.0.0.1:14840:14840"
+    environment:
+      SCADA_MODBUS_HOST: 0.0.0.0
+      SCADA_MODBUS_PORT: "5020"
+      SCADA_OPCUA_ENDPOINT: opc.tcp://0.0.0.0:14840/scada/
+      SCADA_MQTT_HOST: mqtt-broker
+      SCADA_MQTT_PORT: "1883"
+      SCADA_MQTT_TOPIC: netops-lab/scada/telemetry
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 96
+    mem_limit: 384m
+    cpus: 1.00
+    user: "10001:10001"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.create_connection(('127.0.0.1',5020),timeout=2); s.close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  mqtt-broker:
     image: eclipse-mosquitto:2
     command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
     networks:
