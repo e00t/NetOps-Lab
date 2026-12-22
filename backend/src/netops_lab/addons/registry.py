@@ -36,6 +36,14 @@ class AddonRegistry:
                 description="Generates bounded flow records without opening network sockets.",
             ),
             AddonDescriptor(
+                id="scada-power-lab",
+                name="SCADA / Power Lab",
+                role="industrial_operations",
+                enabled=True,
+                mode="isolated_training_grid",
+                description="Five-city AC power-flow training model with breakers, alarms, historian, and operator audit.",
+            ),
+            AddonDescriptor(
                 id="detection-engine",
                 name="Detection Engine",
                 role="blue",
