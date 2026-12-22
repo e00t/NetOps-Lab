@@ -124,8 +124,8 @@ def test_protection_engine_executes_trip_through_physical_breaker():
 
 
 def test_protection_trip_limit_and_missing_breaker_are_validated():
-    grid, breakers, _ = make_lab()
-    snapshot = copy.deepcopy(grid.snapshot())
+    _grid, breakers, _ = make_lab()
+    snapshot = copy.deepcopy(breakers.grid.snapshot())
     snapshot["lines"][0]["loading_percent"] = 125.0
     trip = next(
         event for event in ProtectionEngine().evaluate(snapshot)
