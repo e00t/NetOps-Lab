@@ -3,18 +3,24 @@
 This protocol stack is an isolated, read-only training integration. It is not
 connected to a utility network, field RTUs, PLCs, or production infrastructure.
 
-## Local endpoints
+## Internal protocol endpoints
 
-The Compose file publishes test endpoints on loopback only:
+The protocol services are intentionally **not published to host ports**.
+They are reachable only by containers attached to the internal Docker network
+`scada-net`:
 
-- Modbus TCP: `127.0.0.1:15020` (container port 5020)
-- OPC UA: `opc.tcp://127.0.0.1:14840/scada/`
-- MQTT broker: `127.0.0.1:11883` (container port 1883)
+- Modbus TCP: `scada-protocols:5020`
+- OPC UA: `opc.tcp://scada-protocols:14840/scada/`
+- MQTT broker: `mqtt-broker:1883`
 - MQTT telemetry topic: `netops-lab/scada/telemetry`
 
-The protocol gateway and MQTT broker are attached only to the internal Docker
-network `scada-net`. They are not attached to the API, web, or cyber-range
-networks. The host port bindings use `127.0.0.1`, not a public interface.
+The gateway and MQTT broker are not attached to the API, web, cyber-range, or
+default Compose networks. The `scada-net` network is marked `internal: true`;
+there are no published host ports and no direct host or internet ingress.
+
+For local inspection, use `docker compose logs` or run a temporary client
+container attached to `scada-net`. Do not attach untrusted containers to this
+network.
 
 ## Modbus TCP holding-register map
 
@@ -48,8 +54,8 @@ QoS 0 and retain disabled. Payloads include the simulation marker, solver
 status, cities, buses, lines, transformers, generators, and loads.
 
 The broker permits anonymous access only inside the isolated training network.
-The host binding is loopback-only for local testing. Do not expose this broker
-or reuse this configuration for a production or untrusted network.
+It has no host port mapping. Do not expose this broker or reuse this
+configuration for a production or untrusted network.
 
 ## Start and stop
 
