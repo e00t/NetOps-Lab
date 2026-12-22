@@ -604,3 +604,23 @@ body{background:radial-gradient(ellipse at 76% -18%,#16395a 0,transparent 43%),r
 .scada-alarm-filters{display:flex;gap:5px;flex-wrap:wrap;margin:-3px 0 10px}
 .scada-alarm-filters button{padding:6px 9px;border:1px solid #30495e;border-radius:5px;background:#102235;color:#91a8bb;font-size:8px;cursor:pointer}
 .scada-alarm-filters button.selected{border-color:#4c9c90;background:#173b3b;color:#b5eee1}
+
+.scada-comms-panel{margin:12px 0;padding:13px;border:1px solid #2c465a;border-radius:9px;background:linear-gradient(135deg,#102235,#0d1b29)}
+.scada-comms-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.scada-comms-heading>div>span{color:#6f91a8;font:8px ui-monospace,monospace;letter-spacing:.12em}
+.scada-comms-heading h3{margin:4px 0 0;color:#d9e8f3;font-size:12px}
+.scada-comms-heading>b{padding:6px 9px;border:1px solid #315d50;border-radius:5px;color:#9be0bd;background:#15362f;font-size:8px}
+.scada-comms-heading>b.degraded{border-color:#79643b;color:#edcc86;background:#382f1c}
+.scada-comms-heading>b.disconnected{border-color:#79434b;color:#f1a0a6;background:#3a2229}
+.scada-comms-summary{display:flex;align-items:baseline;gap:8px;padding:7px 0 10px;color:#92aabd;font-size:9px}
+.scada-comms-summary strong{color:#a9e8d7;font:700 18px ui-monospace,monospace}
+.scada-comms-summary small{margin-inline-start:auto;color:#748da2;font-size:8px}
+.scada-rtu-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.scada-rtu{display:grid;gap:5px;min-width:0;padding:9px;border:1px solid #2d4a5d;border-radius:6px;background:#102438}
+.scada-rtu>span{color:#dceaf4;font-size:9px;font-weight:700}
+.scada-rtu>b{color:#7896aa;font:8px ui-monospace,monospace;overflow-wrap:anywhere}
+.scada-rtu>em{font-style:normal;color:#8de0b8;font-size:8px}
+.scada-rtu>small{color:#8299ad;font-size:7px;overflow-wrap:anywhere}
+.scada-rtu.degraded{border-color:#79643b;background:#2a281f}.scada-rtu.degraded>em{color:#edcc86}
+.scada-rtu.disconnected{border-color:#79434b;background:#302127}.scada-rtu.disconnected>em{color:#f1a0a6}
+@media(max-width:760px){.scada-rtu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scada-comms-heading{align-items:flex-start;flex-direction:column}.scada-comms-summary{flex-wrap:wrap}.scada-comms-summary small{width:100%;margin:0}}
