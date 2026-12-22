@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import os
 import threading
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -11,8 +12,8 @@ from pydantic import BaseModel, Field
 from .grid.breakers import BreakerOperationError, CircuitBreakerBank
 from .grid.power_flow import PowerFlowError, PowerGridModel
 from .grid.protection import ProtectionEngine
-from .operations import AlarmManager, CommandAudit, Historian, SCADAStore
 from .netops_bridge import NetOpsSCADABridge
+from .operations import AlarmManager, CommandAudit, Historian, SCADAStore
 
 router = APIRouter(prefix="/api/v1/scada", tags=["SCADA Power Lab"])
 
@@ -78,7 +79,7 @@ class SCADARuntime:
         snapshot["breakers"] = self.breakers.snapshot()
         try:
             netops_snapshot = _netops_snapshot_provider() if _netops_snapshot_provider else None
-        except Exception:
+        except (KeyError, RuntimeError, TypeError, ValueError):
             netops_snapshot = None
         communications = self.netops_bridge.snapshot(netops_snapshot)
         snapshot["communications"] = communications
