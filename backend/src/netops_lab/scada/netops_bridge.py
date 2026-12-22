@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from threading import RLock
-from typing import Any, Callable
+from typing import Any
 
 
 # These are explicit logical training paths over the existing NetOps links.
