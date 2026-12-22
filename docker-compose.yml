@@ -65,9 +65,6 @@ services:
       - mqtt-broker
     networks:
       - scada-net
-    ports:
-      - "127.0.0.1:15020:5020"
-      - "127.0.0.1:14840:14840"
     environment:
       SCADA_MODBUS_HOST: 0.0.0.0
       SCADA_MODBUS_PORT: "5020"
@@ -99,8 +96,6 @@ services:
       - ./scada/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     networks:
       - scada-net
-    ports:
-      - "127.0.0.1:11883:1883"
     pids_limit: 64
     mem_limit: 96m
     cpus: 0.25
