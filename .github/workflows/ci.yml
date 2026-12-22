@@ -127,11 +127,20 @@ jobs:
           # Modbus TCP: read-only holding registers backed by solved grid values.
           import socket
           import struct
+          def recv_exact(sock, count):
+              chunks = bytearray()
+              while len(chunks) < count:
+                  chunk = sock.recv(count - len(chunks))
+                  if not chunk:
+                      raise RuntimeError("Protocol peer closed the connection early")
+                  chunks.extend(chunk)
+              return bytes(chunks)
+
           with socket.create_connection(("127.0.0.1", 15020), timeout=5) as sock:
               sock.sendall(struct.pack(">HHHBBHH", 11, 0, 6, 1, 3, 0, 1))
-              header = sock.recv(7)
+              header = recv_exact(sock, 7)
               transaction, protocol, length, unit = struct.unpack(">HHHB", header)
-              pdu = sock.recv(length - 1)
+              pdu = recv_exact(sock, length - 1)
               assert (transaction, protocol, unit) == (11, 0, 1)
               assert pdu[0] == 3 and pdu[1] == 2 and len(pdu) == 4
 
