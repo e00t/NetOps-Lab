@@ -124,9 +124,25 @@ jobs:
           with urlopen("http://127.0.0.1:5173", timeout=5) as response:
               assert response.status == 200
 
-          # Modbus TCP: read-only holding registers backed by solved grid values.
+          # Wait for the isolated gateway to finish its model initialization.
           import socket
           import struct
+          def wait_for_tcp(host, port, timeout=45):
+              deadline = time.monotonic() + timeout
+              last_error = None
+              while time.monotonic() < deadline:
+                  try:
+                      with socket.create_connection((host, port), timeout=1):
+                          return
+                  except OSError as error:
+                      last_error = error
+                      time.sleep(0.5)
+              raise RuntimeError(f"SCADA TCP endpoint {host}:{port} did not become ready: {last_error}")
+
+          wait_for_tcp("127.0.0.1", 15020)
+          wait_for_tcp("127.0.0.1", 14840)
+
+          # Modbus TCP: read-only holding registers backed by solved grid values.
           def recv_exact(sock, count):
               chunks = bytearray()
               while len(chunks) < count:
