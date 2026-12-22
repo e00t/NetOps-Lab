@@ -71,3 +71,64 @@ def test_modbus_tcp_read_holding_registers_and_reject_write_function():
             await writer.wait_closed()
 
     asyncio.run(scenario())
+
+
+def test_modbus_server_handles_multiple_requests_and_invalid_register_ranges():
+    async def scenario():
+        bank = ModbusRegisterBank()
+        bank.update([1.0, 2.5])
+        server = await asyncio.start_server(
+            lambda reader, writer: handle_client(reader, writer, bank),
+            "127.0.0.1",
+            0,
+        )
+        port = server.sockets[0].getsockname()[1]
+        async with server:
+            reader, writer = await asyncio.open_connection("127.0.0.1", port)
+            for transaction_id, address, count, expected in (
+                (21, 0, 2, bytes([3, 4, 0, 10, 0, 25])),
+                (22, 2, 1, bytes([0x83, 2])),
+            ):
+                writer.write(struct.pack(">HHHBBHH", transaction_id, 0, 6, 1, 3, address, count))
+                await writer.drain()
+                header = await reader.readexactly(7)
+                transaction, protocol, length, unit = struct.unpack(">HHHB", header)
+                assert (transaction, protocol, unit) == (transaction_id, 0, 1)
+                assert await reader.readexactly(length - 1) == expected
+            writer.close()
+            await writer.wait_closed()
+
+    asyncio.run(scenario())
+
+
+def test_modbus_server_closes_connection_for_invalid_mbap_protocol_id():
+    async def scenario():
+        bank = ModbusRegisterBank()
+        bank.update([1.0])
+        server = await asyncio.start_server(
+            lambda reader, writer: handle_client(reader, writer, bank),
+            "127.0.0.1",
+            0,
+        )
+        port = server.sockets[0].getsockname()[1]
+        async with server:
+            reader, writer = await asyncio.open_connection("127.0.0.1", port)
+            writer.write(struct.pack(">HHHBBHH", 31, 1, 6, 1, 3, 0, 1))
+            await writer.drain()
+            assert await asyncio.wait_for(reader.read(), timeout=2) == b""
+            writer.close()
+            await writer.wait_closed()
+
+    asyncio.run(scenario())
+
+
+def test_full_register_map_fits_single_modbus_read_and_preserves_scales():
+    snapshot = PowerGridModel().snapshot()
+    bank = ModbusRegisterBank()
+    bank.update(measurement_registers(snapshot), measurement_register_scales(snapshot))
+    registers = bank.read(0, 35)
+    assert registers is not None
+    assert len(registers) == 35
+    assert registers[0] == round(snapshot["buses"][0]["voltage_pu"] * 10000)
+    assert registers[15] == round(snapshot["lines"][0]["loading_percent"] * 10)
+    assert bank.read(35, 1) is None
