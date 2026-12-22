@@ -55,7 +55,7 @@ runtime = SCADARuntime()
 def _breaker_asset(breaker_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
     breaker = next((item for item in runtime.breakers.snapshot() if item["id"] == breaker_id), None)
     if breaker is None:
-        raise HTTPException(status_code=404, detail="Circuit breaker not found.")
+        raise KeyError(breaker_id)
     collection = "lines" if breaker["asset_type"] == "line" else "transformers"
     asset = next((item for item in runtime.grid.snapshot()[collection] if item["id"] == breaker["asset_id"]), None)
     if asset is None:
@@ -122,6 +122,10 @@ def close_breaker(breaker_id: str, payload: AcknowledgeRequest):
             runtime.audit.record("breaker.close", target_id=breaker["asset_id"], actor=payload.actor,
                                  outcome="accepted", result=operation)
             return {"status": "accepted", "operation": operation, "snapshot": runtime.refresh()}
+        except KeyError as exc:
+            runtime.audit.record("breaker.close", target_id=breaker_id, actor=payload.actor,
+                                 outcome="rejected", reason="unknown_breaker")
+            raise HTTPException(status_code=404, detail="Circuit breaker not found.") from exc
         except HTTPException:
             raise
         except (BreakerOperationError, PowerFlowError) as exc:
