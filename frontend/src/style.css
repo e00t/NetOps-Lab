@@ -598,3 +598,9 @@ body{background:radial-gradient(ellipse at 76% -18%,#16395a 0,transparent 43%),r
 @media(max-width:1050px){.scada-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.scada-city-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.scada-center{padding:13px;border-radius:11px}.scada-heading{flex-direction:column}.scada-heading-actions{justify-content:flex-start}.scada-equipment-layout,.scada-bottom-grid{grid-template-columns:1fr}.scada-city-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scada-section-title{align-items:flex-start;flex-direction:column;gap:5px}.scada-sld{min-height:170px}.scada-sld-wrap{padding:7px}.scada-panel{padding:12px}.scada-panel-head{flex-wrap:wrap}.scada-panel-head select{max-width:100%;width:100%}.scada-breaker-row{align-items:flex-start;flex-direction:column}.scada-trend-controls{grid-template-columns:1fr}.scada-status-strip{gap:9px;font-size:8px}.scada-kpis article{padding:11px}.scada-kpis article>b{font-size:17px}}
 @media(max-width:420px){.scada-kpis{gap:6px}.scada-kpis article>b{font-size:15px}.scada-city-grid{gap:6px}.scada-city{padding:9px}.scada-city>span{font-size:9px}.scada-live{font-size:7px}.scada-heading h2{font-size:19px}}
+
+
+.scada-generator{fill:#183f48;stroke:#7be0c5;stroke-width:2}
+.scada-alarm-filters{display:flex;gap:5px;flex-wrap:wrap;margin:-3px 0 10px}
+.scada-alarm-filters button{padding:6px 9px;border:1px solid #30495e;border-radius:5px;background:#102235;color:#91a8bb;font-size:8px;cursor:pointer}
+.scada-alarm-filters button.selected{border-color:#4c9c90;background:#173b3b;color:#b5eee1}
