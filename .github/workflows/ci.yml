@@ -216,12 +216,25 @@ jobs:
           wait_for_tcp("mqtt-broker", 1883)
 
           with socket.create_connection(("127.0.0.1", 5020), timeout=5) as sock:
-              sock.sendall(struct.pack(">HHHBBHH", 11, 0, 6, 1, 3, 0, 1))
+              # Read the complete 35-register training map in one legal request.
+              sock.sendall(struct.pack(">HHHBBHH", 11, 0, 6, 1, 3, 0, 35))
               header = recv_exact(sock, 7)
               transaction, protocol, length, unit = struct.unpack(">HHHB", header)
               pdu = recv_exact(sock, length - 1)
               assert (transaction, protocol, unit) == (11, 0, 1)
-              assert pdu[0] == 3 and pdu[1] == 2 and len(pdu) == 4
+              assert pdu[0] == 3 and pdu[1] == 70 and len(pdu) == 72
+              first_voltage = struct.unpack(">H", pdu[2:4])[0]
+              assert 8000 < first_voltage < 12000
+
+              # Out-of-range reads and write requests must return Modbus exceptions.
+              sock.sendall(struct.pack(">HHHBBHH", 12, 0, 6, 1, 3, 35, 1))
+              header = recv_exact(sock, 7)
+              _, _, length, _ = struct.unpack(">HHHB", header)
+              assert recv_exact(sock, length - 1) == bytes([0x83, 2])
+              sock.sendall(struct.pack(">HHHBBHH", 13, 0, 6, 1, 6, 0, 999))
+              header = recv_exact(sock, 7)
+              _, _, length, _ = struct.unpack(">HHHB", header)
+              assert recv_exact(sock, length - 1) == bytes([0x86, 1])
 
           async def check_opcua():
               async with Client("opc.tcp://127.0.0.1:14840/scada/") as client:
@@ -232,6 +245,14 @@ jobs:
                   voltage = await yanbu.get_child([f"{namespace}:voltage_pu"])
                   value = await voltage.read_value()
                   assert 0.8 < float(value) < 1.2
+                  # The OPC UA telemetry node is explicitly read-only.
+                  try:
+                      await voltage.write_value(float(value) + 0.01)
+                  except Exception:
+                      pass
+                  else:
+                      raise AssertionError("OPC UA measurement unexpectedly accepted a write")
+                  assert await voltage.read_value() == value
 
           asyncio.run(asyncio.wait_for(check_opcua(), timeout=15))
 
@@ -250,6 +271,12 @@ jobs:
           telemetry = json.loads(received[-1])
           assert telemetry["simulation_only"] is True
           assert telemetry["solver"]["converged"] is True
+          assert len(telemetry["cities"]) == 5
+          assert len(telemetry["buses"]) == 15
+          assert len(telemetry["lines"]) == 10
+          assert len(telemetry["transformers"]) == 10
+          assert len(telemetry["generators"]) == 3
+          assert len(telemetry["loads"]) == 5
           ''')
           subprocess.run(
               ["docker", "compose", "exec", "-T", "scada-protocols", "python", "-c", probe],
