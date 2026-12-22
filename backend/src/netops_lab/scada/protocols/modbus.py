@@ -11,13 +11,19 @@ import struct
 from collections.abc import Sequence
 
 
-def encode_measurements(values: Sequence[float]) -> list[int]:
-    """Encode finite non-negative measurements as scaled unsigned registers."""
+def encode_measurements(
+    values: Sequence[float],
+    scales: Sequence[int] | None = None,
+) -> list[int]:
+    """Encode finite non-negative measurements using per-register integer scales."""
+    active_scales = scales if scales is not None else [10] * len(values)
+    if len(active_scales) != len(values):
+        raise ValueError("A scale must be provided for every measurement.")
     registers: list[int] = []
-    for value in values:
-        if not 0 <= float(value) <= 6553.5:
+    for value, scale in zip(values, active_scales, strict=True):
+        if scale <= 0 or not 0 <= float(value) <= 65535 / scale:
             raise ValueError("Measurement is outside the supported register range.")
-        registers.append(round(float(value) * 10))
+        registers.append(round(float(value) * scale))
     return registers
 
 
@@ -39,8 +45,12 @@ class ModbusRegisterBank:
     def __init__(self) -> None:
         self._registers: list[int] = []
 
-    def update(self, values: Sequence[float]) -> None:
-        self._registers = encode_measurements(values)
+    def update(
+        self,
+        values: Sequence[float],
+        scales: Sequence[int] | None = None,
+    ) -> None:
+        self._registers = encode_measurements(values, scales)
 
     def read(self, address: int, count: int) -> list[int] | None:
         if address < 0 or not 1 <= count <= 125 or address + count > len(self._registers):
