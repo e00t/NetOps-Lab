@@ -22,7 +22,7 @@ LOG = logging.getLogger("netops_lab.scada.protocols")
 
 
 def measurement_registers(snapshot: dict[str, Any]) -> list[float]:
-    """Return a stable, documented ordering of snapshot measurements."""
+    """Return a stable register order: bus voltage, line loading, transformer loading."""
     values: list[float] = []
     values.extend(float(item["voltage_pu"]) for item in snapshot["buses"])
     values.extend(float(item["loading_percent"]) for item in snapshot["lines"])
@@ -30,29 +30,56 @@ def measurement_registers(snapshot: dict[str, Any]) -> list[float]:
     return values
 
 
-async def run_opcua(snapshot_state: dict[str, Any], stop: asyncio.Event) -> None:
-    """Expose read-only grid measurements as OPC UA variables."""
+async def run_opcua(state: dict[str, Any], stop: asyncio.Event) -> None:
+    """Expose live, read-only grid measurements as OPC UA variables."""
     server = Server()
     await server.init()
     server.set_endpoint(os.getenv("SCADA_OPCUA_ENDPOINT", "opc.tcp://0.0.0.0:4840/scada/"))
     namespace = await server.register_namespace("urn:netops-lab:scada:training")
-    objects = server.nodes.objects
-    grid_node = await objects.add_object(namespace, "TrainingGrid")
-    await grid_node.add_variable(namespace, "SimulationOnly", True)
-    await grid_node.add_variable(namespace, "NominalFrequencyHz", 60.0)
-    for collection in ("buses", "lines", "transformers", "generators", "loads"):
+    grid_node = await server.nodes.objects.add_object(namespace, "TrainingGrid")
+    simulation = await grid_node.add_variable(namespace, "SimulationOnly", True)
+    frequency = await grid_node.add_variable(namespace, "NominalFrequencyHz", 60.0)
+    await simulation.set_writable(False)
+    await frequency.set_writable(False)
+
+    variable_nodes: dict[tuple[str, str, str], Any] = {}
+    state_nodes: dict[tuple[str, str], Any] = {}
+    collections = ("buses", "lines", "transformers", "generators", "loads")
+    initial = state["snapshot"]
+    for collection in collections:
         group = await grid_node.add_object(namespace, collection)
-        for item in snapshot_state.get(collection, []):
-            node = await group.add_object(namespace, str(item["id"]))
+        for item in initial.get(collection, []):
+            target_id = str(item["id"])
+            node = await group.add_object(namespace, target_id)
             for key, value in item.items():
                 if key == "id" or isinstance(value, bool) or not isinstance(value, (int, float)):
                     continue
                 variable = await node.add_variable(namespace, key, float(value))
                 await variable.set_writable(False)
-            state = await node.add_variable(namespace, "InService", bool(item.get("in_service", True)))
-            await state.set_writable(False)
+                variable_nodes[(collection, target_id, key)] = variable
+            in_service = await node.add_variable(
+                namespace, "InService", bool(item.get("in_service", True))
+            )
+            await in_service.set_writable(False)
+            state_nodes[(collection, target_id)] = in_service
+
     async with server:
-        await stop.wait()
+        while not stop.is_set():
+            snapshot = state["snapshot"]
+            for collection in collections:
+                for item in snapshot.get(collection, []):
+                    target_id = str(item["id"])
+                    for key, value in item.items():
+                        variable = variable_nodes.get((collection, target_id, key))
+                        if variable is not None and isinstance(value, (int, float)) and not isinstance(value, bool):
+                            await variable.write_value(float(value))
+                    state_node = state_nodes.get((collection, target_id))
+                    if state_node is not None:
+                        await state_node.write_value(bool(item.get("in_service", True)))
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=1.0)
+            except TimeoutError:
+                pass
 
 
 async def main() -> None:
@@ -71,17 +98,17 @@ async def main() -> None:
     client.connect_async(mqtt_host, mqtt_port, keepalive=30)
     client.loop_start()
 
-    snapshot = grid.snapshot()
-    bank.update(measurement_registers(snapshot))
+    state: dict[str, Any] = {"snapshot": grid.snapshot()}
+    bank.update(measurement_registers(state["snapshot"]))
     modbus_server = await asyncio.start_server(
         lambda reader, writer: handle_client(reader, writer, bank), host, port
     )
-    opcua_task = asyncio.create_task(run_opcua(snapshot, stop))
+    opcua_task = asyncio.create_task(run_opcua(state, stop))
 
     async def publish_loop() -> None:
-        nonlocal snapshot
         while not stop.is_set():
             snapshot = grid.snapshot()
+            state["snapshot"] = snapshot
             bank.update(measurement_registers(snapshot))
             payload = {
                 "simulation_only": True,
@@ -94,13 +121,27 @@ async def main() -> None:
                 "generators": snapshot["generators"],
                 "loads": snapshot["loads"],
             }
-            info = client.publish(topic, json.dumps(payload, separators=(",", ":")), qos=0, retain=False)
+            info = client.publish(
+                topic,
+                json.dumps(payload, separators=(",", ":")),
+                qos=0,
+                retain=False,
+            )
             if info.rc != mqtt.MQTT_ERR_SUCCESS:
                 LOG.debug("MQTT publish queued with result code %s", info.rc)
-            await asyncio.sleep(1)
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=1.0)
+            except TimeoutError:
+                pass
 
     publisher = asyncio.create_task(publish_loop())
-    LOG.info("SCADA protocol gateway ready: Modbus TCP %s:%s, OPC UA :4840, MQTT %s:%s", host, port, mqtt_host, mqtt_port)
+    LOG.info(
+        "SCADA protocol gateway ready: Modbus TCP %s:%s, OPC UA :4840, MQTT %s:%s",
+        host,
+        port,
+        mqtt_host,
+        mqtt_port,
+    )
     try:
         async with modbus_server:
             await asyncio.gather(publisher, opcua_task)
