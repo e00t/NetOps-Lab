@@ -104,16 +104,34 @@ class NetOpsSCADABridge:
                 })
 
         connected = sum(item["connected"] for item in endpoints)
+        alarms = [
+            {
+                "alarm_id": f"COMM-{item['rtu_id']}",
+                "target_id": item["rtu_id"],
+                "city_id": item["city_id"],
+                "condition": item["reason"] or "communication_quality_degraded",
+                "severity": "critical" if item["status"] == "disconnected" else "warning",
+                "quality": item["quality"],
+                "state": "active",
+            }
+            for item in endpoints
+            if item["status"] != "connected"
+        ]
+        statuses = {item["status"] for item in endpoints}
+        gateway_status = (
+            "connected" if statuses == {"connected"}
+            else "degraded" if "connected" in statuses or "degraded" in statuses
+            else "disconnected"
+        )
         return {
             "simulation_only": True,
             "source": "netops-lab-read-only-snapshot",
             "source_available": source_available,
             "gateway_id": "SCADA-GW-01",
-            "gateway_status": "connected" if connected == len(endpoints) else (
-                "degraded" if connected else "disconnected"
-            ),
+            "gateway_status": gateway_status,
             "connected_rtus": connected,
             "total_rtus": len(endpoints),
             "endpoints": endpoints,
+            "alarms": alarms,
             "observed_at": now_text,
         }
