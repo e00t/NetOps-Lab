@@ -126,7 +126,8 @@ jobs:
 
           # Run protocol clients from inside the isolated SCADA network.
           import subprocess
-          probe = r'''
+          import textwrap
+          probe = textwrap.dedent(r'''
           import asyncio
           import json
           import socket
@@ -194,7 +195,7 @@ jobs:
           telemetry = json.loads(received[-1])
           assert telemetry["simulation_only"] is True
           assert telemetry["solver"]["converged"] is True
-          '''
+          ''')
           subprocess.run(
               ["docker", "compose", "exec", "-T", "scada-protocols", "python", "-c", probe],
               check=True,
