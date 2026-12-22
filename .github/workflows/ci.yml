@@ -77,7 +77,7 @@ jobs:
         run: |
           trap 'docker compose down --volumes --remove-orphans' EXIT
           docker compose config --quiet
-          docker compose up -d --build
+          docker compose up -d --build || { docker compose logs mqtt-broker scada-protocols; exit 1; }
           python - <<'PY'
           import json
           import time
