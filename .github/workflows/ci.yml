@@ -132,6 +132,48 @@ jobs:
           assert scada_snapshot["solver"]["converged"] is True
           assert len(scada_snapshot["cities"]) == 5
           assert len(scada_snapshot["breakers"]) == 20
+
+          # Verify a NetOps-only link fault degrades SCADA RTU telemetry, not the power grid.
+          baseline_voltage = {
+              item["id"]: item["voltage_pu"] for item in scada_snapshot["buses"]
+          }
+          fault_request = Request(
+              api + "/api/v1/faults",
+              data=json.dumps({
+                  "target_id": "srv-app",
+                  "fault_type": "interface_down",
+                  "interface_id": "nic0",
+              }).encode(),
+              headers={"Content-Type": "application/json"},
+          )
+          with api_client.open(fault_request, timeout=8) as response:
+              comm_fault = json.loads(response.read())
+          with api_client.open(api + "/api/v1/scada/snapshot", timeout=10) as response:
+              degraded_scada = json.loads(response.read())
+          assert degraded_scada["communications"]["connected_rtus"] == 3
+          assert degraded_scada["operational_status"] == "attention_required"
+          assert degraded_scada["solver"]["total_load_mw"] == scada_snapshot["solver"]["total_load_mw"]
+          assert all(
+              item["voltage_pu"] == baseline_voltage[item["id"]]
+              for item in degraded_scada["buses"]
+          )
+          with api_client.open(
+              api + "/api/v1/scada/historian/series?target_id=BUS-MADINAH-33&measurement=voltage_pu",
+              timeout=8,
+          ) as response:
+              stale_series = json.loads(response.read())["points"]
+          assert stale_series[-1]["quality"] == "BAD"
+          resolve_request = Request(
+              api + f"/api/v1/faults/{comm_fault['id']}/resolve",
+              method="POST",
+          )
+          with api_client.open(resolve_request, timeout=8):
+              pass
+          with api_client.open(api + "/api/v1/scada/communications", timeout=8) as response:
+              recovered_comms = json.loads(response.read())
+          assert recovered_comms["connected_rtus"] == 5
+          assert recovered_comms["alarms"] == []
+
           with api_client.open(api + "/api/v1/addons", timeout=5) as response:
               addons = json.loads(response.read())
           assert any(item["id"] == "scada-power-lab" and item["enabled"] for item in addons)
