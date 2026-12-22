@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 import threading
-from typing import Any
+from typing import Any, Callable
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -12,6 +12,7 @@ from .grid.breakers import BreakerOperationError, CircuitBreakerBank
 from .grid.power_flow import PowerFlowError, PowerGridModel
 from .grid.protection import ProtectionEngine
 from .operations import AlarmManager, CommandAudit, Historian, SCADAStore
+from .netops_bridge import NetOpsSCADABridge
 
 router = APIRouter(prefix="/api/v1/scada", tags=["SCADA Power Lab"])
 
@@ -23,6 +24,15 @@ class AcknowledgeRequest(BaseModel):
 class LoadFactorRequest(BaseModel):
     factor: float = Field(ge=0.0, le=5.0)
     actor: str = Field(default="local-operator", min_length=1, max_length=80)
+
+
+_netops_snapshot_provider: Callable[[], dict[str, Any]] | None = None
+
+
+def configure_netops_source(provider: Callable[[], dict[str, Any]]) -> None:
+    """Register a read-only snapshot provider; the bridge never mutates NetOps."""
+    global _netops_snapshot_provider
+    _netops_snapshot_provider = provider
 
 
 class SCADARuntime:
@@ -38,12 +48,18 @@ class SCADARuntime:
         self.alarms = AlarmManager(self.store, self.protection)
         self.audit = CommandAudit(self.store)
         self.lock = threading.RLock()
+        self.netops_bridge = NetOpsSCADABridge()
 
     def refresh(self) -> dict[str, Any]:
         snapshot = self.grid.snapshot()
         self.historian.record_snapshot(snapshot)
         alarm_state = self.alarms.evaluate(snapshot)
         snapshot["breakers"] = self.breakers.snapshot()
+        try:
+            netops_snapshot = _netops_snapshot_provider() if _netops_snapshot_provider else None
+        except Exception:
+            netops_snapshot = None
+        snapshot["communications"] = self.netops_bridge.snapshot(netops_snapshot)
         snapshot["alarms"] = alarm_state["active"]
         snapshot["operational_status"] = "normal" if not alarm_state["active"] else "attention_required"
         return snapshot
@@ -71,6 +87,14 @@ def scada_snapshot():
             return runtime.refresh()
         except (PowerFlowError, ValueError) as exc:
             raise HTTPException(status_code=503, detail=f"SCADA snapshot unavailable: {exc}") from exc
+
+
+@router.get("/communications")
+def communications_status():
+    """Return read-only RTU communication quality derived from NetOps links."""
+    with runtime.lock:
+        snapshot = runtime.refresh()
+        return snapshot["communications"]
 
 
 @router.get("/breakers")
