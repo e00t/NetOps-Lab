@@ -42,6 +42,7 @@ jobs:
 
   isolated-runner:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -123,6 +124,17 @@ jobs:
           assert run("reset-lab")["exit_code"] == 0
           with urlopen("http://127.0.0.1:5173", timeout=5) as response:
               assert response.status == 200
+
+          # Exercise the SCADA API through the live FastAPI container.
+          with api_client.open(api + "/api/v1/scada/snapshot", timeout=10) as response:
+              scada_snapshot = json.loads(response.read())
+          assert scada_snapshot["simulation_only"] is True
+          assert scada_snapshot["solver"]["converged"] is True
+          assert len(scada_snapshot["cities"]) == 5
+          assert len(scada_snapshot["breakers"]) == 20
+          with api_client.open(api + "/api/v1/addons", timeout=5) as response:
+              addons = json.loads(response.read())
+          assert any(item["id"] == "scada-power-lab" and item["enabled"] for item in addons)
 
           # Run protocol clients from inside the isolated SCADA network.
           import subprocess
