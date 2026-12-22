@@ -132,7 +132,7 @@ export default function ScadaCenter({lang}:{lang:Lang}){
    <div className="scada-sld-wrap">
     <div className="scada-sld-legend"><span><i className="energized"/> 380 kV</span><span><i className="energized mid"/> 110 kV</span><span><i className="energized low"/> 33 kV</span><span><i className="deenergized"/> {rtl?"مفصول":"De-energized"}</span></div>
     <svg className="scada-sld" viewBox="0 0 1000 460" role="img" aria-label={t.sld}>
-     {cities.slice(0,5).map((city,i)=>{const x=cityX(i),b380=cityBus(city.id,"380"),b110=cityBus(city.id,"110"),b33=cityBus(city.id,"33");return <g key={city.id}>
+     {cities.slice(0,5).map((city,i)=>{const x=cityX(i),b380=cityBus(city.id,"380"),b110=cityBus(city.id,"110"),b33=cityBus(city.id,"33"),gen=snapshot.generators.find(g=>g.id.toLowerCase().includes(city.id));return <g key={city.id}>
       {i>0&&<g><line x1={x-200+34} y1="100" x2={x-34} y2="100" className={lineStatus(snapshot.lines[i-1]?.id)?"scada-line":"scada-line off"}/><line x1={x-200+30} y1="155" x2={x-30} y2="155" className={lineStatus(snapshot.lines[5+i-1]?.id)?"scada-line mid":"scada-line off"}/></g>}
       <line x1={x} y1="100" x2={x} y2="155" className="scada-line"/><line x1={x} y1="155" x2={x} y2="160" className="scada-line mid"/><line x1={x} y1="160" x2={x} y2="215" className="scada-line mid"/><line x1={x} y1="215" x2={x} y2="270" className="scada-line low"/>
       <line x1={x-34} y1="100" x2={x+34} y2="100" className={b380?.in_service?"scada-bus":"scada-bus off"}/><line x1={x-30} y1="155" x2={x+30} y2="155" className={b110?.in_service?"scada-bus mid":"scada-bus off"}/><line x1={x-26} y1="215" x2={x+26} y2="215" className={b33?.in_service?"scada-bus low":"scada-bus off"}/>
