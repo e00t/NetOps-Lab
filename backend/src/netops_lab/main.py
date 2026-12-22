@@ -16,7 +16,8 @@ from .missions import MissionEngine, MissionSubmission
 from .models import FaultRequest, LabCommandRequest
 from .purple_team import purple_progress
 from .purple_team import router as purple_team_router
-from .scada.api import configure_netops_source, router as scada_router
+from .scada.api import configure_netops_source
+from .scada.api import router as scada_router
 from .simulator import LabSimulator
 from .state_store import (
     COOKIE_MAX_AGE,
