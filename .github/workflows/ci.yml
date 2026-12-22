@@ -190,8 +190,8 @@ jobs:
           deadline = time.monotonic() + 20
           while not received and time.monotonic() < deadline:
               time.sleep(0.2)
-          mqtt_client.loop_stop()
           mqtt_client.disconnect()
+          mqtt_client.loop_stop()
           assert received, "No MQTT SCADA telemetry received"
           telemetry = json.loads(received[-1])
           assert telemetry["simulation_only"] is True
