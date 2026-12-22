@@ -54,7 +54,7 @@ def test_transformer_breaker_changes_topology_and_is_reversible():
 
 
 def test_fault_engine_line_outage_opens_breaker_and_recalculates_grid():
-    grid, breakers, faults = make_lab()
+    _grid, _breakers, faults = make_lab()
     result = faults.line_outage("TL-380-MADINAH-YANBU")
 
     assert result["fault_type"] == "line_outage"
