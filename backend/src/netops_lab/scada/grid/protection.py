@@ -7,7 +7,10 @@ certified protection engineering.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .breakers import CircuitBreakerBank
 
 
 @dataclass(frozen=True)
@@ -26,7 +29,7 @@ class ProtectionSettings:
 
 
 class ProtectionEngine:
-    """Evaluate relay-like conditions and produce deterministic trip requests."""
+    """Evaluate relay-like conditions and execute deterministic trip requests."""
 
     def __init__(self, settings: ProtectionSettings | None = None) -> None:
         self.settings = settings or ProtectionSettings()
@@ -82,3 +85,39 @@ class ProtectionEngine:
                         "unit": "%",
                     })
         return events
+
+    def apply_trip_requests(
+        self,
+        breakers: CircuitBreakerBank,
+        events: list[dict[str, Any]],
+        *,
+        max_trips: int | None = None,
+    ) -> list[dict[str, Any]]:
+        """Execute relay trip events by opening their mapped breakers.
+
+        Voltage alarms remain alarms because this model has no bus-zone
+        differential protection or bus-section breakers.
+        """
+        if max_trips is not None and max_trips < 0:
+            raise ValueError("max_trips cannot be negative.")
+
+        requests = [event for event in events if event.get("action") == "trip"]
+        if max_trips is not None:
+            requests = requests[:max_trips]
+
+        applied: list[dict[str, Any]] = []
+        for event in requests:
+            breaker_id = event.get("breaker_id")
+            if not breaker_id:
+                raise ValueError("A trip event must identify its circuit breaker.")
+            operation = breakers.open(
+                breaker_id,
+                reason=f"protection_{event.get('condition', 'trip')}",
+            )
+            applied.append({
+                "relay": event.get("relay"),
+                "condition": event.get("condition"),
+                "target_id": event.get("target_id"),
+                "operation": operation,
+            })
+        return applied
