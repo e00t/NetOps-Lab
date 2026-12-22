@@ -68,3 +68,17 @@ def test_packet_loss_and_latency_degrade_communication_quality():
     critical = bridge.snapshot({"links": links})
     yanbu = next(item for item in critical["endpoints"] if item["rtu_id"] == "RTU-YANBU")
     assert yanbu["quality"] == "BAD"
+
+
+def test_communication_alarms_are_stable_and_clear_after_recovery():
+    bridge = NetOpsSCADABridge()
+    links = _links()
+    links[0]["status"] = "down"
+    first = bridge.snapshot({"links": links})
+    repeated = bridge.snapshot({"links": links})
+    assert first["alarms"] == repeated["alarms"]
+    assert len(first["alarms"]) == 4
+    links[0]["status"] = "up"
+    recovered = bridge.snapshot({"links": links})
+    assert recovered["alarms"] == []
+    assert recovered["gateway_status"] == "connected"
