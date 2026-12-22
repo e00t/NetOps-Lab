@@ -50,18 +50,49 @@ class SCADARuntime:
         self.lock = threading.RLock()
         self.netops_bridge = NetOpsSCADABridge()
 
+    @staticmethod
+    def _historian_quality(snapshot: dict[str, Any], communications: dict[str, Any]) -> dict[str, str]:
+        city_quality = {
+            item["city_id"]: item["quality"]
+            for item in communications.get("endpoints", [])
+        }
+        rank = {"GOOD": 0, "UNCERTAIN": 1, "BAD": 2}
+        result: dict[str, str] = {}
+        for collection in ("buses", "generators", "lines", "transformers", "loads"):
+            for item in snapshot.get(collection, []):
+                target_id = str(item.get("id", ""))
+                if collection == "buses":
+                    cities = [str(item.get("city_id", ""))]
+                else:
+                    cities = [
+                        city for city in city_quality
+                        if city.upper() in target_id.upper()
+                    ]
+                qualities = [city_quality[city] for city in cities if city in city_quality]
+                result[target_id] = max(qualities, key=lambda value: rank[value]) if qualities else "BAD"
+        return result
+
     def refresh(self) -> dict[str, Any]:
         snapshot = self.grid.snapshot()
-        self.historian.record_snapshot(snapshot)
         alarm_state = self.alarms.evaluate(snapshot)
         snapshot["breakers"] = self.breakers.snapshot()
         try:
             netops_snapshot = _netops_snapshot_provider() if _netops_snapshot_provider else None
         except Exception:
             netops_snapshot = None
-        snapshot["communications"] = self.netops_bridge.snapshot(netops_snapshot)
+        communications = self.netops_bridge.snapshot(netops_snapshot)
+        snapshot["communications"] = communications
+        self.historian.record_snapshot(
+            snapshot,
+            quality_by_target=self._historian_quality(snapshot, communications),
+        )
         snapshot["alarms"] = alarm_state["active"]
-        snapshot["operational_status"] = "normal" if not alarm_state["active"] else "attention_required"
+        communication_attention = communications["gateway_status"] != "connected"
+        snapshot["operational_status"] = (
+            "attention_required"
+            if alarm_state["active"] or communication_attention
+            else "normal"
+        )
         return snapshot
 
 
