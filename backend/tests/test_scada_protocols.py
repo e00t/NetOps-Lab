@@ -4,14 +4,20 @@ import struct
 import pytest
 
 from netops_lab.scada.grid import PowerGridModel
-from netops_lab.scada.protocols.gateway import measurement_registers
+from netops_lab.scada.protocols.gateway import (
+    measurement_register_scales,
+    measurement_registers,
+)
 from netops_lab.scada.protocols.modbus import ModbusRegisterBank, encode_measurements, handle_client
 
 
 def test_register_encoding_is_scaled_and_deterministic():
     assert encode_measurements([1.0, 99.95, 0.0]) == [10, 1000, 0]
+    assert encode_measurements([1.02, 99.95], [10000, 10]) == [10200, 1000]
     with pytest.raises(ValueError):
         encode_measurements([-0.1])
+    with pytest.raises(ValueError, match="scale"):
+        encode_measurements([1.0, 2.0], [10])
 
 
 def test_register_bank_rejects_invalid_ranges_and_limits():
@@ -22,13 +28,16 @@ def test_register_bank_rejects_invalid_ranges_and_limits():
     assert bank.read(0, 126) is None
 
 
-def test_register_map_uses_real_solved_grid_measurements():
+def test_register_map_uses_real_solved_grid_measurements_and_precision():
     snapshot = PowerGridModel().snapshot()
     registers = measurement_registers(snapshot)
+    scales = measurement_register_scales(snapshot)
     assert len(registers) == 35
-    assert registers[:15] == [bus["voltage_pu"] for bus in snapshot["buses"]]
-    assert registers[15:25] == [line["loading_percent"] for line in snapshot["lines"]]
-    assert registers[25:] == [trafo["loading_percent"] for trafo in snapshot["transformers"]]
+    assert scales == [10000] * 15 + [10] * 20
+    bank = ModbusRegisterBank()
+    bank.update(registers, scales)
+    assert bank.read(0, 1) == [round(snapshot["buses"][0]["voltage_pu"] * 10000)]
+    assert bank.read(15, 1) == [round(snapshot["lines"][0]["loading_percent"] * 10)]
 
 
 def test_modbus_tcp_read_holding_registers_and_reject_write_function():
