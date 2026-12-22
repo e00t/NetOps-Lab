@@ -1,12 +1,13 @@
 from fastapi.testclient import TestClient
 
-from netops_lab.main import app
+from netops_lab.main import app, lab
 from netops_lab.scada import api as scada_api
 
 client = TestClient(app)
 
 
 def setup_function():
+    lab.reset()
     scada_api.runtime = scada_api.SCADARuntime()
 
 
