@@ -1,4 +1,4 @@
-from netops_lab.scada.grid import PowerGridModel, PowerFlowError
+from netops_lab.scada.grid import PowerGridModel
 
 
 def test_western_region_training_grid_solves_and_has_interconnected_cities():
