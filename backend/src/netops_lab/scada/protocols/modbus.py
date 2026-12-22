@@ -17,7 +17,7 @@ def encode_measurements(values: Sequence[float]) -> list[int]:
     for value in values:
         if not 0 <= float(value) <= 6553.5:
             raise ValueError("Measurement is outside the supported register range.")
-        registers.append(int(round(float(value) * 10)))
+        registers.append(round(float(value) * 10))
     return registers
 
 
