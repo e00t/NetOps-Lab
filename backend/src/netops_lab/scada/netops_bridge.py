@@ -9,7 +9,6 @@ from datetime import UTC, datetime
 from threading import RLock
 from typing import Any
 
-
 # These are explicit logical training paths over the existing NetOps links.
 # Multiple RTUs may share an upstream link, as in a shared communications network.
 RTU_PATHS: tuple[dict[str, Any], ...] = (
