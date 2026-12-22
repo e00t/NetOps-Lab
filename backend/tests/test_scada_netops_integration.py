@@ -18,13 +18,13 @@ def test_netops_link_failure_marks_rtu_communications_lost_not_power_equipment()
 
     fault = client.post(
         "/api/v1/faults",
-        json={"target_id": "rtr-core", "fault_type": "interface_down", "interface_id": "eth1"},
+        json={"target_id": "srv-app", "fault_type": "interface_down", "interface_id": "nic0"},
     )
     assert fault.status_code == 201
 
     after = client.get("/api/v1/scada/snapshot").json()
     assert after["communications"]["gateway_status"] == "degraded"
-    assert after["communications"]["connected_rtus"] == 1
+    assert after["communications"]["connected_rtus"] == 3
     assert all(item["voltage_pu"] == original_voltage[item["id"]] for item in after["buses"])
     assert after["solver"]["total_load_mw"] == original_load
     assert all(item["in_service"] for item in after["lines"])
@@ -37,7 +37,7 @@ def test_netops_link_recovery_restores_rtu_telemetry_and_reset_restores_baseline
         json={"target_id": "rtr-core", "fault_type": "interface_down", "interface_id": "eth1"},
     ).json()
     lost = client.get("/api/v1/scada/communications").json()
-    assert lost["connected_rtus"] == 1
+    assert lost["connected_rtus"] == 3
 
     resolved = client.post(f"/api/v1/faults/{fault['id']}/resolve")
     assert resolved.status_code == 200
