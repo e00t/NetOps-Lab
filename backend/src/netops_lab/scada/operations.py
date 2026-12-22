@@ -10,15 +10,15 @@ import json
 import math
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar, Self
 
 from .grid.protection import ProtectionEngine
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
 def _json(value: Any) -> str:
@@ -111,7 +111,7 @@ class SCADAStore:
         with self._lock:
             self._connection.close()
 
-    def __enter__(self) -> SCADAStore:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:
@@ -410,7 +410,7 @@ class AlarmManager:
 class CommandAudit:
     """Append-only audit trail for operator commands and their outcomes."""
 
-    VALID_OUTCOMES = {"accepted", "rejected", "failed"}
+    VALID_OUTCOMES: ClassVar[frozenset[str]] = frozenset({"accepted", "rejected", "failed"})
 
     def __init__(self, store: SCADAStore) -> None:
         self.store = store
