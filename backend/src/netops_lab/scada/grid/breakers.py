@@ -126,17 +126,14 @@ class CircuitBreakerBank:
 
     def snapshot(self) -> list[dict[str, Any]]:
         """Return breaker states and their associated assets."""
-        result = []
-        for breaker_id, breaker in self._breakers.items():
-            result.append({
+        return [
+            {
                 "id": breaker_id,
                 "asset_id": breaker["asset_id"],
                 "asset_type": breaker["asset_type"],
                 "closed": bool(
                     self.grid.net.switch.at[breaker["switch_idx"], "closed"]
                 ),
-                "in_service": bool(
-                    self.grid.net.switch.at[breaker["switch_idx"], "in_service"]
-                ),
-            })
-        return result
+            }
+            for breaker_id, breaker in self._breakers.items()
+        ]
