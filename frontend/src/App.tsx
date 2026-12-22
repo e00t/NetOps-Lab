@@ -5,6 +5,7 @@ import MissionCenter from "./MissionCenter";
 import LinuxLab from "./LinuxLab";
 import TrafficCenter from "./TrafficCenter";
 import DetectionCenter from "./DetectionCenter";
+import ScadaCenter from "./ScadaCenter";
 import { Activity, AlertTriangle, CheckCircle2, Cpu, Network, RefreshCw, Router, Server, Shield, Zap, Cable, ExternalLink, Languages } from "lucide-react";
 
 type Device = { id:string; name:string; type:string; role:string; role_ar?:string; site:string; site_ar?:string; name_ar?:string; status:string; cpu_percent:number; memory_percent:number; interfaces:{id:string;name:string;name_ar?:string;status:string}[] };
@@ -94,6 +95,7 @@ export default function App(){
         </div>
       </section>
       {lang===null?<section className="language-gate" aria-live="polite"><b>Choose a language to enter the workspace / اختر اللغة للدخول إلى مساحة العمل</b><span>All navigation, tools, lessons, missions, messages and illustrations will follow your choice. / ستتبع القوائم والأدوات والدروس والمهام والرسومات اختيارك.</span></section>:<>
+      <ScadaCenter lang={activeLang}/>
       <section className="feature-visuals" aria-label={rtl?"مسارات التدريب":"Training paths"}>
         <article><img src={rtl?"/cyber-range-ar.svg":"/cyber-range.svg"} alt={rtl?"مختبر سيبراني معزول للتدريب":"Isolated cyber range training illustration"}/><div><b>{rtl?"الفريق الأحمر والفريق الأزرق":"Red Team & Blue Team"}</b><span>{t.featureRed} · {t.featureBlue}</span></div></article>
         <article><img src={rtl?"/incident-recovery-ar.svg":"/incident-recovery.svg"} alt={rtl?"مراحل الاستجابة للحوادث واستعادة الخدمات":"Incident response and service recovery workflow"}/><div><b>{rtl?"الاستجابة والتعافي":"Incident Response & Recovery"}</b><span>{t.featureRecovery}</span></div></article>
