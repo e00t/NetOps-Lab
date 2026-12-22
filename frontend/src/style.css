@@ -624,3 +624,8 @@ body{background:radial-gradient(ellipse at 76% -18%,#16395a 0,transparent 43%),r
 .scada-rtu.degraded{border-color:#79643b;background:#2a281f}.scada-rtu.degraded>em{color:#edcc86}
 .scada-rtu.disconnected{border-color:#79434b;background:#302127}.scada-rtu.disconnected>em{color:#f1a0a6}
 @media(max-width:760px){.scada-rtu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scada-comms-heading{align-items:flex-start;flex-direction:column}.scada-comms-summary{flex-wrap:wrap}.scada-comms-summary small{width:100%;margin:0}}
+
+.scada-comms-alarms{display:grid;gap:5px;margin:0 0 10px;padding:9px;border:1px solid #60464a;border-radius:6px;background:#291f25}
+.scada-comms-alarms>b{color:#e6b1b4;font-size:8px}
+.scada-comms-alarms>span{display:flex;align-items:center;gap:6px;color:#efb0a0;font-size:8px;overflow-wrap:anywhere}
+.scada-comms-alarms>span.warning{color:#e6ca8d}
