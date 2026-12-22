@@ -17,6 +17,7 @@ from .models import FaultRequest, LabCommandRequest
 from .purple_team import purple_progress
 from .purple_team import router as purple_team_router
 from .simulator import LabSimulator
+from .scada.api import router as scada_router
 from .state_store import (
     COOKIE_MAX_AGE,
     COOKIE_NAME,
@@ -30,6 +31,7 @@ from .state_store import (
 app = FastAPI(title="NetOps Lab API", version="0.1.0",
               description="Safe network operations training simulator with persistent browser-scoped learning progress.")
 app.include_router(purple_team_router)
+app.include_router(scada_router)
 origins = [origin.strip() for origin in os.getenv(
     "NETOPS_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 ).split(",") if origin.strip()]
