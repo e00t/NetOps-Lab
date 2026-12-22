@@ -29,12 +29,19 @@ def test_netops_link_failure_marks_rtu_communications_lost_not_power_equipment()
     assert after["solver"]["total_load_mw"] == original_load
     assert all(item["in_service"] for item in after["lines"])
     assert all(item["in_service"] for item in after["transformers"])
+    series = client.get(
+        "/api/v1/scada/historian/series",
+        params={"target_id": "BUS-MADINAH-33", "measurement": "voltage_pu"},
+    ).json()["points"]
+    assert series[-1]["quality"] == "BAD"
+    assert series[-1]["value"] == original_voltage["BUS-MADINAH-33"]
+    assert after["communications"]["alarms"]
 
 
 def test_netops_link_recovery_restores_rtu_telemetry_and_reset_restores_baseline():
     fault = client.post(
         "/api/v1/faults",
-        json={"target_id": "rtr-core", "fault_type": "interface_down", "interface_id": "eth1"},
+        json={"target_id": "srv-app", "fault_type": "interface_down", "interface_id": "nic0"},
     ).json()
     lost = client.get("/api/v1/scada/communications").json()
     assert lost["connected_rtus"] == 3
