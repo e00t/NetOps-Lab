@@ -13,7 +13,7 @@ from contextlib import suppress
 from typing import Any
 
 import paho.mqtt.client as mqtt
-from asyncua import Server
+from asyncua import Server, ua
 
 from netops_lab.scada.grid import PowerGridModel
 
@@ -45,6 +45,8 @@ async def run_opcua(state: dict[str, Any], stop: asyncio.Event) -> None:
     server = Server()
     await server.init()
     server.set_endpoint(os.getenv("SCADA_OPCUA_ENDPOINT", "opc.tcp://0.0.0.0:4840/scada/"))
+    server.set_security_policy([ua.SecurityPolicyType.NoSecurity])
+    server.set_identity_tokens([ua.AnonymousIdentityToken])
     namespace = await server.register_namespace("urn:netops-lab:scada:training")
     grid_node = await server.nodes.objects.add_object(namespace, "TrainingGrid")
     simulation = await grid_node.add_variable(namespace, "SimulationOnly", True)
