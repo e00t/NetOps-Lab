@@ -139,8 +139,13 @@ jobs:
                       time.sleep(0.5)
               raise RuntimeError(f"SCADA TCP endpoint {host}:{port} did not become ready: {last_error}")
 
-          wait_for_tcp("127.0.0.1", 15020)
-          wait_for_tcp("127.0.0.1", 14840)
+          try:
+              wait_for_tcp("127.0.0.1", 15020)
+              wait_for_tcp("127.0.0.1", 14840)
+          except Exception:
+              import subprocess
+              subprocess.run(["docker", "compose", "logs", "scada-protocols", "mqtt-broker"], check=False)
+              raise
 
           # Modbus TCP: read-only holding registers backed by solved grid values.
           def recv_exact(sock, count):
