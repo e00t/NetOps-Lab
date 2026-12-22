@@ -159,6 +159,7 @@ jobs:
 
           wait_for_tcp("127.0.0.1", 5020)
           wait_for_tcp("127.0.0.1", 14840)
+          wait_for_tcp("mqtt-broker", 1883)
 
           with socket.create_connection(("127.0.0.1", 5020), timeout=5) as sock:
               sock.sendall(struct.pack(">HHHBBHH", 11, 0, 6, 1, 3, 0, 1))
@@ -207,6 +208,10 @@ jobs:
               ["docker", "inspect", "netops-lab-scada-protocols-1", "--format", "{{json .NetworkSettings.Networks}}"]
           ))
           assert set(networks) == {"netops-lab_scada-net"}
+          broker_networks = json.loads(subprocess.check_output(
+              ["docker", "inspect", "netops-lab-mqtt-broker-1", "--format", "{{json .NetworkSettings.Networks}}"]
+          ))
+          assert set(broker_networks) == {"netops-lab_scada-net"}
           assert subprocess.check_output(
               ["docker", "network", "inspect", "netops-lab_scada-net", "--format", "{{.Internal}}"],
               text=True,
