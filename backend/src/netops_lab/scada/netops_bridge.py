@@ -5,7 +5,7 @@ simulator and never changes electrical equipment state.
 """
 from __future__ import annotations
 
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from threading import RLock
 from typing import Any
 
