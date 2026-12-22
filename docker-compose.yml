@@ -96,9 +96,9 @@ services:
 
   mqtt-broker:
     image: eclipse-mosquitto:2
-    command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
+    user: "1883:1883"
     volumes:
-      - ./scada/mosquitto/mosquitto.conf:/mosquitto-no-auth.conf:ro
+      - ./scada/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     networks:
       - scada-net
     read_only: true
