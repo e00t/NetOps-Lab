@@ -82,3 +82,32 @@ def test_communication_alarms_are_stable_and_clear_after_recovery():
     recovered = bridge.snapshot({"links": links})
     assert recovered["alarms"] == []
     assert recovered["gateway_status"] == "connected"
+
+
+def test_bridge_fails_safe_when_netops_snapshot_is_unavailable():
+    bridge = NetOpsSCADABridge()
+    result = bridge.snapshot(None)
+    assert result["source_available"] is False
+    assert result["connected_rtus"] == 0
+    assert result["gateway_status"] == "disconnected"
+    assert all(item["quality"] == "BAD" for item in result["endpoints"])
+
+
+def test_latency_and_packet_loss_threshold_boundaries_are_deterministic():
+    bridge = NetOpsSCADABridge()
+    links = _links()
+    links[0]["packet_loss_percent"] = 5.0
+    result = bridge.snapshot({"links": links})
+    yanbu = next(item for item in result["endpoints"] if item["rtu_id"] == "RTU-YANBU")
+    assert (yanbu["status"], yanbu["quality"]) == ("degraded", "UNCERTAIN")
+
+    links[0]["packet_loss_percent"] = 0.0
+    links[0]["latency_ms"] = 250.0
+    result = bridge.snapshot({"links": links})
+    yanbu = next(item for item in result["endpoints"] if item["rtu_id"] == "RTU-YANBU")
+    assert (yanbu["status"], yanbu["quality"]) == ("degraded", "UNCERTAIN")
+
+    links[0]["latency_ms"] = 2000.0
+    result = bridge.snapshot({"links": links})
+    yanbu = next(item for item in result["endpoints"] if item["rtu_id"] == "RTU-YANBU")
+    assert (yanbu["status"], yanbu["quality"]) == ("degraded", "BAD")
