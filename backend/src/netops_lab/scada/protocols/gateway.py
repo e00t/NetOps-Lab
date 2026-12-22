@@ -16,6 +16,7 @@ import paho.mqtt.client as mqtt
 from asyncua import Server
 
 from netops_lab.scada.grid import PowerGridModel
+
 from .modbus import ModbusRegisterBank, handle_client
 
 LOG = logging.getLogger("netops_lab.scada.protocols")
