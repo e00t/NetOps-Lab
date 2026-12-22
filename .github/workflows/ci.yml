@@ -48,6 +48,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pytest -r labs/cyber-range/runner/requirements.txt
+      - run: pip install -e "backend[dev]"
       - run: pytest labs/cyber-range/runner/tests
       - name: Validate optional identity configuration
         env:
@@ -122,4 +123,61 @@ jobs:
           assert run("reset-lab")["exit_code"] == 0
           with urlopen("http://127.0.0.1:5173", timeout=5) as response:
               assert response.status == 200
+
+          # Modbus TCP: read-only holding registers backed by solved grid values.
+          import socket
+          import struct
+          with socket.create_connection(("127.0.0.1", 15020), timeout=5) as sock:
+              sock.sendall(struct.pack(">HHHBBHH", 11, 0, 6, 1, 3, 0, 1))
+              header = sock.recv(7)
+              transaction, protocol, length, unit = struct.unpack(">HHHB", header)
+              pdu = sock.recv(length - 1)
+              assert (transaction, protocol, unit) == (11, 0, 1)
+              assert pdu[0] == 3 and pdu[1] == 2 and len(pdu) == 4
+
+          # OPC UA: browse a live read-only measurement node.
+          import asyncio
+          from asyncua import Client
+          async def check_opcua():
+              async with Client("opc.tcp://127.0.0.1:14840/scada/") as client:
+                  namespace = await client.get_namespace_index("urn:netops-lab:scada:training")
+                  grid = await client.get_objects_node().get_child([f"{namespace}:TrainingGrid"])
+                  buses = await grid.get_child([f"{namespace}:buses"])
+                  yanbu = await buses.get_child([f"{namespace}:BUS-YANBU-380"])
+                  voltage = await yanbu.get_child([f"{namespace}:voltage_pu"])
+                  value = await voltage.read_value()
+                  assert 0.8 < float(value) < 1.2
+          asyncio.run(check_opcua())
+
+          # MQTT: subscribe to the live telemetry topic and verify a JSON snapshot.
+          import json
+          import threading
+          import time
+          import paho.mqtt.client as mqtt
+          received = []
+          mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="ci-scada-probe")
+          mqtt_client.on_message = lambda _client, _userdata, message: received.append(message.payload)
+          mqtt_client.connect("127.0.0.1", 11883, 30)
+          mqtt_client.subscribe("netops-lab/scada/telemetry", qos=0)
+          mqtt_client.loop_start()
+          deadline = time.monotonic() + 20
+          while not received and time.monotonic() < deadline:
+              time.sleep(0.2)
+          mqtt_client.loop_stop()
+          mqtt_client.disconnect()
+          assert received, "No MQTT SCADA telemetry received"
+          telemetry = json.loads(received[-1])
+          assert telemetry["simulation_only"] is True
+          assert telemetry["solver"]["converged"] is True
+
+          # SCADA protocol services are isolated from API and cyber-range networks.
+          import subprocess
+          networks = json.loads(subprocess.check_output(
+              ["docker", "inspect", "netops-lab-scada-protocols-1", "--format", "{{json .NetworkSettings.Networks}}"]
+          ))
+          assert set(networks) == {"netops-lab_scada-net"}
+          assert subprocess.check_output(
+              ["docker", "network", "inspect", "netops-lab_scada-net", "--format", "{{.Internal}}"],
+              text=True,
+          ).strip() == "true"
           PY
