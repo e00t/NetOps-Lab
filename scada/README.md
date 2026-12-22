@@ -45,7 +45,10 @@ The namespace URI is `urn:netops-lab:scada:training`. Under
 `NominalFrequencyHz`, and the `buses`, `lines`, `transformers`,
 `generators`, and `loads` folders. Equipment folders contain read-only
 numeric measurement variables and an `InService` state. Values are refreshed
-from the gateway's solved training-grid snapshot.
+from the gateway's solved training-grid snapshot. The training endpoint permits
+anonymous, unencrypted sessions only; this is intentionally limited to the
+isolated lab network and must never be exposed to an untrusted or production
+network.
 
 ## MQTT telemetry
 
