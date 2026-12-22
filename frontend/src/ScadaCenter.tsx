@@ -108,14 +108,14 @@ export default function ScadaCenter({lang}:{lang:Lang}){
  const cityBus=(cityId:string,level:string)=>snapshot?.buses.find(b=>b.city_id===cityId&&String(b.voltage_level_kv)===level);
  const breakerFor=(assetId:string)=>snapshot?.breakers.find(b=>b.asset_id===assetId);
  const lineStatus=(lineId:string)=>{const br=breakerFor(lineId);return br?.closed&&snapshot?.lines.find(x=>x.id===lineId)?.in_service;};
- const equipmentLabel=(type:string)=>({bus:t.bus,line:t.line,transformer:t.transformer,generator:t.generator,load:t.consumer}[type]||type);
+ const equipmentLabel=(type:string)=>(({bus:t.bus,line:t.line,transformer:t.transformer,generator:t.generator,load:t.consumer} as Record<string,string>)[type]||type);
  if(loading&&!snapshot)return <section className="scada-center"><p className="scada-loading">{t.loadingData}</p></section>;
  return <section className="scada-center" dir={rtl?"rtl":"ltr"} lang={lang}>
   <header className="scada-heading">
    <div><div className="scada-kicker"><RadioTower size={14}/> {rtl?"منظومة التشغيل والتحكم":"POWER SYSTEM OPERATIONS"}</div><h2>{t.title}</h2><p>{t.sub}</p></div>
    <div className="scada-heading-actions"><span className="scada-live"><i/> {t.simulation}</span><button className="scada-refresh" onClick={()=>void refresh()} disabled={busy}><RefreshCw size={14}/>{t.refresh}</button></div>
   </header>
-  {error&&<div className="scada-error" role="alert"><AlertTriangle size={15}/>{t[error as "load"|"actionError"]|| (error==="load"?t.loadError:t.actionError)}</div>}
+  {error&&<div className="scada-error" role="alert"><AlertTriangle size={15}/>{error==="load"?t.loadError:t.actionError}</div>}
   {snapshot&&<>
    <div className="scada-status-strip"><span className={snapshot.operational_status==="normal"?"healthy":"attention"}><i/>{snapshot.operational_status==="normal"?t.normal:t.attention}</span><span><ShieldCheck size={14}/>{t.solver}: {snapshot.solver.converged?t.converged:t.failed}</span><span><Clock3 size={14}/>{t.lastUpdate}: {updated?new Date(updated).toLocaleTimeString(rtl?"ar-SA":"en-US"): "—"}</span></div>
    <div className="scada-kpis">
