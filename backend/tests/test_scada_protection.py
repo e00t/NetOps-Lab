@@ -107,6 +107,37 @@ def test_protection_engine_detects_voltage_and_equipment_overload():
     assert any(event["relay"] == "51" and event["condition"] == "transformer_overload" for event in events)
 
 
+def test_protection_engine_executes_trip_through_physical_breaker():
+    grid, breakers, _ = make_lab()
+    snapshot = copy.deepcopy(grid.snapshot())
+    snapshot["lines"][0]["loading_percent"] = 125.0
+    events = ProtectionEngine().evaluate(snapshot)
+    trip = next(event for event in events if event["condition"] == "line_overload")
+
+    applied = ProtectionEngine().apply_trip_requests(breakers, [trip])
+
+    assert len(applied) == 1
+    assert applied[0]["operation"]["closed"] is False
+    breaker = next(item for item in breakers.snapshot() if item["id"] == trip["breaker_id"])
+    assert breaker["closed"] is False
+    assert grid.snapshot()["solver"]["converged"] is True
+
+
+def test_protection_trip_limit_and_missing_breaker_are_validated():
+    grid, breakers, _ = make_lab()
+    snapshot = copy.deepcopy(grid.snapshot())
+    snapshot["lines"][0]["loading_percent"] = 125.0
+    trip = next(
+        event for event in ProtectionEngine().evaluate(snapshot)
+        if event["condition"] == "line_overload"
+    )
+
+    with pytest.raises(ValueError, match="max_trips"):
+        ProtectionEngine().apply_trip_requests(breakers, [trip], max_trips=-1)
+    with pytest.raises(ValueError, match="identify its circuit breaker"):
+        ProtectionEngine().apply_trip_requests(breakers, [{"action": "trip"}])
+
+
 def test_protection_settings_validate_thresholds():
     with pytest.raises(ValueError):
         ProtectionSettings(undervoltage_pu=1.1, overvoltage_pu=0.9)
