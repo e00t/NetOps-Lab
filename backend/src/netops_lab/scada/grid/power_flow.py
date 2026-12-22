@@ -231,7 +231,7 @@ class PowerGridModel:
             "frequency_hz": self.nominal_frequency_hz,
             "total_load_mw": round(float(self.net.load.p_mw.sum()), 3),
             "total_load_mvar": round(float(self.net.load.q_mvar.sum()), 3),
-            "total_losses_mw": round(float(self.net.res_line.pl_mw.sum() + self.net.res trafo.pl_mw.sum()), 3)
+            "total_losses_mw": round(float(self.net.res_line.pl_mw.sum() + self.net.res_trafo.pl_mw.sum()), 3)
             if len(self.net.line) or len(self.net.trafo) else 0.0,
         }
 
