@@ -177,7 +177,7 @@ jobs:
                   voltage = await yanbu.get_child([f"{namespace}:voltage_pu"])
                   value = await voltage.read_value()
                   assert 0.8 < float(value) < 1.2
-          asyncio.run(check_opcua())
+          asyncio.run(asyncio.wait_for(check_opcua(), timeout=15))
 
           # MQTT: subscribe to the live telemetry topic and verify a JSON snapshot.
           import json
