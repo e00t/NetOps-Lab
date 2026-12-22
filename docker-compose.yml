@@ -55,15 +55,6 @@ services:
       api:
         condition: service_healthy
 
-volumes:
-  netops-data:
-
-networks:
-  default: {}
-  cyber-range:
-    internal: true
-  scada-net:
-    internal: true
 
   scada-protocols:
     build:
@@ -127,3 +118,13 @@ networks:
       timeout: 4s
       retries: 10
 
+
+volumes:
+  netops-data:
+
+networks:
+  default: {}
+  cyber-range:
+    internal: true
+  scada-net:
+    internal: true
