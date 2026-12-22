@@ -25,7 +25,7 @@ def test_register_bank_rejects_invalid_ranges_and_limits():
 def test_register_map_uses_real_solved_grid_measurements():
     snapshot = PowerGridModel().snapshot()
     registers = measurement_registers(snapshot)
-    assert len(registers) == 30
+    assert len(registers) == 35
     assert registers[:15] == [bus["voltage_pu"] for bus in snapshot["buses"]]
     assert registers[15:25] == [line["loading_percent"] for line in snapshot["lines"]]
     assert registers[25:] == [trafo["loading_percent"] for trafo in snapshot["transformers"]]
