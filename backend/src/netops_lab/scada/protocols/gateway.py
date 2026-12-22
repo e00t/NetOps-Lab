@@ -165,8 +165,8 @@ async def main() -> None:
             await publisher
         with suppress(asyncio.CancelledError):
             await opcua_task
-        client.loop_stop()
         client.disconnect()
+        client.loop_stop()
 
 
 if __name__ == "__main__":
