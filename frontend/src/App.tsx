@@ -217,11 +217,11 @@ export default function App(){
       </section>}
       {activeSection==="training"&&<section className="module-page">
         <div className="module-page-heading"><span className="eyebrow">{rtl?"مسار التعلّم":"LEARNING PATH"}</span><h2>{rtl?"التدريب والمهارات":"Training & Skills"}</h2><p>{rtl?"تابع تقدمك ونفّذ التدريبات العملية في مساحة مستقلة.":"Track progress and practice in a dedicated learning workspace."}</p></div>
-
+        <SkillTree lang={activeLang}/><MissionCenter lang={activeLang}/><LinuxLab lang={activeLang}/>
       </section>}
       {activeSection==="security"&&<section className="module-page">
         <div className="module-page-heading"><span className="eyebrow">{rtl?"مركز العمليات الأمنية":"SECURITY OPERATIONS"}</span><h2>{rtl?"تحليل الأمن والاستجابة":"Security Analysis & Response"}</h2><p>{rtl?"حلّل التدفقات الافتراضية وراجع التنبيهات الأمنية.":"Analyze simulated traffic and investigate security alerts."}</p></div>
-
+        <TrafficCenter lang={activeLang}/><DetectionCenter lang={activeLang}/>
       </section>}
       {activeSection==="integrations"&&<section className="module-page">
       <section className="integrations-section">
