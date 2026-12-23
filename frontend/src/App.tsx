@@ -35,6 +35,7 @@ en:{workspace:"WORKSPACE",overview:"Overview",topology:"Topology",incidents:"Inc
 ar:{workspace:"مساحة العمل",overview:"نظرة عامة",topology:"طوبولوجيا الشبكة",incidents:"الحوادث",faultSim:"محاكي الأعطال",simMode:"وضع المحاكاة",simNote:"جميع الأجهزة والأعطال افتراضية. لا يتم إنشاء حركة مرور على شبكات حقيقية.",eyebrow:"مركز العمليات / نظرة عامة",title:"نظرة عامة على الشبكة",intro:"راقب البنية الافتراضية وتحقق من الحوادث المحاكية.",live:"المختبر يعمل",total:"إجمالي الأجهزة",online:"متصل",degraded:"متأثر جزئيًا",offline:"متوقف",totalDetail:"في الطوبولوجيا الحالية",onlineDetail:"أجهزة تعمل بصورة سليمة",link:"رابط",nodes:"أجهزة",cpu:"استخدام المعالج",memory:"استخدام الذاكرة",interfaces:"الواجهات",ports:"منافذ",up:"يعمل",down:"متوقف",active:"نشط",degradedDetail:"تأثر جزئي بالخدمة",offlineDetail:"أجهزة غير متاحة",rangeEyebrow:"مساحة التدريب السيبراني",rangeTitle:"تعلّم بالتحقيق، واكتسب المهارة بالممارسة.",rangeText:"ابنِ مهارات حقيقية عبر مهام منظمة وتشغيل الشبكات والتحليل الأمني وتمارين الاستعادة.",featureRed:"تقييم أمني ضمن نطاق مصرح",featureBlue:"الكشف والاستجابة للحوادث",featureRecovery:"استعادة الخدمات والتحقق منها",integrationsEyebrow:"وسّع مساحة عملك",integrations:"تكاملات المختبرات",integrationsText:"اربط محاكيات الشبكات الاحترافية عند الحاجة. تبقى التكاملات غير متصلة حتى تضبطها بنفسك.",connectors:"٣ موصلات",safe:"آمن افتراضيًا.",safeText:"فحص Containerlab اختياري وللقراءة فقط. أما GNS3 وEVE-NG فهما روابط توثيق فقط؛ لا تُخزّن بيانات اعتماد ولا تُنفّذ أوامر مختبر.",topoTitle:"طوبولوجيا البنية التحتية",topoSub:"شبكة افتراضية تفاعلية · اختر جهازًا لفحصه",details:"تفاصيل الجهاز",detailsSub:"معلومات الأصل المحدد",selectDevice:"اختر جهازًا من الطوبولوجيا.",faultTitle:"حقن الأعطال",faultSub:"أدخل عطلًا متحكمًا به في المختبر الافتراضي.",sandbox:"بيئة معزولة",target:"الجهاز المستهدف",faultType:"نوع العطل",unavailable:"توقف الجهاز",interfaceDown:"تعطل الواجهة",packetLoss:"فقد الحزم",latency:"زمن استجابة مرتفع",interface:"الواجهة",loss:"نسبة الفقد (%)",latencyMs:"زمن الاستجابة (مللي ثانية)",inject:"حقن عطل محاكى",activeFaults:"الأعطال النشطة",restore:"استعادة المختبر",noFaults:"لا توجد أعطال نشطة. المختبر في حالته الأساسية.",timeline:"سجل الأحداث",timelineSub:"أحدث أنشطة المحاكي",latest:"الأحدث",queue:"قائمة الحوادث",queueSub:"المشكلات الناتجة عن الأعطال المحاكية",incident:"الحادثة",asset:"الأصل",severity:"الخطورة",status:"الحالة",clear:"لا توجد حوادث نشطة. الشبكة الافتراضية سليمة.",reset:"إعادة ضبط المختبر بالكامل",footer:"صُمم للتعلم العملي الآمن في تشغيل الشبكات.",refresh:"تحديث",docs:"التوثيق الرسمي",notConnected:"غير متصل",connected:"متصل",check:"فحص الاتصال",language:"اختر اللغة",loadError:"تعذر تحميل بيانات مساحة العمل. تحقق من تشغيل واجهة API.",actionError:"تعذر تنفيذ العملية. حاول مرة أخرى.",pulse:"مؤشرات المختبر",health:"الأجهزة السليمة",linksTotal:"روابط الشبكة",incidentCount:"الحوادث المفتوحة",faultCount:"الأعطال المحاكية النشطة",healthHint:"استنادًا إلى الطوبولوجيا الافتراضية الحالية.",linkHealth:"روابط الجهاز المحدد",latencyAvg:"متوسط زمن الاستجابة",lossAvg:"متوسط فقد الحزم",noLinks:"لا توجد روابط متصلة"}
 };
 export default function App(){
+  const [activeSection,setActiveSection]=useState<"home"|"network"|"training"|"security"|"scada"|"integrations">("home");
   const [lang,setLang]=useState<"en"|"ar"|null>(()=>{try{const saved=window.localStorage.getItem("netops-language-choice-v2");return saved==="ar"||saved==="en"?saved:"ar";}catch{return null;}});
   const activeLang=lang??"ar";
   const t=translations[activeLang]; const rtl=activeLang==="ar";
@@ -79,11 +80,17 @@ export default function App(){
   return <div className={lang===null?"shell language-unselected":"shell"} dir={rtl?"rtl":"ltr"} lang={activeLang}>
     {lang!==null&&<aside className="sidebar">
       <div className="brand"><div className="brand-icon"><Activity size={21}/></div><div><b>NETOPS LAB</b><small>{rtl?"تشغيل الشبكات":"NETWORK OPERATIONS"}</small></div></div>
-      <div className="nav-label">{t.workspace}</div><a className="nav active" href="#overview"><Activity size={17}/>{t.overview}</a><a className="nav" href="#topology"><Network size={17}/>{t.topology}</a><a className="nav" href="#incidents"><AlertTriangle size={17}/>{t.incidents} <b className="nav-count">{activeIncidents.length}</b></a><a className="nav" href="#fault-simulator"><Zap size={17}/>{t.faultSim}</a>
+      <div className="nav-label">{rtl?"الأقسام":"WORKSPACES"}</div>
+      <button className={`nav ${activeSection==="home"?"active":""}`} onClick={()=>setActiveSection("home")}><Activity size={17}/>{rtl?"الرئيسية":"Home"}</button>
+      <button className={`nav ${activeSection==="network"?"active":""}`} onClick={()=>setActiveSection("network")}><Network size={17}/>{rtl?"تشغيل الشبكات":"Network Ops"}</button>
+      <button className={`nav ${activeSection==="training"?"active":""}`} onClick={()=>setActiveSection("training")}><Cpu size={17}/>{rtl?"التدريب والمهارات":"Training"}</button>
+      <button className={`nav ${activeSection==="security"?"active":""}`} onClick={()=>setActiveSection("security")}><Shield size={17}/>{rtl?"الأمن السيبراني":"Security"}</button>
+      <button className={`nav ${activeSection==="scada"?"active":""}`} onClick={()=>setActiveSection("scada")}><Zap size={17}/>{rtl?"مختبر SCADA":"SCADA Lab"}</button>
+      <button className={`nav ${activeSection==="integrations"?"active":""}`} onClick={()=>setActiveSection("integrations")}><Cable size={17}/>{rtl?"التكاملات":"Integrations"}</button>
       <div className="sidebar-foot"><span className="safe"><i/>{t.simMode}</span><p>{t.simNote}</p><small>NETOPS LAB · v0.1.0</small></div>
     </aside>}
     <main className="main" id="overview">
-      <header className="topbar"><div><div className="eyebrow">{lang===null?"LANGUAGE SELECTION / اختيار اللغة":t.eyebrow}</div><h1>{lang===null?"Welcome to NetOps Lab / مرحبًا بك في نت أوبس لاب":t.title}</h1><p>{lang===null?"Choose English or العربية below the image to enter the complete workspace. / اختر العربية أو الإنجليزية أسفل الصورة للدخول إلى مساحة العمل كاملة.":t.intro}</p></div><div className="top-actions">{lang!==null&&<span className="live">● &nbsp; {t.live}</span>}{lang!==null&&<button className="icon-button" onClick={()=>void refresh()} aria-label={t.refresh}><RefreshCw size={17}/></button>}</div></header>
+      <header className="topbar"><div><div className="eyebrow">{lang===null?"LANGUAGE SELECTION / اختيار اللغة":t.eyebrow}</div><h1>{lang===null?"Welcome to NetOps Lab / مرحبًا بك في نت أوبس لاب":activeSection==="home"?(rtl?"مساحة العمل":"Workspace"):activeSection==="network"?(rtl?"تشغيل الشبكات":"Network Operations"):activeSection==="training"?(rtl?"التدريب والمهارات":"Training & Skills"):activeSection==="security"?(rtl?"مركز الأمن السيبراني":"Security Operations"):activeSection==="scada"?(rtl?"مختبر SCADA والطاقة":"SCADA & Power Lab"):(rtl?"تكاملات المختبر":"Lab Integrations")}</h1><p>{lang===null?"Choose English or العربية below the image to enter the complete workspace. / اختر العربية أو الإنجليزية أسفل الصورة للدخول إلى مساحة العمل كاملة.":activeSection==="home"?(rtl?"اختر القسم الذي تريد العمل فيه.":"Select the area you want to work in."):rtl?"مساحة مستقلة بأدواتها ووظائفها.":"A dedicated workspace with its own tools and functions."}</p></div><div className="top-actions">{lang!==null&&<span className="live">● &nbsp; {t.live}</span>}{lang!==null&&<button className="icon-button" onClick={()=>void refresh()} aria-label={t.refresh}><RefreshCw size={17}/></button>}</div></header>
       {error&&<div className="error"><AlertTriangle size={16}/>{error==="load"?t.loadError:t.actionError}</div>}
       <section className="visual-banner" aria-label={lang===null?"NetOps Lab / نت أوبس لاب":rtl?"بنية نت أوبس لاب الافتراضية":"NetOps Lab simulated infrastructure"}><img src={lang===null?"/netops-lab-hero-neutral.svg":rtl?"/netops-lab-hero-ar.svg":"/netops-lab-hero.svg"} alt={lang===null?"Network illustration / رسم توضيحي للشبكة":rtl?"رسم توضيحي لبنية شبكة افتراضية":"Illustration of a virtual network with routers, switches, firewall and servers"} /><div className="banner-copy"><span>{lang===null?"NETWORK OPERATIONS LEARNING / التعلّم في تشغيل الشبكات":t.rangeEyebrow}</span><h2>{lang===null?"NETOPS LAB":t.rangeTitle}</h2><p>{lang===null?"Choose a language below to continue. / اختر اللغة أدناه للمتابعة.":t.rangeText}</p></div></section>
       <section className="language-choice" aria-label="Project language / لغة المشروع">
@@ -95,11 +102,19 @@ export default function App(){
         </div>
       </section>
       {lang===null?<section className="language-gate" aria-live="polite"><b>Choose a language to enter the workspace / اختر اللغة للدخول إلى مساحة العمل</b><span>All navigation, tools, lessons, missions, messages and illustrations will follow your choice. / ستتبع القوائم والأدوات والدروس والمهام والرسومات اختيارك.</span></section>:<>
-      <ScadaCenter lang={activeLang}/>
-      <section className="feature-visuals" aria-label={rtl?"مسارات التدريب":"Training paths"}>
-        <article><img src={rtl?"/cyber-range-ar.svg":"/cyber-range.svg"} alt={rtl?"مختبر سيبراني معزول للتدريب":"Isolated cyber range training illustration"}/><div><b>{rtl?"الفريق الأحمر والفريق الأزرق":"Red Team & Blue Team"}</b><span>{t.featureRed} · {t.featureBlue}</span></div></article>
-        <article><img src={rtl?"/incident-recovery-ar.svg":"/incident-recovery.svg"} alt={rtl?"مراحل الاستجابة للحوادث واستعادة الخدمات":"Incident response and service recovery workflow"}/><div><b>{rtl?"الاستجابة والتعافي":"Incident Response & Recovery"}</b><span>{t.featureRecovery}</span></div></article>
-      </section>
+      {activeSection==="home"&&<section className="module-home">
+        <div className="module-welcome"><span className="eyebrow">{rtl?"مساحة العمل الرئيسية":"YOUR WORKSPACE"}</span><h2>{rtl?"اختر مساحة العمل التي تحتاجها":"Choose a workspace"}</h2><p>{rtl?"كل قسم مستقل بأدواته ومعلوماته؛ افتح ما تحتاجه فقط.":"Each area has its own tools and information. Open only what you need."}</p></div>
+        <div className="module-grid">
+          <button className="module-card" onClick={()=>setActiveSection("network")}><span className="module-icon"><Network/></span><b>{rtl?"تشغيل الشبكات":"Network Operations"}</b><small>{rtl?"الطوبولوجيا، حالة الأجهزة، الأعطال والحوادث":"Topology, device health, faults and incidents"}</small><i>{rtl?"فتح القسم ←":"Open workspace →"}</i></button>
+          <button className="module-card" onClick={()=>setActiveSection("training")}><span className="module-icon"><Activity/></span><b>{rtl?"التدريب والمهارات":"Training & Skills"}</b><small>{rtl?"مسار المهارات، المهام العملية ومختبر Linux":"Skill tree, guided missions and Linux lab"}</small><i>{rtl?"فتح القسم ←":"Open workspace →"}</i></button>
+          <button className="module-card" onClick={()=>setActiveSection("security")}><span className="module-icon"><Shield/></span><b>{rtl?"مركز الأمن السيبراني":"Security Operations"}</b><small>{rtl?"تحليل حركة الشبكة والتنبيهات الأمنية":"Traffic analysis and security alerts"}</small><i>{rtl?"فتح القسم ←":"Open workspace →"}</i></button>
+          <button className="module-card" onClick={()=>setActiveSection("scada")}><span className="module-icon"><Zap/></span><b>{rtl?"مختبر SCADA والطاقة":"SCADA & Power Lab"}</b><small>{rtl?"الشبكة الكهربائية الافتراضية والتحكم والمراقبة":"Virtual power grid, control and monitoring"}</small><i>{rtl?"فتح القسم ←":"Open workspace →"}</i></button>
+          <button className="module-card" onClick={()=>setActiveSection("integrations")}><span className="module-icon"><Cable/></span><b>{rtl?"تكاملات المختبر":"Lab Integrations"}</b><small>{rtl?"إعدادات وروابط محاكيات الشبكات الخارجية":"External network emulator integrations"}</small><i>{rtl?"فتح القسم ←":"Open workspace →"}</i></button>
+        </div>
+        <div className="home-note"><Shield size={17}/><span>{rtl?"بيئة تدريب ومحاكاة فقط؛ لا تتصل بشبكات إنتاج أو محطات حقيقية.":"Training and simulation only. No connection to production networks or real power stations."}</span></div>
+      </section>}
+      {activeSection==="scada"&&<section className="module-page"><ScadaCenter lang={activeLang}/></section>}
+      {activeSection==="network"&&<section className="module-page">
       <section className="metrics">
         <Metric label={t.total} value={devices.length} detail={t.totalDetail} icon={<Cpu/>}/>
         <Metric label={t.online} value={counts.online} detail={t.onlineDetail} icon={<CheckCircle2/>} tone="green"/>
@@ -165,6 +180,64 @@ export default function App(){
       </section>
       <PersonalBackup lang={activeLang}/>
       <footer>NETOPS LAB <span>{t.footer}</span><button disabled={busy} onClick={()=>void run(()=>request(`${API}/lab/reset`,{method:"POST"}))}>{t.reset}</button></footer>
+      <div className="primary-grid">
+        <section className="panel" id="topology"><PanelHead title={t.topoTitle} subtitle={t.topoSub} tag={`${devices.length} ${t.nodes} / ${links.length} ${t.link}`}/>
+          <NetworkMap devices={devices} links={links} selected={selected} onSelect={setSelected} lang={activeLang}/>
+          <div className="legend"><span><i className="dot online"/>{t.online}</span><span><i className="dot degraded"/>{t.degraded}</span><span><i className="dot offline"/>{t.offline}</span><span><i className="legend-line"/>{t.link}</span></div>
+        </section>
+        <section className="panel"><PanelHead title={t.details} subtitle={t.detailsSub}/>
+          {selectedDevice?<><div className="identity"><div className="device-icon"><Icon type={selectedDevice.type}/></div><div className="identity-text"><b>{rtl?(selectedDevice.name_ar||selectedDevice.name):selectedDevice.name}</b><small>{selectedDevice.id} · {rtl?(selectedDevice.site_ar||selectedDevice.site):selectedDevice.site}</small></div><Status status={selectedDevice.status} lang={activeLang}/></div><p className="role">{rtl?(selectedDevice.role_ar||selectedDevice.role):selectedDevice.role}</p>
+            <div className="meters"><Meter label={t.cpu} value={selectedDevice.cpu_percent}/><Meter label={t.memory} value={selectedDevice.memory_percent}/></div>
+            <div className="link-health"><div className="link-health-heading"><b>{t.linkHealth}</b><span>{selectedLinks.length} {t.link}</span></div>{selectedLinks.length?<div className="link-health-grid"><div><small>{t.latencyAvg}</small><strong>{averageLatency} <i>ms</i></strong></div><div><small>{t.lossAvg}</small><strong>{averageLoss}<i>%</i></strong></div></div>:<p className="empty">{t.noLinks}</p>}</div>
+            <div className="interfaces-title">{t.interfaces} <span>{selectedDevice.interfaces.length} {t.ports}</span></div>
+            {selectedDevice.interfaces.map(i=><div className="interface" key={i.id}><i className={i.status}/><div><b>{rtl?(i.name_ar||i.name):i.name}</b><small>{i.id}</small></div><span className={i.status}>{i.status==="up"?t.up:t.down}</span></div>)}
+          </>:<p className="empty">{t.selectDevice}</p>}
+        </section>
+      </div>
+      <div className="secondary-grid">
+        <section className="panel" id="fault-simulator"><PanelHead title={t.faultTitle} subtitle={t.faultSub} tag={t.sandbox}/>
+          <div className="form-grid"><label>{t.target}<select value={selected} onChange={e=>setSelected(e.target.value)}>{devices.map(d=><option key={d.id} value={d.id}>{rtl?(d.name_ar||d.name):d.name}</option>)}</select></label>
+            <label>{t.faultType}<select value={faultType} onChange={e=>setFaultType(e.target.value)}><option value="device_down">{t.unavailable}</option><option value="interface_down">{t.interfaceDown}</option><option value="packet_loss">{t.packetLoss}</option><option value="high_latency">{t.latency}</option></select></label>
+            {faultType==="interface_down"&&<label>{t.interface}<select value={interfaceId} onChange={e=>setInterfaceId(e.target.value)}>{(selectedDevice?.interfaces||[]).map(i=><option key={i.id} value={i.id}>{rtl?(i.name_ar||i.name):i.name} ({i.id})</option>)}</select></label>}
+            {(faultType==="packet_loss"||faultType==="high_latency")&&<label>{faultType==="packet_loss"?t.loss:t.latencyMs}<input type="number" min="0" max={faultType==="packet_loss"?"100":"60000"} value={faultValue} onChange={e=>setFaultValue(e.target.value)}/></label>}
+            <button className="primary-button" disabled={busy||!selectedDevice} onClick={()=>void inject()}><Zap size={15}/>{t.inject}</button>
+          </div>
+          <div className="faults"><b>{t.activeFaults} <span>{faults.length}</span></b>{faults.length?faults.map(f=><div className="fault-row" key={f.id}><span>{rtl?({device_down:"توقف الجهاز",interface_down:"تعطل الواجهة",packet_loss:"فقد الحزم",high_latency:"زمن استجابة مرتفع"}[f.fault_type]||f.fault_type):f.fault_type.split("_").join(" ")}</span><small>{f.target_id}</small><button disabled={busy} onClick={()=>void run(()=>request(`${API}/faults/${f.id}/resolve`,{method:"POST"}))}>{t.restore}</button></div>):<p>{t.noFaults}</p>}</div>
+        </section>
+        <section className="panel"><PanelHead title={t.timeline} subtitle={t.timelineSub} tag={`${t.latest} ${events.length}`}/>
+          <div className="events">{events.slice(0,7).map(ev=><div className="event" key={ev.id}><i className={ev.severity}/><div><p>{rtl?(ev.message_ar||ev.message):ev.message}</p><small>{new Date(ev.timestamp).toLocaleString(activeLang==="ar"?"ar-SA":"en-US")} · {rtl?({system:"النظام",fault:"عطل",incident:"حادثة",traffic:"حركة الشبكة",security:"الأمن",training:"التدريب"}[ev.category]||ev.category):ev.category}</small></div></div>)}{!events.length&&<p className="empty">{rtl?"لا توجد أحداث مسجلة.":"No events recorded."}</p>}</div>
+        </section>
+      </div>
+      <section className="panel incident-panel" id="incidents"><PanelHead title={t.queue} subtitle={t.queueSub} tag={`${activeIncidents.length} ${t.active}`}/>
+        {activeIncidents.length?<div className="incident-table"><div className="incident-head"><span>{t.incident}</span><span>{t.asset}</span><span>{t.severity}</span><span>{t.status}</span></div>{activeIncidents.map(i=><div className="incident-row" key={i.id}><b>{rtl?(i.title_ar||i.title):i.title}</b><span>{i.device_id}</span><Status status={i.severity} lang={activeLang}/><Status status={i.status} lang={activeLang}/></div>)}</div>:<div className="clear"><CheckCircle2 size={19}/>{t.clear}</div>}
+      </section>
+      <PersonalBackup lang={activeLang}/>
+      <footer>NETOPS LAB <span>{t.footer}</span><button disabled={busy} onClick={()=>void run(()=>request(`${API}/lab/reset`,{method:"POST"}))}>{t.reset}</button></footer>
+
+      </section>}
+      {activeSection==="training"&&<section className="module-page">
+        <div className="module-page-heading"><span className="eyebrow">{rtl?"مسار التعلّم":"LEARNING PATH"}</span><h2>{rtl?"التدريب والمهارات":"Training & Skills"}</h2><p>{rtl?"تابع تقدمك ونفّذ التدريبات العملية في مساحة مستقلة.":"Track progress and practice in a dedicated learning workspace."}</p></div>
+
+      </section>}
+      {activeSection==="security"&&<section className="module-page">
+        <div className="module-page-heading"><span className="eyebrow">{rtl?"مركز العمليات الأمنية":"SECURITY OPERATIONS"}</span><h2>{rtl?"تحليل الأمن والاستجابة":"Security Analysis & Response"}</h2><p>{rtl?"حلّل التدفقات الافتراضية وراجع التنبيهات الأمنية.":"Analyze simulated traffic and investigate security alerts."}</p></div>
+
+      </section>}
+      {activeSection==="integrations"&&<section className="module-page">
+      <section className="integrations-section">
+        <div className="section-heading"><div><span className="eyebrow">{t.integrationsEyebrow}</span><h2>{t.integrations}</h2><p>{t.integrationsText}</p></div><span className="integration-count">{t.connectors}</span></div>
+        <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
+          <div className={`integration-mark ${item.id}`}><Cable size={22}/></div>
+          <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">{item.id==="containerlab"&&containerlabStatus?.connected?t.connected:t.notConnected}</span></div><p>{rtl?(item.summary_ar||item.summary):item.summary}</p>
+          <div className="capabilities">{(rtl?(item.capabilities_ar||item.capabilities):item.capabilities).map(cap=><span key={cap}>{cap}</span>)}</div>
+          <a href={item.docs_url} target="_blank" rel="noreferrer">{t.docs} <ExternalLink size={12}/></a>
+          {item.id==="containerlab"&&<><button className="connector-button" disabled={busy} onClick={()=>void run(async()=>{const result=await request<ContainerlabStatus>(API+"/integrations/containerlab/status");setContainerlabStatus(result);})}><RefreshCw size={12}/> {t.check}</button>
+          {containerlabStatus&&<div className={"connector-result "+(containerlabStatus.connected?"connected":"disconnected")}><b>{containerlabStatus.connected?t.connected:containerlabStatus.configured?(rtl?"فشل الاتصال":"Connection failed"):(rtl?"غير مهيأ":"Not configured")}</b><span>{rtl?(containerlabStatus.connected?"تم الاتصال بنجاح":containerlabStatus.configured?"تعذر الاتصال بخدمة Containerlab.":"لم يتم إعداد الاتصال بخدمة Containerlab."):containerlabStatus.message}</span>{containerlabStatus.labs.length>0&&<ul>{containerlabStatus.labs.map(lab=><li key={lab.name}>{lab.name}<small>{rtl?({running:"يعمل",exited:"متوقف"}[lab.status]||lab.status):lab.status}</small></li>)}</ul>}</div>}</>}</div>
+        </article>)}</div>
+        <div className="integration-note"><Shield size={16}/><span><b>{t.safe}</b> {t.safeText}</span></div>
+      </section>
+
+      </section>}
       </>}
     </main>
   </div>;
