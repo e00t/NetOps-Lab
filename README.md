@@ -59,6 +59,15 @@ A set of reusable SVG symbols is available in [assets/icons](assets/icons/): rou
 The social preview file is SVG source artwork. GitHub repository social-preview settings may require exporting it to PNG or JPG before upload.
 
 
+## SCADA / Power Systems Training Lab
+
+The repository includes an isolated SCADA / Power Lab with a fictional five-city power-grid model, AC load flow, training protection and breakers, HMI/SLD, alarms, Historian, command audit, and a read-only logical RTU communications bridge to the NetOps simulator.
+
+- [SCADA / Power Lab — English guide](docs/SCADA_POWER_LAB.md)
+- [مختبر SCADA وأنظمة القدرة — الدليل العربي](docs/SCADA_POWER_LAB.ar.md)
+
+The optional protocol gateway demonstrates read-only Modbus TCP, OPC UA measurements, and MQTT telemetry on a private internal Docker network. It currently runs its own training-grid instance and is not yet driven by the NetOps communications bridge. The electrical grid and all measurements are fictional simulation data; this is not a production SCADA system and must never be connected to or used to control real equipment.
+
 ## Personal single-user scope
 
 NetOps Lab is designed as a local personal learning workspace. No account, login provider, instructor role, or multi-user setup is required. The optional Keycloak + PostgreSQL files are retained only for possible future experimentation and are not part of normal setup. Use the standard Docker Compose command below. Personal progress can be exported and restored using the in-app backup controls; see [Personal Backup and Restore](docs/PERSONAL_BACKUP.md) or [النسخ الاحتياطي والاستعادة](docs/PERSONAL_BACKUP.ar.md).
