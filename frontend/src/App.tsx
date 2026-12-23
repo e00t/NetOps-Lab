@@ -130,23 +130,6 @@ export default function App(){
           <article className="pulse-card"><div className="pulse-card-top"><span>{t.faultCount}</span><Zap size={16}/></div><strong>{faults.length}</strong><small>{t.faultSub}</small></article>
         </div>
       </section>
-      <SkillTree lang={activeLang} />
-      <MissionCenter lang={activeLang} />
-      <LinuxLab lang={activeLang} />
-      <TrafficCenter lang={activeLang} />
-      <DetectionCenter lang={activeLang} />
-      <section className="integrations-section">
-        <div className="section-heading"><div><span className="eyebrow">{t.integrationsEyebrow}</span><h2>{t.integrations}</h2><p>{t.integrationsText}</p></div><span className="integration-count">{t.connectors}</span></div>
-        <div className="integration-grid">{integrations.map(item=><article className="integration-card" key={item.id}>
-          <div className={`integration-mark ${item.id}`}><Cable size={22}/></div>
-          <div className="integration-copy"><div className="integration-title"><h3>{item.name}</h3><span className="connector-state">{item.id==="containerlab"&&containerlabStatus?.connected?t.connected:t.notConnected}</span></div><p>{rtl?(item.summary_ar||item.summary):item.summary}</p>
-          <div className="capabilities">{(rtl?(item.capabilities_ar||item.capabilities):item.capabilities).map(cap=><span key={cap}>{cap}</span>)}</div>
-          <a href={item.docs_url} target="_blank" rel="noreferrer">{t.docs} <ExternalLink size={12}/></a>
-          {item.id==="containerlab"&&<><button className="connector-button" disabled={busy} onClick={()=>void run(async()=>{const result=await request<ContainerlabStatus>(API+"/integrations/containerlab/status");setContainerlabStatus(result);})}><RefreshCw size={12}/> {t.check}</button>
-          {containerlabStatus&&<div className={"connector-result "+(containerlabStatus.connected?"connected":"disconnected")}><b>{containerlabStatus.connected?t.connected:containerlabStatus.configured?(rtl?"فشل الاتصال":"Connection failed"):(rtl?"غير مهيأ":"Not configured")}</b><span>{rtl?(containerlabStatus.connected?"تم الاتصال بنجاح":containerlabStatus.configured?"تعذر الاتصال بخدمة Containerlab.":"لم يتم إعداد الاتصال بخدمة Containerlab."):containerlabStatus.message}</span>{containerlabStatus.labs.length>0&&<ul>{containerlabStatus.labs.map(lab=><li key={lab.name}>{lab.name}<small>{rtl?({running:"يعمل",exited:"متوقف"}[lab.status]||lab.status):lab.status}</small></li>)}</ul>}</div>}</>}</div>
-        </article>)}</div>
-        <div className="integration-note"><Shield size={16}/><span><b>{t.safe}</b> {t.safeText}</span></div>
-      </section>
       <div className="primary-grid">
         <section className="panel" id="topology"><PanelHead title={t.topoTitle} subtitle={t.topoSub} tag={`${devices.length} ${t.nodes} / ${links.length} ${t.link}`}/>
           <NetworkMap devices={devices} links={links} selected={selected} onSelect={setSelected} lang={activeLang}/>
@@ -180,40 +163,6 @@ export default function App(){
       </section>
       <PersonalBackup lang={activeLang}/>
       <footer>NETOPS LAB <span>{t.footer}</span><button disabled={busy} onClick={()=>void run(()=>request(`${API}/lab/reset`,{method:"POST"}))}>{t.reset}</button></footer>
-      <div className="primary-grid">
-        <section className="panel" id="topology"><PanelHead title={t.topoTitle} subtitle={t.topoSub} tag={`${devices.length} ${t.nodes} / ${links.length} ${t.link}`}/>
-          <NetworkMap devices={devices} links={links} selected={selected} onSelect={setSelected} lang={activeLang}/>
-          <div className="legend"><span><i className="dot online"/>{t.online}</span><span><i className="dot degraded"/>{t.degraded}</span><span><i className="dot offline"/>{t.offline}</span><span><i className="legend-line"/>{t.link}</span></div>
-        </section>
-        <section className="panel"><PanelHead title={t.details} subtitle={t.detailsSub}/>
-          {selectedDevice?<><div className="identity"><div className="device-icon"><Icon type={selectedDevice.type}/></div><div className="identity-text"><b>{rtl?(selectedDevice.name_ar||selectedDevice.name):selectedDevice.name}</b><small>{selectedDevice.id} · {rtl?(selectedDevice.site_ar||selectedDevice.site):selectedDevice.site}</small></div><Status status={selectedDevice.status} lang={activeLang}/></div><p className="role">{rtl?(selectedDevice.role_ar||selectedDevice.role):selectedDevice.role}</p>
-            <div className="meters"><Meter label={t.cpu} value={selectedDevice.cpu_percent}/><Meter label={t.memory} value={selectedDevice.memory_percent}/></div>
-            <div className="link-health"><div className="link-health-heading"><b>{t.linkHealth}</b><span>{selectedLinks.length} {t.link}</span></div>{selectedLinks.length?<div className="link-health-grid"><div><small>{t.latencyAvg}</small><strong>{averageLatency} <i>ms</i></strong></div><div><small>{t.lossAvg}</small><strong>{averageLoss}<i>%</i></strong></div></div>:<p className="empty">{t.noLinks}</p>}</div>
-            <div className="interfaces-title">{t.interfaces} <span>{selectedDevice.interfaces.length} {t.ports}</span></div>
-            {selectedDevice.interfaces.map(i=><div className="interface" key={i.id}><i className={i.status}/><div><b>{rtl?(i.name_ar||i.name):i.name}</b><small>{i.id}</small></div><span className={i.status}>{i.status==="up"?t.up:t.down}</span></div>)}
-          </>:<p className="empty">{t.selectDevice}</p>}
-        </section>
-      </div>
-      <div className="secondary-grid">
-        <section className="panel" id="fault-simulator"><PanelHead title={t.faultTitle} subtitle={t.faultSub} tag={t.sandbox}/>
-          <div className="form-grid"><label>{t.target}<select value={selected} onChange={e=>setSelected(e.target.value)}>{devices.map(d=><option key={d.id} value={d.id}>{rtl?(d.name_ar||d.name):d.name}</option>)}</select></label>
-            <label>{t.faultType}<select value={faultType} onChange={e=>setFaultType(e.target.value)}><option value="device_down">{t.unavailable}</option><option value="interface_down">{t.interfaceDown}</option><option value="packet_loss">{t.packetLoss}</option><option value="high_latency">{t.latency}</option></select></label>
-            {faultType==="interface_down"&&<label>{t.interface}<select value={interfaceId} onChange={e=>setInterfaceId(e.target.value)}>{(selectedDevice?.interfaces||[]).map(i=><option key={i.id} value={i.id}>{rtl?(i.name_ar||i.name):i.name} ({i.id})</option>)}</select></label>}
-            {(faultType==="packet_loss"||faultType==="high_latency")&&<label>{faultType==="packet_loss"?t.loss:t.latencyMs}<input type="number" min="0" max={faultType==="packet_loss"?"100":"60000"} value={faultValue} onChange={e=>setFaultValue(e.target.value)}/></label>}
-            <button className="primary-button" disabled={busy||!selectedDevice} onClick={()=>void inject()}><Zap size={15}/>{t.inject}</button>
-          </div>
-          <div className="faults"><b>{t.activeFaults} <span>{faults.length}</span></b>{faults.length?faults.map(f=><div className="fault-row" key={f.id}><span>{rtl?({device_down:"توقف الجهاز",interface_down:"تعطل الواجهة",packet_loss:"فقد الحزم",high_latency:"زمن استجابة مرتفع"}[f.fault_type]||f.fault_type):f.fault_type.split("_").join(" ")}</span><small>{f.target_id}</small><button disabled={busy} onClick={()=>void run(()=>request(`${API}/faults/${f.id}/resolve`,{method:"POST"}))}>{t.restore}</button></div>):<p>{t.noFaults}</p>}</div>
-        </section>
-        <section className="panel"><PanelHead title={t.timeline} subtitle={t.timelineSub} tag={`${t.latest} ${events.length}`}/>
-          <div className="events">{events.slice(0,7).map(ev=><div className="event" key={ev.id}><i className={ev.severity}/><div><p>{rtl?(ev.message_ar||ev.message):ev.message}</p><small>{new Date(ev.timestamp).toLocaleString(activeLang==="ar"?"ar-SA":"en-US")} · {rtl?({system:"النظام",fault:"عطل",incident:"حادثة",traffic:"حركة الشبكة",security:"الأمن",training:"التدريب"}[ev.category]||ev.category):ev.category}</small></div></div>)}{!events.length&&<p className="empty">{rtl?"لا توجد أحداث مسجلة.":"No events recorded."}</p>}</div>
-        </section>
-      </div>
-      <section className="panel incident-panel" id="incidents"><PanelHead title={t.queue} subtitle={t.queueSub} tag={`${activeIncidents.length} ${t.active}`}/>
-        {activeIncidents.length?<div className="incident-table"><div className="incident-head"><span>{t.incident}</span><span>{t.asset}</span><span>{t.severity}</span><span>{t.status}</span></div>{activeIncidents.map(i=><div className="incident-row" key={i.id}><b>{rtl?(i.title_ar||i.title):i.title}</b><span>{i.device_id}</span><Status status={i.severity} lang={activeLang}/><Status status={i.status} lang={activeLang}/></div>)}</div>:<div className="clear"><CheckCircle2 size={19}/>{t.clear}</div>}
-      </section>
-      <PersonalBackup lang={activeLang}/>
-      <footer>NETOPS LAB <span>{t.footer}</span><button disabled={busy} onClick={()=>void run(()=>request(`${API}/lab/reset`,{method:"POST"}))}>{t.reset}</button></footer>
-
       </section>}
       {activeSection==="training"&&<section className="module-page">
         <div className="module-page-heading"><span className="eyebrow">{rtl?"مسار التعلّم":"LEARNING PATH"}</span><h2>{rtl?"التدريب والمهارات":"Training & Skills"}</h2><p>{rtl?"تابع تقدمك ونفّذ التدريبات العملية في مساحة مستقلة.":"Track progress and practice in a dedicated learning workspace."}</p></div>
