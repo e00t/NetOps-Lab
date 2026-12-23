@@ -19,8 +19,14 @@ def _database_path() -> Path:
     configured = os.getenv("NETOPS_DB_PATH")
     if configured:
         return Path(configured)
-    data_dir = Path(os.getenv("NETOPS_DATA_DIR", "data"))
-    return data_dir / "netops_lab.sqlite3"
+    configured_dir = os.getenv("NETOPS_DATA_DIR")
+    if configured_dir:
+        return Path(configured_dir) / "netops_lab.sqlite3"
+    # Vercel Functions have a read-only deployment filesystem. /tmp is writable,
+    # but instance-local and ephemeral; use it only as a runtime fallback.
+    if os.getenv("VERCEL") == "1":
+        return Path("/tmp") / "netops_lab.sqlite3"
+    return Path("data") / "netops_lab.sqlite3"
 
 
 @contextmanager
